@@ -1,12 +1,20 @@
-#' Pairwise DEG using scvi
-#' 
-#' @param on_disk Whether to save temporary results on disk.
-#' @param test.Seurat Employ DE methods built in Seurat.
-#' @param test.meld Employ DE methods built in Meld.
-#' @param return.classes whether to return clusters of cells.
-#' @param ... Parameter to GetAssayData.
-#' 
+#' Pairwise DEG using scVI
+#'
+#' @param object A Seurat object.
+#' @param groupname Column name in meta.data containing two groups for DEG analysis.
+#' @param ident.1 One cluster/group in groupname.
+#' @param ident.2 Another cluster/group in groupname.
+#' @param covariates Column names in meta.data for confounding effect correction.
+#' @param n.cores Integer, number of cores for parallel processing (default 8).
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).
+#' @param logfc.threshold Minimum absolute log2 fold-change value for filtering (default 0).
+#' @param python2use Path to the Python binary with scvi-tools installed.
+#' @param scvi_script_path Path to the Python script implementing scVI DEG analysis.
+#'
+#' @return Differential expression results returned from the scVI Python analysis.
+#'
 #' @references https://docs.scvi-tools.org/en/stable/tutorials/notebooks/scrna/scVI_DE_worm.html
+#'
 #' @examples
 #' pbmc <- readRDS('/media/london_B/huangzh/project/benchmark_perturb/data/pbmc_v4.rds')
 #' pbmc <- subset(pbmc, Annotation %in% c('B','NK'))
@@ -15,7 +23,7 @@
 #' pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 #' DEG <- DEG_scvi(pbmc, 'Annotation', 'B','NK')
 #' DEG <- DEG_scvi(pbmc, 'Annotation', 'B','NK', covariates = c('batch'))
-#' 
+#'
 #' @export
 DEG_scvi <- function(object, groupname, ident.1, ident.2,
                      covariates = NULL, n.cores = 8,

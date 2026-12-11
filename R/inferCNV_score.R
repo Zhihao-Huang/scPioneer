@@ -1,5 +1,50 @@
-#' Calculate CNV score
-#' 
+#' Calculate CNV score from inferCNV results
+#'
+#' Compute CNV scores from inferCNV output by averaging squared deviations
+#' from expression baseline (expr - 1)^2 per cell. Optionally performs
+#' k-means clustering on CNV profiles, correlation analysis with top-scoring
+#' cells, and generates heatmap and violin plots.
+#'
+#' @param infercnv_obj Path to an inferCNV RDS object file, or the inferCNV
+#'   object itself.
+#' @param genefile.path Path to a gene position file (tab-separated, columns:
+#'   gene_id, chr, start, end). If NULL, uses a default mm10 gene file.
+#' @param do.kmeans Logical; if TRUE, perform k-means clustering on CNV
+#'   profiles. Default is FALSE.
+#' @param k Number of k-means clusters. Default is 7.
+#' @param do.correlation Logical; if TRUE, compute correlation of each cell's
+#'   CNV profile to the average of the top \code{percent_top}\% highest-scoring
+#'   cells. Default is FALSE.
+#' @param percent_top Percentage of top CNV-score cells to use as reference
+#'   for correlation. Default is 5.
+#' @param out.dir Output directory for results. Default is '.'.
+#' @param out.prefix Prefix for output file names. Default is 'cnvScore'.
+#' @param save.heatmap Logical; if TRUE, save the CNV heatmap to a PDF.
+#'   Default is FALSE.
+#' @param min.cnv Minimum modified expression value for heatmap color scaling.
+#'   Default is 0.4.
+#' @param max.cnv Maximum modified expression value for heatmap color scaling.
+#'   Default is 1.2.
+#' @param plot Logical; if TRUE, generate violin and correlation plots and
+#'   save as PDF. Default is FALSE.
+#' @param return.cordata Logical; if TRUE, return the k-means CNV correlation
+#'   data.frame when clustering is performed. Default is TRUE.
+#'
+#' @return If \code{do.kmeans = FALSE}, returns \code{NULL} (writes table).
+#'   If \code{do.kmeans = TRUE} and \code{return.cordata = TRUE}, returns a
+#'   data.frame with CNV scores, k-means cluster assignments, and optional
+#'   correlation values. Otherwise returns \code{NULL}.
+#'
+#' @importFrom stats kmeans cor setNames
+#' @importFrom utils read.table write.table
+#' @importFrom dplyr inner_join arrange left_join
+#' @importFrom ggplot2 ggplot aes geom_violin geom_point
+#' @importFrom ComplexHeatmap Heatmap HeatmapAnnotation rowAnnotation
+#'   anno_block
+#' @importFrom grDevices pdf dev.off
+#' @importFrom circlize colorRamp2
+#' @importFrom ggrepel geom_text_repel
+#'
 #' @export
 cal_cnvScore <- function(infercnv_obj=NULL,genefile.path=NULL,
                          do.kmeans=FALSE,

@@ -2,10 +2,18 @@
 % Please edit documentation in R/others.R
 \name{PercentAbove}
 \alias{PercentAbove}
-\title{Unknown function}
+\title{Calculate percentage of values above a threshold.}
 \usage{
 PercentAbove(x, threshold)
 }
+\arguments{
+\item{x}{A numeric vector.}
+
+\item{threshold}{Numeric. Threshold to compare values against.}
+}
+\value{
+Numeric. Proportion of elements greater than threshold.
+}
 \description{
-Unknown function
+Calculate percentage of values above a threshold.
 }

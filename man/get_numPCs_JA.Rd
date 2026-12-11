@@ -14,12 +14,15 @@ get_numPCs_JA(object, dim = 100, p.val = 0.001, num.replicate = 100)
 \item{plotfile}{the filepath of ElbowPlot file.}
 
 \item{ndims}{Total Number of PCs to compute and store (100 by default)}
+
+\item{dim}{Parameter passed to the underlying implementation.}
+\item{num.replicate}{Parameter passed to the underlying implementation.}
 }
 \value{
 A vector which contains predicted PCs and resolution.
 }
 \description{
-
+find cut off value by P-value by JackStrawPlot.
 }
 \examples{
 get_numPCs_JA(pbmc,dim=10)

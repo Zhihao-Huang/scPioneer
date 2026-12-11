@@ -1,4 +1,9 @@
 #' Plot Ro/e heatmap
+#' @param ROIE_table A matrix or data frame of Ro/e values.
+#' @param max Numeric. Maximum value for color scaling. Values above this are capped. Default is 2.5.
+#' @param font_size Numeric. Base font size for the plot. Default is 12.
+#' @param geom_text_size Numeric. Size of text labels in heatmap tiles. Default is 11.
+#' @return A ggplot object showing a Ro/e heatmap.
 #' @author Li Ziyi
 #' @export
 ROIE_plot <- function(ROIE_table, max = 2.5, font_size = 12, geom_text_size = 11){
@@ -20,7 +25,18 @@ ROIE_plot <- function(ROIE_table, max = 2.5, font_size = 12, geom_text_size = 11
     guides(fill = guide_colourbar(barwidth = 1, barheight = 10))
   return(p)
 }
-#' Plot Ro/e heatmap
+#' Plot Ro/e heatmap with optional clustering
+#' @param meta Data frame containing cell metadata with annotation columns.
+#' @param colname Character. Column name in meta used for x-axis (columns) in the Ro/e matrix.
+#' @param rowname Character. Column name in meta used for y-axis (rows) in the Ro/e matrix.
+#' @param cluster_col Logical. If TRUE, cluster columns hierarchically. Default is FALSE.
+#' @param cluster_row Logical. If TRUE, cluster rows hierarchically. Default is TRUE.
+#' @param max.Roe Numeric. Maximum Ro/e value for color scaling. Default is 2.5.
+#' @param font_size Numeric. Base font size. Default is 12.
+#' @param x.size Numeric. X-axis text size. Default is 10.
+#' @param y.size Numeric. Y-axis text size. Default is 10.
+#' @param geom_text_size Numeric. Size of text labels in heatmap tiles. Default is 11.
+#' @return A ggplot object with the Ro/e heatmap.
 #' @export
 plot_Roe <- function(meta, colname, rowname, cluster_col = F, cluster_row = T,
                      max.Roe = 2.5, font_size = 12,
@@ -46,18 +62,33 @@ plot_Roe <- function(meta, colname, rowname, cluster_col = F, cluster_row = T,
 }
 
 #' Heatmap to show result of Ro/e matrix.
-#' 
-#' @param label What type of text filled in heatmap when display_numbers is TRUE.
-#' \itemize{
-#'  \item{Pstar}: display '-/+' to show significance;
-#'  \item{OR}: display values from 'OR' column.
-#' }
-#' 
-#' @examples 
+#'
+#' @param rovemat A matrix of Ro/e values (rows x columns).
+#' @param display_numbers Logical. If TRUE, display numbers or symbols in tiles. Default is TRUE.
+#' @param label Character. Type of text to display when display_numbers is TRUE. Options: "Pstar" (show +/-/++/+++ symbols) or "OR" (show actual values).
+#' @param log2.transfer Logical. If TRUE, apply log2 transformation to values. Default is FALSE.
+#' @param negative.log10.transfer Logical. If TRUE, apply -log10 transformation. Default is FALSE.
+#' @param paletteLength Integer. Number of colors in the palette. Default is 100.
+#' @param rowname.order Character vector. Custom row order. Default is NULL.
+#' @param colname.order Character vector. Custom column order. Default is NULL.
+#' @param cut.off Numeric vector of length 2. Lower and upper bounds to clip values. Default is NULL.
+#' @param breaks.hp Numeric vector. Custom breaks for the heatmap. Default is NA.
+#' @param legend.breaks Numeric vector. Custom legend break points. Default is NA.
+#' @param legend.breaks.raw Logical. If TRUE, use raw legend breaks without formatting. Default is FALSE.
+#' @param legend.labels.raw Logical. If TRUE, use raw legend labels. Default is FALSE.
+#' @param colors Character vector. Custom color palette. Default is NULL (uses RdBu-like palette).
+#' @param color.ramp Character vector. Final color ramp (overrides colors). Default is NULL.
+#' @param mid.point.positive Numeric. Midpoint for positive values in color scaling. Default is 1.
+#' @param mid.point.negative Numeric. Midpoint for negative values in color scaling. Default is 0.
+#' @param legend.title Character. Title for the legend. Default is NULL (auto-determined).
+#' @param coord.flip Logical. If TRUE, flip coordinates (transpose the matrix). Default is FALSE.
+#' @param ... Additional arguments passed to pheatmap::pheatmap.
+#' @return A pheatmap heatmap object.
+#' @examples
 #' # plot
-#' plotOR(statdf, OR = 'OR', Status = 'Group', Celltype = 'Annotation', 
+#' plotRO(statdf, OR = 'OR', Status = 'Group', Celltype = 'Annotation',
 #' Pvalue = 'adj.Pvalue', display_numbers = F, label = 'Pstar',
-#' log2.transfer = F, cut.off = c(-Inf,10), mid.point.positive = 1,coord.flip = F)
+#' log2.transfer = F, cut.off = c(-Inf,10), mid.point.positive = 1, coord.flip = F)
 
 #' @export
 plotRO <- function(rovemat,

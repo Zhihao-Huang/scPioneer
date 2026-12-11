@@ -2,10 +2,16 @@
 % Please edit documentation in R/others.R
 \name{pos_pct}
 \alias{pos_pct}
-\title{Unknown function}
+\title{Calculate percentage of positive (non-zero) values.}
 \usage{
 pos_pct(x)
 }
+\arguments{
+\item{x}{A numeric vector.}
+}
+\value{
+Numeric. Proportion of elements greater than 0.
+}
 \description{
-Unknown function
+Calculate percentage of positive (non-zero) values.
 }

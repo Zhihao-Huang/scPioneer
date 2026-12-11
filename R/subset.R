@@ -1,6 +1,12 @@
-#' Extract cells by proportion
-#' 
-#' @examples 
+#' Extract cells by proportion or fixed number.
+#'
+#' @param IDmat A data.frame with two columns: cell identity (e.g., cluster) and cell names.
+#' @param num Integer. Target number of cells to extract overall. Default is NULL.
+#' @param fraction Numeric. Fraction of cells to extract per group. Default is NULL.
+#' @param min.cell Integer. Minimum number of cells to keep per group. Default is 10.
+#' @param seed Integer. Random seed for reproducibility. Default is 123.
+#' @return A data.frame with columns ID and Cellnames for the subsetted cells.
+#' @examples
 #' pbmc$Cellname <- colnames(pbmc)
 #' subsetID(pbmc@@meta.data[,c('Annotation','Cellname')], num = 100)
 #' @export
@@ -58,9 +64,15 @@ subsetID <- function (IDmat, num = NULL, fraction = NULL, min.cell = 10,
   return(cell10000)
 }
 
-#' Extract cells by expected number
-#' 
-#' @examples 
+#' Extract cells by expected number per group.
+#'
+#' @param newI A data.frame with two columns: ID (cell identity) and Cellnames (cell names).
+#' @param expected.cell Integer. Expected number of cells per group. Default is 200.
+#' @param fraction Numeric. Fraction of cells to extract if specified instead of expected.cell. Default is NULL.
+#' @param min.cell Integer. Minimum number of cells per group. Default is 10.
+#' @param seed Integer. Random seed for reproducibility. Default is 123.
+#' @return A data.frame with columns ID and Cellnames for the subsetted cells.
+#' @examples
 #' subsetID2(newI, expected.cell = 200, seed = 123)
 #' @export
 subsetID2 <- function (newI, expected.cell = 200, fraction = NULL, min.cell = 10, seed = 123) 

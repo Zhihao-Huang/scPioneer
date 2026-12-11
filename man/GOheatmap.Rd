@@ -23,26 +23,6 @@ GOheatmap(
   cluster_rows = FALSE,
   cluster_cols = FALSE
 )
-
-GOheatmap(
-  GOmat,
-  show.top.term = 5,
-  log10.adj.P = F,
-  na.as = 0.05,
-  cell.order = NULL,
-  term.order = NULL,
-  coord_flip = F,
-  color.use = NULL,
-  grid.color = "black",
-  text.y.size = 8,
-  text.x.size = 10,
-  legend.title.size = 10,
-  legend.text.size = 10,
-  max.length = 35,
-  method = c("pheatmap", "ggplot2")[2],
-  cluster_rows = FALSE,
-  cluster_cols = FALSE
-)
 }
 \arguments{
 \item{GOmat}{Result of GO enrichment from clusterGO.}
@@ -66,16 +46,19 @@ GOheatmap(
 \item{legend.text.size}{Text size of legend text.}
 
 \item{log.adj.P}{Show -log(adjust p value) instead of adjust p value.}
+
+\item{log10.adj.P}{Parameter passed to the underlying implementation.}
+\item{na.as}{Parameter passed to the underlying implementation.}
+\item{grid.color}{Parameter passed to the underlying implementation.}
+\item{max.length}{Integer. Maximum label length before wrapping.}
+\item{method}{Parameter passed to the underlying implementation.}
+\item{cluster_rows}{Parameter passed to the underlying implementation.}
+\item{cluster_cols}{Parameter passed to the underlying implementation.}
 }
 \description{
 Heatmap of GO enrichment.
-
-Heatmap of GO enrichment.
 }
 \examples{
-markerlist <- FindAllMarkers(pbmc,only.pos = TRUE,logfc.threshold = 0.5)
-GOmat <- clusterGO(markerlist)
-GOheatmap(GOmat)
 markerlist <- FindAllMarkers(pbmc,only.pos = TRUE,logfc.threshold = 0.5)
 GOmat <- clusterGO(markerlist)
 GOheatmap(GOmat)

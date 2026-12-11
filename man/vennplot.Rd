@@ -16,6 +16,28 @@ vennplot(
   ...
 )
 }
+\arguments{
+\item{meta}{Data frame containing TCR metadata.}
+
+\item{group}{Character. Column name in meta for group assignment.}
+
+\item{clonotype}{Character. Column name in meta for clonotype identifiers.}
+
+\item{alpha}{Numeric. Transparency of fill colors. Default is 0.5.}
+
+\item{margin}{Numeric. Margin around the plot. Default is 0.2.}
+
+\item{cat.pos}{Numeric vector. Position of category labels. Default is NULL.}
+
+\item{main}{Character. Main title for the Venn diagram. Default is NULL.}
+
+\item{filename}{Character. File path to save the Venn diagram. If NULL, returns the plot object. Default is NULL.}
+
+\item{...}{Additional arguments passed to VennDiagram::venn.diagram.}
+}
+\value{
+A Venn diagram object (gList) if filename is NULL, otherwise writes to file.
+}
 \description{
 Venn plot of shared TCR
 }

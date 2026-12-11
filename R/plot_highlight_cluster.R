@@ -3,6 +3,8 @@
 #' @param SeuratS4 A Seurat object.
 #' @param cluster Select which cluster to highlight.
 #' @param reduction Select the reduction method.
+#' @param color.1 Color for the highlighted cluster. Default is "red".
+#' @param color.2 Color for the other clusters. Default is "grey".
 #' @param top.layer If TRUE, put the cluster points on the top layer of plot.
 #' @param label Parameter in Dimplot.
 #' @param label.size Parameter in Dimplot.
@@ -36,7 +38,9 @@ highcl <- function(SeuratS4, cluster, reduction = "tsne", color.1 = 'red',
 #' highlight points of all cluster
 #'
 #' @param SeuratS4 A Seurat object.
-#' @param reduction Celect the reduction method.
+#' @param reductions Select the reduction method.
+#' @param ncol Number of columns in the faceted plot.
+#' @param color Character vector of length 2. Colors for highlighted and other cells. Default is c("red", "grey").
 #' @return
 #' A ggplot objects.
 #' @examples
@@ -76,12 +80,16 @@ highallcl <- function(SeuratS4 = SeuratS4, reductions = "tsne", ncol = NULL,
 #' highlight points of all cluster by separated UMAP in different colors.
 #'
 #' @param SeuratS4 A Seurat object.
-#' @param reduction Celect the reduction method.
+#' @param group.by Character. Column name in meta.data to use for grouping cells. If NULL, uses active ident. Default is NULL.
+#' @param reductions Character. Dimensional reduction method. Default is "umap".
+#' @param pt.size Numeric. Point size. Default is 0.1.
+#' @param ncol Integer. Number of columns in the faceted plot. Default is NULL.
+#' @param color Character vector. Colors for each cluster. If NULL, defaults to c("red", "lightgrey"). Default is NULL.
 #' @return
 #' A ggplot objects.
 #' @examples
 #' data('pbmc')
-#' highallcl(pbmc,reduction = "umap")
+#' highallcl2(pbmc, reductions = "umap")
 #' @export
 
 highallcl2 <- function(SeuratS4, group.by = NULL, 
@@ -140,18 +148,25 @@ highallcl2 <- function(SeuratS4, group.by = NULL,
   return(p)
 }
 
-#' highlight points of all cluster by separated UMAP in different colors.
+#' highlight points of all cluster by separated UMAP in different colors (list-based approach).
 #'
 #' @param SeuratS4 A Seurat object.
-#' @param reduction Celect the reduction method.
+#' @param group.by Character. Column name in meta.data for grouping. If NULL, uses active ident. Default is NULL.
+#' @param reductions Character. Dimensional reduction method. Default is "umap".
+#' @param text.size Numeric. Title text size for each subplot. Default is 8.
+#' @param pt.size Numeric. Point size. Default is 0.1.
+#' @param AI.friendly Logical. If TRUE, apply AI-friendly formatting. Default is FALSE.
+#' @param return.list Logical. If TRUE, return list of individual ggplot objects instead of combined plot. Default is FALSE.
+#' @param ncol Integer. Number of columns in the combined plot. Default is NULL.
+#' @param color Character vector. Colors for each cluster. If NULL, uses "red" for all. Default is NULL.
 #' @return
-#' A ggplot objects.
+#' A combined ggplot object from patchwork or a list of individual ggplot objects if return.list is TRUE.
 #' @examples
 #' data('pbmc')
-#' highallcl(pbmc,reduction = "umap")
+#' highallcl3(pbmc, reductions = "umap")
 #' @export
 
-highallcl3 <- function(SeuratS4, group.by = NULL, 
+highallcl3 <- function(SeuratS4, group.by = NULL,
                        reductions = "umap",
                        text.size = 8, pt.size = 0.1, AI.friendly = F,
                        return.list = F,

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_dot.R
 \name{dotplot_g}
 \alias{dotplot_g}
-\title{dotplot group}
+\title{Grouped dotplot for cell-cell interaction data}
 \usage{
 dotplot_g(
   plotdata,
@@ -34,29 +34,114 @@ dotplot_g(
   max.pair = 50
 )
 }
+\arguments{
+\item{plotdata}{A data frame containing cell-cell interaction data with columns including
+\code{Expression} (mean interaction score), \code{pvalue} (significance p-value),
+\code{interacting_pair} (gene pair identifier), \code{variable} (cell type/group),
+and \code{organ} (tissue or condition label for x-axis grouping).}
+
+\item{highlight}{Optionally, a data frame with a \code{variable} column used to join
+highlighting information onto the plot data. When provided, red segments are drawn to
+mark significant interactions.}
+
+\item{cell.order}{A character vector specifying the display order of cell types
+(\code{variable} factor levels). If \code{NULL}, the order in the data is used.}
+
+\item{gene.order}{A character vector specifying the display order of interacting pairs
+in the facets. If \code{NULL}, the order in the data is used.}
+
+\item{text.size}{Numeric, base font size for axis tick labels.}
+
+\item{text.x.size}{Numeric, font size for x-axis tick labels.}
+
+\item{text.y.size}{Numeric, font size for y-axis tick labels.}
+
+\item{legend.title.size}{Numeric, font size for legend title text.}
+
+\item{legend.text.size}{Numeric, font size for legend item text.}
+
+\item{color.use}{A character vector of colors for the expression value gradient fill.
+Default is \code{rev(RColorBrewer::brewer.pal(11, "RdYlBu"))}.}
+
+\item{facet.toward}{Character, direction of faceting. Either \code{"col"} (facets arranged
+as columns) or \code{"row"} (facets arranged as rows).}
+
+\item{scale.min}{Numeric, minimum value for expression scaling. Expression values below
+this threshold are set to \code{scale.min}. If \code{NA} (default), no minimum scaling
+is applied.}
+
+\item{scale.max}{Numeric, maximum value for expression scaling. Expression values above
+this threshold are set to \code{scale.max}. If \code{NA} (default), no maximum scaling
+is applied.}
+
+\item{scale.size}{A numeric vector of three values specifying the point sizes for each
+significance level (non-significant, p < 0.05, p < 0.01). Default is \code{c(0, 1.5, 3)}.}
+
+\item{x_position}{Character, position of the x-axis labels. Either \code{"top"} or
+\code{"bottom"}. Default is \code{"top"}.}
+
+\item{y_position}{Character, position of the y-axis labels. Either \code{"left"} or
+\code{"right"}. Default is \code{"left"}.}
+
+\item{legend.position}{Character, position of the legend. One of \code{"right"},
+\code{"left"}, \code{"top"}, \code{"bottom"}, or \code{"none"}. Default is \code{"right"}.}
+
+\item{strip.text.size}{Numeric, font size for facet strip label text. Default is 8.}
+
+\item{strip.angle}{Numeric, rotation angle (in degrees) for facet strip label text.
+Default is 45.}
+
+\item{strip.vjust}{Numeric, vertical justification of facet strip label text. Default is 0.}
+
+\item{strip.hjust}{Numeric, horizontal justification of facet strip label text. Default is 0.}
+
+\item{axis.x.position}{Character, alternative x-axis position. If provided, overrides
+\code{x_position} specifically for the axis position. Default is \code{NULL}.}
+
+\item{axis.y.position}{Character, alternative y-axis position. If provided, overrides
+\code{y_position} specifically for the axis position. Default is \code{NULL}.}
+
+\item{strip.text.switch}{Character, controls switching of strip label positions in
+faceting. Passed to \code{\link[ggplot2]{facet_grid}} as the \code{switch} argument.
+Default is \code{NULL}.}
+
+\item{panel.spacing}{Numeric, spacing between facet panels, in lines. Default is 0.5.}
+
+\item{clip}{Character, either \code{"on"} (default) or \code{"off"}. When \code{"off"},
+strip text and plot elements are not clipped, useful when facet strip labels are cut off.}
+
+\item{max.pair}{Integer, maximum number of unique interacting pairs allowed in the plot.
+If the data contains more interacting pairs, execution stops with an error. Default is 50.}
+}
+\value{
+A \code{ggplot} object if \code{clip = "on"}, or a \code{gtable} object (from
+  \code{\link[ggplot2]{ggplotGrob}}) if \code{clip = "off"} with modified clipping
+  enabled for strip text elements.
+}
 \description{
-dotplot group
+Creates a grouped dotplot visualizing cell-cell interaction scores (mean expression and
+p-values) across different cell types or conditions. The plot uses faceting to display
+multiple gene pairs, with point color representing the average expression level and point
+size representing statistical significance.
 }
 \examples{
+# Prepare cell-cell interaction data from cellphoneDB results
 ov_PT <- subset(ov_obj, Group_abb == 'PT')
 ov_MT <- subset(ov_obj, Group_abb == 'MT')
-datalist_PT <- RunCellphoneDB(object = ov_PT,annotation = 'celltype',outdir = './test/PT')
-datalist_MT <- RunCellphoneDB(object = ov_MT,annotation = 'celltype',outdir = './test/MT')
-#file_mean <- read.table(file='./test/PT/means.txt', header=T, sep='\t', check.names=F, as.is=T,stringsAsFactors = F)
-#file_pval <- read.table(file='./test/PT/pvalues.txt', header=T, sep='\t', check.names=F, as.is=T,stringsAsFactors = F)
-#datalist_PT <- list(mean = file_mean, pval = file_pval)
-#file_mean <- read.table(file='./test/MT/means.txt', header=T, sep='\t', check.names=F, as.is=T,stringsAsFactors = F)
-#file_pval <- read.table(file='./test/MT/pvalues.txt', header=T, sep='\t', check.names=F, as.is=T,stringsAsFactors = F)
-#datalist_MT <- list(mean = file_mean, pval = file_pval)
-df_PT <- interaction_data(datalist_PT$mean, datalist_PT$pval,cellchat.evidence = T)
-df_MT <- interaction_data(datalist_MT$mean, datalist_MT$pval,cellchat.evidence = T)
+datalist_PT <- RunCellphoneDB(object = ov_PT, annotation = 'celltype', outdir = './test/PT')
+datalist_MT <- RunCellphoneDB(object = ov_MT, annotation = 'celltype', outdir = './test/MT')
+df_PT <- interaction_data(datalist_PT$mean, datalist_PT$pval, cellchat.evidence = TRUE)
+df_MT <- interaction_data(datalist_MT$mean, datalist_MT$pval, cellchat.evidence = TRUE)
 df_PT$organ <- 'PT'
 df_MT$organ <- 'MT'
 df <- as.data.frame(rbind(df_PT, df_MT))
+# Filter for chemokine pathways from dendritic cells
 chemo_pathways <- 'CCL|CXCL|XCR|CX3C'
-df_DC <- df[df$ligand == 'DC'& grepl(chemo_pathways, df$pathway_name),]
+df_DC <- df[df$ligand == 'DC' & grepl(chemo_pathways, df$pathway_name), ]
+# Basic grouped dotplot
 dotplot_g(df_DC, strip.angle = 90)
-gridlist <-dotplot_g(df_DC, clip = 'off', panel.spacing = 0, x_position = 'bottom')
+# Dotplot with no panel spacing and clipping off (returns gtable)
+gridlist <- dotplot_g(df_DC, clip = 'off', panel.spacing = 0, x_position = 'bottom')
 grid::grid.draw(gridlist)
 
 }

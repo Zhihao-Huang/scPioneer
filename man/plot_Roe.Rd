@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_Roe.R
 \name{plot_Roe}
 \alias{plot_Roe}
-\title{Plot Ro/e heatmap}
+\title{Plot Ro/e heatmap with optional clustering}
 \usage{
 plot_Roe(
   meta,
@@ -17,6 +17,30 @@ plot_Roe(
   geom_text_size = 11
 )
 }
+\arguments{
+\item{meta}{Data frame containing cell metadata with annotation columns.}
+
+\item{colname}{Character. Column name in meta used for x-axis (columns) in the Ro/e matrix.}
+
+\item{rowname}{Character. Column name in meta used for y-axis (rows) in the Ro/e matrix.}
+
+\item{cluster_col}{Logical. If TRUE, cluster columns hierarchically. Default is FALSE.}
+
+\item{cluster_row}{Logical. If TRUE, cluster rows hierarchically. Default is TRUE.}
+
+\item{max.Roe}{Numeric. Maximum Ro/e value for color scaling. Default is 2.5.}
+
+\item{font_size}{Numeric. Base font size. Default is 12.}
+
+\item{x.size}{Numeric. X-axis text size. Default is 10.}
+
+\item{y.size}{Numeric. Y-axis text size. Default is 10.}
+
+\item{geom_text_size}{Numeric. Size of text labels in heatmap tiles. Default is 11.}
+}
+\value{
+A ggplot object with the Ro/e heatmap.
+}
 \description{
-Plot Ro/e heatmap
+Plot Ro/e heatmap with optional clustering
 }

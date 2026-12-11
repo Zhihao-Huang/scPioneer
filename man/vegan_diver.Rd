@@ -2,7 +2,7 @@
 % Please edit documentation in R/proportion_statistics.R
 \name{vegan_diver}
 \alias{vegan_diver}
-\title{Shannon, Simpson, and Fisher diversity indices and species richness.}
+\title{Compute diversity indices (Shannon, Simpson, etc.) per sample and group.}
 \usage{
 vegan_diver(
   meta,
@@ -13,6 +13,27 @@ vegan_diver(
   melt.data = T
 )
 }
+\arguments{
+\item{meta}{A data.frame with cell-level metadata.}
+
+\item{annotation}{Character. Column name for cell type annotation.
+Default is \code{"Annotation"}.}
+
+\item{sample}{Character. Column name for sample IDs. Default is \code{"Sample"}.}
+
+\item{group}{Character. Column name for group labels. Default is \code{"Group"}.}
+
+\item{index}{Character. Diversity index: \code{"simpson"}, \code{"invsimpson"},
+or \code{"shannon"}.}
+
+\item{melt.data}{Logical. If TRUE, return data in long format.
+Default is TRUE.}
+}
+\value{
+A data.frame with columns \code{div_index}, \code{sample}, and
+  \code{group}.
+}
 \description{
-Shannon, Simpson, and Fisher diversity indices and species richness.
+Uses \code{vegan::diversity} to calculate diversity indices from a
+sample-by-annotation contingency table, grouped by experimental group.
 }

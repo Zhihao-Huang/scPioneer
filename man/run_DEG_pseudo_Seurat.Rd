@@ -2,7 +2,7 @@
 % Please edit documentation in R/run_DEG_pseudo_Seurat.R
 \name{run_DEG_pseudo_Seurat}
 \alias{run_DEG_pseudo_Seurat}
-\title{DEG methods for benchmarking single-cell RNA-seq data.}
+\title{DEG methods for benchmarking single-cell RNA-seq data using pseudobulk approach (Seurat aggregation).}
 \usage{
 run_DEG_pseudo_Seurat(
   object,
@@ -35,36 +35,49 @@ run_DEG_pseudo_Seurat(
 \arguments{
 \item{object}{A Seurat object.}
 
-\item{groupname}{Column name of meta.data including 2 groups to performing differential expression.}
+\item{groupname}{Column name in meta.data including 2 groups for performing differential expression.}
 
 \item{ident.1}{One cluster in groupname.}
 
-\item{ident.2}{Another cluster in groupname.}
+\item{ident.2}{Another cluster in groupname (default NULL).}
 
-\item{min.pct}{Minimum fraction of min.pct cells in either of the two populations in groupname.}
+\item{min.pct}{Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0).}
 
-\item{logfc.threshold}{Minimum log2 Fold-change value}
+\item{logfc.threshold}{Minimum absolute log2 fold-change value (default 0).}
 
-\item{test.method}{test method to use.}
+\item{min.cell}{Minimum number of cells required per group (default 50).}
 
-\item{pseudobulk_covar}{covariates for pseudobulk generation.}
+\item{test.method}{Character vector of test methods to run. See details for available options.}
 
-\item{pseudo_count}{pseudo count for log normalization in some method (DESeq2).}
+\item{pseudobulk_covar}{Character vector of column names in meta.data to use for pseudobulk aggregation.}
 
-\item{adjust.method}{Adjusted method for P-value.}
+\item{pseudo_count}{Pseudo count for log normalization in some methods (e.g. DESeq2) (default 1).}
 
-\item{n.cores}{Number of cores for parallel processes.}
+\item{adjust.method}{Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none".}
 
-\item{workdir}{Output directory for temporary result.}
+\item{n.cores}{Integer, number of cores for parallel processes (default 1).}
 
-\item{...}{Arguments passed to other methods and to specific DE methods.}
+\item{workdir}{Character, output directory for temporary results (default NULL, uses tempdir).}
 
-\item{covariates}{Column names in meta.data for confounding effect correction.}
-
-\item{pseudobulk}{Whether to perform pseudobulk anlaysis by Seurat::AggregateExpression.}
+\item{...}{Additional arguments passed to specific DE method functions.}
+}
+\value{
+A list of differential expression results, one element per test.method.
 }
 \description{
-DEG methods for benchmarking single-cell RNA-seq data.
+DEG methods for benchmarking single-cell RNA-seq data using pseudobulk approach (Seurat aggregation).
+}
+\details{
+Available test methods include:
+\itemize{
+  \item Seurat-based: Seurat_wilcox, Seurat_t, Seurat_negbinom, Seurat_poisson, Seurat_MAST, Seurat_DESeq2
+  \item limma: limma_trend, limma_voom
+  \item Pseudobulk: DESeq2_LRT, DESeq2_Wald, edgeR_LRT, edgeR_QLF
+  \item Monocle3: Monocle3_quasipoisson, Monocle3_negbinomial, Monocle3_poisson, etc.
+  \item Other: SCDE, miloDE
+  \item DAseq: DAseq_STG, DAseq_wilcox, DAseq_t, DAseq_negbinom, DAseq_poisson, DAseq_MAST, DAseq_DESeq2
+  \item Meld: Meld_rank, Meld_t-test, Meld_wald, Meld_lrt, Meld_Seurat_*
+}
 }
 \examples{
 pbmc <- readRDS('../data/pbmc_v4.rds')
@@ -72,5 +85,6 @@ pbmc <- subset(pbmc, Annotation \%in\% c('B','NK'))
 pbmc$Annotation <- factor(pbmc$Annotation, levels = unique(pbmc$Annotation))
 # includes random effects
 pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
-resultlistp <- run_DEG(pbmc, 'Annotation', 'B', 'NK', pseudobulk = T, test.method = c('Seurat_wilcox','glmGamPoi'), pseudobulk_covar = 'batch',min.pct = 0.3, logfc.threshold = 1)
+resultlistp <- run_DEG_pseudo_Seurat(pbmc, 'Annotation', 'B', 'NK', pseudobulk_covar = 'batch', test.method = c('Seurat_wilcox','glmGamPoi'), min.pct = 0.3, logfc.threshold = 1)
+
 }

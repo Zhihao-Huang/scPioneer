@@ -52,6 +52,9 @@ cbind_fill <- function(rawlist){
 #' abline(v=gene_counts_cut_off[1],col='red')
 #' abline(v=gene_counts_cut_off[2],col='red')
 #' @export
+#' @param v Numeric vector to process.
+#' @param frac Parameter passed to the underlying implementation.
+#' @param adjust Parameter passed to the underlying implementation.
 findpeak_boo <- function(v,frac=0.1,adjust=1){
   a <- density(v,adjust = adjust)
   x <- a$y
@@ -145,17 +148,23 @@ findpeak_cut <- function(x, y, series) {
 }
 
 
-#' Statistc of cell number before and after cell filtering.
+#' Statistics of cell number before and after filtering with various cutoff values.
 #'
-#' Statistc of cell number before and after cell filtering. mt_cut_off: 25, 15, 10, 5%
-#' @return A dataframe of cell number in different filtering condition; hist plot of cutoff.
-#' @param orig_metadata A metadata must contain information: nFeature_RNA,
-#' percent_mt, nCount_RNA and Group.
-#' @param input_gmin Munimum gene number for filtering cell.
+#' Computes cell counts and mean QC metrics for each sample under multiple
+#' filtering conditions (gene count cutoffs at 200, predicted, and input_gmin;
+#' mt cutoffs at 25%, 15%, 10%, 5%, and predicted).
+#'
+#' @param orig_metadata A data.frame containing metadata with columns:
+#'   nFeature_RNA, percent.mt, nCount_RNA, and Sample.
+#' @param input_gmin Integer. Minimum gene count cutoff for filtering.
+#' @param do.plot Logical. If TRUE, generate density histograms of gene counts
+#'   and mitochondrial percentages with cutoff lines. Default is FALSE.
+#' @return A data.frame with per-sample cell counts and mean QC metrics under
+#'   various filtering conditions.
 #' @examples
 #' samples <- c(rep(c('sample1','sample2','sample3'),(ncol(pbmc) -1)/3),'sample1')
-#' pbmc@@meta.data$Sample <- samples
-#' base_stat <- data_stat(pbmc@@meta.data, 100)
+#' pbmc@meta.data$Sample <- samples
+#' base_stat <- data_stat(pbmc@meta.data, 100)
 #' @export
 data_stat <- function(orig_metadata, input_gmin,do.plot = FALSE) {
   fstat <- orig_metadata
@@ -246,22 +255,36 @@ FastExpMean <- function(x) {
 FastLogVMR <- function(x) {
   x <- exp(x) - 1
   rowm <- apply(x, 1, mean)
-  nnZero <- apply(x, 1, function(x) sum(x!=0))
-  rowv <- apply(x, 1, function(x) (x - mean(x))^2)
-  rowv <- (rowv + (ncol(x) - nnZero) * rowm^2) / (ncol(x) - 1)
-  rowv <- log(rowv/rowm)
-  return(rowv)
-}
-FastLogVMR <- function(x) {
-  x <- exp(x) - 1
-  rowm <- apply(x, 1, mean)
   rowv <- apply(x, 1, var)
   rowv <- log(rowv/rowm)
   return(rowv)
 }
 
-#' Find variable genes
+#' Find variable genes from a Seurat object.
 #'
+#' Implements vst, mean.var.plot, and dispersion methods for identifying highly
+#' variable genes from count data stored in a Seurat object.
+#'
+#' @param object A Seurat object containing count data in the specified assay.
+#' @param selection.method Character. Method for HVG selection: \code{"vst"},
+#'   \code{"mean.var.plot"}, or \code{"dispersion"}. Default is \code{"vst"}.
+#' @param loess.span Numeric. Loess span parameter for vst method. Default is 0.3.
+#' @param clip.max Numeric or \code{"auto"}. Maximum value for clipping
+#'   standardized variance. If \code{"auto"}, set to sqrt(ncol). Default is
+#'   \code{"auto"}.
+#' @param num.bin Integer. Number of bins for mean.var.plot. Default is 20.
+#' @param binning.method Character. Binning method: \code{"equal_width"} or
+#'   \code{"equal_frequency"}. Default is \code{"equal_width"}.
+#' @param nfeatures Integer. Number of variable features to select.
+#'   Default is 2000.
+#' @param mean.cutoff Numeric vector. Mean expression cutoff range for
+#'   mean.var.plot. Default is \code{c(0.1, 8)}.
+#' @param dispersion.cutoff Numeric vector. Dispersion cutoff range.
+#'   Default is \code{c(1, Inf)}.
+#' @param assay Character. Assay to use. Default is \code{"RNA"}.
+#' @return A data.frame with HVG information, including standardized variance
+#'   (for vst) or dispersion-scaled values (for mean.var.plot), and a
+#'   \code{variable} column indicating selected HVGs.
 #' @export
 FindVariableFeatures1 <- function(object,
                                   selection.method = c('vst','mean.var.plot','dispersion')[1],
@@ -366,12 +389,35 @@ FindVariableFeatures1 <- function(object,
   return(hvf.info)
 }
 
-#' Find variable genes
+#' Find variable genes from a matrix of expression data.
+#'
+#' Identifies highly variable genes directly from an expression matrix (counts
+#' or normalized data) using vst, mean.var.plot, or dispersion methods.
+#'
+#' @param data A matrix of expression values (genes x cells). For vst, use
+#'   counts; for mean.var.plot, use normalized data.
+#' @param selection.method Character. Method for HVG selection: \code{"vst"},
+#'   \code{"mean.var.plot"}, or \code{"dispersion"}. Default is \code{"vst"}.
+#' @param loess.span Numeric. Loess span parameter for vst. Default is 0.3.
+#' @param clip.max Numeric or \code{"auto"}. Maximum for clipping standardized
+#'   variance. Default is \code{"auto"}.
+#' @param num.bin Integer. Number of bins for mean.var.plot. Default is 20.
+#' @param binning.method Character. Binning method: \code{"equal_width"} or
+#'   \code{"equal_frequency"}. Default is \code{"equal_width"}.
+#' @param nfeatures Integer. Number of top variable features to select.
+#'   Default is 2000.
+#' @param mean.cutoff Numeric vector. Mean expression cutoff for
+#'   mean.var.plot. Default is \code{c(0.1, 8)}.
+#' @param dispersion.cutoff Numeric vector. Dispersion cutoff for
+#'   mean.var.plot. Default is \code{c(1, Inf)}.
+#' @return A data.frame with HVG statistics (mean, variance, expected variance,
+#'   standardized variance for vst; mean, dispersion, scaled dispersion for
+#'   mean.var.plot) and a \code{variable} column.
 #' @examples
-#' data <- object@@assays[[assay]]@@counts
-#' hvg.info <- FindVariableFeatures2(pbmc,selection.method = 'vst')
-#' data <- object@@assays[[assay]]@@data
-#' hvg.info <- FindVariableFeatures2(pbmc,selection.method = 'mean.var.plot')
+#' data <- object@assays[[assay]]@counts
+#' hvg.info <- FindVariableFeatures2(pbmc, selection.method = 'vst')
+#' data <- object@assays[[assay]]@data
+#' hvg.info <- FindVariableFeatures2(pbmc, selection.method = 'mean.var.plot')
 #' @export
 FindVariableFeatures2 <- function(data,
                                   selection.method = c('vst','mean.var.plot','dispersion')[1],
@@ -489,6 +535,7 @@ FindVariableFeatures2 <- function(data,
 #' get_numPCs_CUM(pbmc, plotfile=NULL, ndims = 100, return.pc.r = T)
 #' get_numPCs_CUM(pbmc)
 #' @export
+#' @param do.plot Logical. Generate a diagnostic plot.
 get_numPCs_CUM <- function(object, do.plot=F,ndims = 100,pc.perc.low = 80,
                            pc.perc.up = 95, gap.value = 0.001,
                            return.pc.r = F){
@@ -548,6 +595,7 @@ get_numPCs_CUM <- function(object, do.plot=F,ndims = 100,pc.perc.low = 80,
 #' SE_evaluation(pbmc,select.PCs = c(8,15))
 #' SE_evaluation(pbmc,select.PCs = c(8,15),normalize.entropy = T)
 #' @export
+#' @param nn.eps Parameter passed to the underlying implementation.
 SE_evaluation <- function(object, k.param = 30, nn.eps = 0, ndims = 100,
                           algorithm = 1, select.PCs = NULL, normalize.entropy = F,
                           plot.tree = F, return.list = F, select_resolution = NULL,
@@ -632,7 +680,7 @@ SE_evaluation <- function(object, k.param = 30, nn.eps = 0, ndims = 100,
 
 #' Auto-select numbers of PCs and resolution.
 #'
-#'find cut off value by P-value by JackStrawPlot.\
+#'find cut off value by P-value by JackStrawPlot.
 #'
 #' @param object A seurat object.
 #' @param plotfile the filepath of ElbowPlot file.
@@ -642,6 +690,8 @@ SE_evaluation <- function(object, k.param = 30, nn.eps = 0, ndims = 100,
 #' @examples
 #' get_numPCs_JA(pbmc,dim=10)
 #' @export
+#' @param dim Parameter passed to the underlying implementation.
+#' @param num.replicate Parameter passed to the underlying implementation.
 get_numPCs_JA <- function(object,dim=100,p.val=0.001,num.replicate=100){
   if (nrow(object@reductions$pca@jackstraw$overall.p.values) == 0){
     object <- JackStraw(object, num.replicate = num.replicate, dim=dim)
@@ -755,6 +805,8 @@ PCs_contribution <- function(object,geneset = 'all',species = 'HomoSapiens',
 #' @examples
 #' pbmc <- QC_filtered(pbmc,'./')
 #' @export
+#' @param SeuratS4 A Seurat object.
+#' @param do_cellcycle Logical. Option passed to the underlying implementation.
 QC_filtered <- function (SeuratS4, outdir, do_cellcycle = "TRUE") {
     if (packageVersion("scater") < "1.18.6") {
         warning("The package version of scater is too old, which supposed to be at least 1.18.6.")
@@ -838,13 +890,22 @@ QC_filtered <- function (SeuratS4, outdir, do_cellcycle = "TRUE") {
 #' @examples
 #' pbmc <- QC_raw(pbmc,'./')
 #' @export
+#' @param do_cellcycle Logical. Option passed to the underlying implementation.
+#' @param plot.raw Logical. Whether to draw the corresponding plot.
+#' @param max.mt Numeric. Threshold passed to the underlying function.
+#' @param min.features Numeric. Threshold passed to the underlying function.
+#' @param max.features Numeric. Threshold passed to the underlying function.
 QC_raw <- function (object, outdir, species = "Human", do_cellcycle = "TRUE", 
                     plot.raw = 'TRUE', 
                     max.mt = 10, min.features = 200, max.features = Inf,
-                    multi.samples = "TRUE") 
+                    multi.samples = "TRUE")
 {
+  # Redirect default graphics device to outdir to avoid Rplots.pdf in current path
+  pdf(file = file.path(outdir, "Rplots.pdf"))
+  on.exit(if (dev.cur() > 1) dev.off(), add = TRUE)
+
   if (species == "Human") {
-    object[["percent.mt"]] <- PercentageFeatureSet(object, 
+    object[["percent.mt"]] <- PercentageFeatureSet(object,
                                                    pattern = "^MT-")
     object[["percent.ribo"]] <- PercentageFeatureSet(object, 
                                                      pattern = "^RP[SL]")
@@ -1000,16 +1061,33 @@ QC_raw <- function (object, outdir, species = "Human", do_cellcycle = "TRUE",
   return(list(object = object, plotlist = rawlist))
 }
 
-#' QC. Add percent.ribo or percent.HSP to object；return object or Ridgeplot.
-#' 
-#' @examples 
+#' QC plotting and annotation of mitochondrial/ribosomal/HSP percentages.
+#'
+#' Adds mitochondrial, ribosomal, and HSP percentage metrics to a Seurat
+#' object and/or generates RidgePlots for QC visualization.
+#'
+#' @param SeuratS4 A Seurat object.
+#' @param species Character. Species: \code{"Human"} or \code{"Mouse"}.
+#' @param ident Character vector. Cell identities to include in the plot.
+#'   If NULL, uses all unique identities.
+#' @param add.line Logical. If TRUE, add dashed cutoff lines to plots.
+#'   Default is FALSE.
+#' @param minF Integer. Minimum feature cutoff line. Default is 200.
+#' @param maxF Integer. Maximum feature cutoff line. Default is 10000.
+#' @param percmt Numeric. Mitochondrial percentage cutoff line. Default is 10.
+#' @param color.use Character vector. Colors for identity groups.
+#' @param combine Logical. If TRUE, combine plots into a single panel.
+#'   Default is TRUE.
+#' @param return.obj Logical. If TRUE, return the Seurat object with added
+#'   QC metrics instead of plotting. Default is FALSE.
+#' @return If \code{return.obj = TRUE}, a Seurat object with percent.mt,
+#'   percent.ribo, and percent.HSP added. Otherwise, a ggplot or list of
+#'   ggplots.
+#' @examples
 #' Idents(pbmc) <- pbmc$orig.ident
-#' QC_plot(pbmc, species = 'Human', add.line = T,minF = 200, maxF = 10000, percmt = 10)
+#' QC_plot(pbmc, species = 'Human', add.line = T, minF = 200, maxF = 10000, percmt = 10)
 #' pbmc <- subset(pbmc, subset = nFeature_RNA > 800)
 #' QC_plot(pbmc, species = 'Human', add.line = F)
-#' Idents(pbmc) <- pbmc$Annotation
-#' QC_plot(pbmc,species = 'Human', add.line = F)
-#' ##return object with percent.ribo or percent.HSP
 #' pbmc <- QC_plot(pbmc, species = 'Human', return.obj = T)
 #' @export
 
@@ -1070,14 +1148,33 @@ QC_plot <- function (SeuratS4, species = "Human", ident = NULL, add.line = F,
     }
 }
 
-#' Comparing number of cell before and after filtering.
-#' 
-#' @examples 
+#' Compare cell number and QC metrics before and after filtering.
+#'
+#' Computes mean QC metrics (percent.mt, percent.ribo, nFeature_RNA, nCount_RNA)
+#' and cell counts per sample, both before and after applying filtering criteria.
+#'
+#' @param meta A data.frame of cell metadata containing at minimum columns
+#'   \code{Sample}, \code{percent.mt}, \code{percent.ribo}, \code{nFeature_RNA},
+#'   \code{nCount_RNA}.
+#' @param min_nFeature_RNA Integer. Minimum number of features per cell
+#'   for filtering. Default is 200.
+#' @param max_nFeature_RNA Integer. Maximum number of features per cell.
+#'   Default is Inf.
+#' @param percent.mt Numeric. Maximum percentage of mitochondrial reads.
+#'   Default is 10.
+#' @param min.param.list Named list. Additional minimum thresholds for filtering
+#'   (e.g., \code{list(nCount_RNA = 500)}).
+#' @param max.param.list Named list. Additional maximum thresholds for filtering
+#'   (e.g., \code{list(percent.mt = 10, percent.ribo = 70)}).
+#' @param str.param.list Named list. String matching filters
+#'   (e.g., \code{list(doublet = 'singlet')}).
+#' @return A data.frame with per-sample raw and filtered QC statistics,
+#'   including cell counts and mean metric values.
+#' @examples
 #' meta <- scPioneer::meta200[,c("Sample","percent.mt", "percent.ribo","nFeature_RNA","nCount_RNA")]
 #' statmat <- stat_num(meta)
-#' statmat <- stat_num(meta, min.param.list = list(nFeature_RNA = 200,nCount_RNA = 500),
-#' max.param.list = list(percent.mt = 10, percent.ribo = 70))
-#' 
+#' statmat <- stat_num(meta, min.param.list = list(nFeature_RNA = 200, nCount_RNA = 500),
+#'   max.param.list = list(percent.mt = 10, percent.ribo = 70))
 #' @export
 stat_num <- function (meta, min_nFeature_RNA = 200, max_nFeature_RNA = Inf,
                       percent.mt = 10, min.param.list = NULL, 
@@ -1146,13 +1243,19 @@ stat_num <- function (meta, min_nFeature_RNA = 200, max_nFeature_RNA = Inf,
     return(statmat)
 }
 
-#' statistic of cell number by table().
-#' 
-#' @return data frame
-#' 
-#' @examples 
+#' Create a cross-tabulation of cell counts between two metadata columns.
+#'
+#' Generates a contingency table of cell counts with row and column totals,
+#' optionally adding annotation metadata as a header row.
+#'
+#' @param metadf A data.frame containing cell-level metadata.
+#' @param rowname Character. Column name for table rows.
+#' @param colname Character. Column name for table columns.
+#' @param col_annotation Character. Optional column name for additional
+#'   annotation displayed above the column names.
+#' @return A matrix (contingency table) with row and column totals added.
+#' @examples
 #' df <- statnum(meta200, rowname = 'Annotation', colname = 'Group')
-#' 
 #' @export
 statnum <- function (metadf, rowname, colname, col_annotation = NULL) 
 {
@@ -1171,18 +1274,33 @@ statnum <- function (metadf, rowname, colname, col_annotation = NULL)
 }
 
 
-#' Statistc of cell number before and after cell filtering.
-#' 
-#' @return A dataframe of cell number and other QC message.
-#' 
-#' @examples 
+#' Compute QC statistics table after filtering.
+#'
+#' Calculates per-sample mean QC metrics and cell counts for a filtered Seurat
+#' object, compared to the raw cell counts.
+#'
+#' @param filtered_obj A Seurat object after QC filtering.
+#' @param raw_sample A character vector of sample assignments for all cells
+#'   before filtering (same order as original cell names).
+#' @param percent.mt Character. Column name for mitochondrial percentage.
+#'   Default is \code{"percent.mt"}.
+#' @param percent.ribo Character. Column name for ribosomal percentage.
+#'   Default is \code{"percent.ribo"}.
+#' @param nFeature_RNA Character. Column name for feature count.
+#'   Default is \code{"nFeature_RNA"}.
+#' @param nCount_RNA Character. Column name for UMI count.
+#'   Default is \code{"nCount_RNA"}.
+#' @param Sample Character. Column name for sample IDs.
+#'   Default is \code{"Sample"}.
+#' @return A data.frame of per-sample QC statistics with raw and filtered
+#'   cell counts and mean metric values.
+#' @examples
 #' samples <- c(rep(c('sample1','sample2','sample3'),(ncol(pbmc) -1)/3),'sample1')
 #' pbmc@meta.data$Sample <- samples
 #' pbmc[["percent.ribo"]] <- PercentageFeatureSet(pbmc, pattern = "^RP[SL]")
 #' raw_sample <- pbmc$Sample
 #' pbmc_filtered <- subset(pbmc, subset = nFeature_RNA > 800)
 #' QC_table <- stat_table(pbmc_filtered, raw_sample)
-#' 
 #' @export
 stat_table <- function (filtered_obj, raw_sample, percent.mt = "percent.mt", 
     percent.ribo = "percent.ribo", nFeature_RNA = "nFeature_RNA", 
@@ -1209,16 +1327,29 @@ stat_table <- function (filtered_obj, raw_sample, percent.mt = "percent.mt",
     return(statdata)
 }
 
-#' QC statistic for one sample
-#' 
-#' @examples 
+#' Compute QC statistics for a single sample.
+#'
+#' Calculates mean QC metrics and cell counts for a single-sample Seurat object
+#' after filtering.
+#'
+#' @param filtered_obj A Seurat object after QC filtering (single sample).
+#' @param raw_cell_num Integer. Number of cells before filtering.
+#' @param percent.mt Character. Column name for mitochondrial percentage.
+#'   Default is \code{"percent.mt"}.
+#' @param percent.ribo Character. Column name for ribosomal percentage.
+#'   Default is \code{"percent.ribo"}.
+#' @param nFeature_RNA Character. Column name for feature count.
+#'   Default is \code{"nFeature_RNA"}.
+#' @param nCount_RNA Character. Column name for UMI count.
+#'   Default is \code{"nCount_RNA"}.
+#' @return A single-row data.frame with mean QC metrics, raw cell count,
+#'   and final cell count.
+#' @examples
 #' samples <- c(rep(c('sample1','sample2','sample3'),(ncol(pbmc) -1)/3),'sample1')
-#' pbmc@@meta.data$Sample <- samples
+#' pbmc@meta.data$Sample <- samples
 #' pbmc[["percent.ribo"]] <- PercentageFeatureSet(pbmc, pattern = "^RP[SL]")
-#' raw_sample <- pbmc$Sample
 #' pbmc_filtered <- subset(pbmc, subset = nFeature_RNA > 800)
 #' QC_table_one <- stat_table_one_sample(pbmc_filtered, ncol(pbmc))
-#' 
 #' @export
 stat_table_one_sample <- function (filtered_obj, raw_cell_num, percent.mt = "percent.mt", 
     percent.ribo = "percent.ribo", nFeature_RNA = "nFeature_RNA", 
@@ -1235,93 +1366,6 @@ stat_table_one_sample <- function (filtered_obj, raw_cell_num, percent.mt = "per
         stringsAsFactors = F)
     rownames(statd) <- c("Ave_OR_Total")
     return(statd)
-}
-
-#' Extract cells by proportion
-#' 
-#' @examples 
-#' pbmc$Cellname <- colnames(pbmc)
-#' subsetID(pbmc@@meta.data[,c('Annotation','Cellname')], num = 100)
-#' 
-#' @export
-subsetID <- function (IDmat, num = NULL, fraction = NULL, min.cell = 10, 
-                      seed = 123) 
-{
-  newI <- data.frame(ID = as.vector(IDmat[, 1]), Cellnames = as.vector(IDmat[,2]), 
-                     stringsAsFactors = F)
-  colnames(newI) <- c("ID", "Cellnames")
-  mingroup <- min(table(newI$ID))
-  if (is.null(num)) num <- min(table(IDmat$Annotation))
-  frac <- round(num/nrow(newI), 5)
-  set.seed(seed)
-  if (frac > 1) {
-    cell10000 <- newI
-  }
-  else if (mingroup * frac < 1) {
-    cell10000 <- lapply(unique(newI$ID), function(x) {
-      if (sum(newI$ID %in% x) < min.cell) {
-        newI[newI$ID %in% x, ]
-      }
-      else if (sum(sample_frac(newI, frac)$ID %in% x) < 
-               min.cell) {
-        newI[newI$ID %in% x, ] %>% sample_n(min.cell)
-      }
-      else {
-        newI[newI$ID %in% x, ] %>% sample_frac(frac)
-      }
-    })
-    cell10000 <- do.call(rbind, cell10000)
-  }
-  else {
-    cell10000 <- newI %>% group_by(ID) %>% sample_frac(frac)
-  }
-  if (!is.null(fraction)) {
-    cell10000 <- newI %>% group_by(ID) %>% sample_frac(fraction)
-    tab <- table(cell10000$ID)
-    if (any(tab < min.cell) | length(unique(cell10000$ID)) != length(unique(newI$ID))) {
-      min.group <- names(tab)[tab < min.cell]
-      cell10000 <- cell10000[!cell10000$ID %in% min.group,]
-      for ( i in min.group) {
-        df <- newI[newI$ID == i,]
-        set.seed(seed)
-        if (nrow(df) > min.cell) df <- df[sample(1:nrow(df),min.cell),] 
-        cell10000 <- rbind(cell10000, df)
-      }
-    }
-  }
-  return(cell10000)
-}
-
-#' Extract cells by expected number
-#' 
-#' @examples 
-#' subsetID2(newI, expected.cell = 200, seed = 123)
-#' 
-#' @export
-subsetID2 <- function (newI, expected.cell = 200, seed = 123) 
-{
-  colnames(newI) <- c("ID", "Cellnames")
-  mingroup <- min(table(newI$ID))
-  maxgroup <- max(table(newI$ID))
-  if (mingroup > expected.cell) {
-    set.seed(seed)
-    cellext <- newI %>% group_by(ID) %>% sample_n(expected.cell)
-  }
-  else if (maxgroup < expected.cell) {
-    message(paste0("All the cell numbers of cluster are less than ", 
-                   expected.cell))
-    cellext <- newI
-  }
-  else {
-    smallgroupnames <- names(table(newI$ID))[table(newI$ID) < 
-                                               expected.cell]
-    smallgroup <- newI[newI$ID %in% smallgroupnames, ]
-    largegroup <- newI[!newI$ID %in% smallgroupnames, ]
-    set.seed(seed)
-    largegroupext <- largegroup %>% group_by(ID) %>% sample_n(expected.cell)
-    cellext <- rbind(smallgroup, as.matrix(largegroupext))
-  }
-  return(cellext)
 }
 
 

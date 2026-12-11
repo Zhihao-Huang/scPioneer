@@ -18,6 +18,32 @@ plot_TCR_heatmap_archive(
   legend.anno.title.size = 15
 )
 }
+\arguments{
+\item{data}{A matrix of pre-processed TCR sharing data (clonotypes x cell types).}
+
+\item{cell.order}{Character vector. Order of cell types on x-axis. Default is NULL.}
+
+\item{widths}{Numeric vector of length 3. Widths for annotation bar, heatmap, and legend. Default is c(1,8,6).}
+
+\item{x.size}{Numeric. X-axis text size. Default is 15.}
+
+\item{legend.heatmap.size}{Numeric. Heatmap legend text size. Default is 10.}
+
+\item{legend.heatmap.title.size}{Numeric. Heatmap legend title size. Default is 15.}
+
+\item{add.legend.anno}{Logical. If TRUE, include annotation legend. Default is TRUE.}
+
+\item{only.legend.anno}{Logical. If TRUE, return only the annotation legend. Default is FALSE.}
+
+\item{legend.ncol}{Integer. Number of columns in annotation legend. Default is NULL.}
+
+\item{legend.anno.size}{Numeric. Annotation legend text size. Default is 10.}
+
+\item{legend.anno.title.size}{Numeric. Annotation legend title size. Default is 15.}
+}
+\value{
+A ggplot object of the TCR sharing heatmap.
+}
 \description{
 plot TCR heatmap from pre-processed data
 }

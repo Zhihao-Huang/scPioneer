@@ -2,7 +2,7 @@
 % Please edit documentation in R/run_monocle3.R
 \name{run_monocle3}
 \alias{run_monocle3}
-\title{Run monocle 3}
+\title{Run monocle 3 trajectory analysis.}
 \usage{
 run_monocle3(
   object,
@@ -36,12 +36,68 @@ run_monocle3(
 )
 }
 \arguments{
-\item{umap.min_dist}{Numeric indicating the minimum distance to be passed to
-UMAP function. Default is 0.1.See uwot package's umap for details. 
-umap.min_dist is smaller, points on UMAP are closer.}
+\item{object}{A Seurat object.}
+
+\item{annotation}{Character. Column name in meta.data for cell type annotation used for root cell identification.}
+
+\item{initial.celltype}{Character. Cell type to use as root for pseudotime. Default is NULL (uses first cell type).}
+
+\item{batch.effect}{Character. Column name for batch effect correction. Default is NULL.}
+
+\item{batch.effect.continuous}{Character. Formula string for continuous batch effect variables. Default is NULL.}
+
+\item{max_components}{Integer. Maximum number of UMAP components. Default is 2.}
+
+\item{use.seurat.preprocess}{Logical. If TRUE, use Seurat preprocessing embeddings. Default is FALSE.}
+
+\item{seurat.preprocess.method}{Character. Seurat reduction method for preprocessing. Default is NULL.}
+
+\item{use.seurat.reduction}{Logical. If TRUE, use Seurat reduction embeddings for UMAP. Default is FALSE.}
+
+\item{seurat.embeddings.method}{Character. Seurat reduction method for embeddings. Default is NULL.}
+
+\item{num_dim}{Integer. Number of dimensions for preprocessing. Default is 50.}
+
+\item{preprocess_method}{Character. Preprocessing method ("PCA" or "Aligned"). Default is "PCA".}
+
+\item{reduction_method}{Character. Dimensional reduction method for visualization. Default is "UMAP".}
+
+\item{cluster_method}{Character. Clustering method. Default is "leiden".}
+
+\item{k}{Integer. Number of nearest neighbors for clustering. Default is 20.}
+
+\item{umap.metric}{Character. Distance metric for UMAP. Default is "cosine".}
+
+\item{umap.min_dist}{Numeric. Minimum distance for UMAP (smaller = tighter clusters). Default is 0.1.}
+
+\item{umap.n_neighbors}{Integer. Number of neighbors for UMAP. Default is 15L.}
+
+\item{umap.fast_sgd}{Logical. Use fast SGD for UMAP. Default is FALSE.}
+
+\item{umap.nn_method}{Character. Nearest neighbor method for UMAP. Default is "annoy".}
+
+\item{n.cores}{Integer. Number of cores to use. Default is 16.}
+
+\item{use_partition}{Logical. If TRUE, use partition-based clustering. Default is TRUE.}
+
+\item{close_loop}{Logical. If TRUE, close loops in trajectory graph. Default is TRUE.}
+
+\item{learn_graph_control}{List. Additional parameters for learn_graph. Default is NULL.}
+
+\item{save.files}{Logical. If TRUE, save plots and model to outdir. Default is FALSE.}
+
+\item{outdir}{Character. Output directory for saved files. Default is NULL.}
+
+\item{pt.size}{Numeric. Point size in saved plots. Default is 0.5.}
+
+\item{return.obj}{Logical. If TRUE, return the monocle3 CellDataSet object. Default is TRUE.}
+}
+\value{
+A Monocle3 \code{cell_data_set} object if \code{return.obj = TRUE};
+  otherwise, saves results to files and returns nothing.
 }
 \description{
-Run monocle 3
+Run monocle 3 trajectory analysis.
 }
 \examples{
 ## Don't run
@@ -53,5 +109,4 @@ save.files = T, outdir = './', return.obj = F, n.cores = 16)
 mono3 <- readRDS('./mono3.rds')
 plot_cells(mono3,color_cells_by = 'Annotation',
 label_groups_by_cluster=FALSE, label_leaves=FALSE, label_branch_points=FALSE)
-
 }

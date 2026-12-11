@@ -2,7 +2,7 @@
 % Please edit documentation in R/DimPlot_split.R
 \name{DimPlot_split}
 \alias{DimPlot_split}
-\title{Split DimPlot with separated sample and all samples.}
+\title{Split DimPlot with combined all-sample panel (Seurat-based)}
 \usage{
 DimPlot_split(
   object,
@@ -16,13 +16,36 @@ DimPlot_split(
   ...
 )
 }
-\description{
-Split DimPlot with separated sample and all samples.
-}
-\examples{
-pbmc_small$Sample <- c(rep('a', 20), rep('b',30), rep('c',30))
-DimPlot_split(pbmc_small, split.by = 'Sample', add.plot.title = 'abc')
-DimPlot_split(pbmc_small, split.by = 'Sample', add.plot.title = 'ab', add.plot = c('a','b'))
-DimPlot_split(pbmc_small, split.by = 'Sample', add.plot.title = 'abc', add.location = 3)
+\arguments{
+\item{object}{A Seurat object.}
 
+\item{split.by}{Name of the metadata column defining the split groups.}
+
+\item{group.by}{Name of the metadata column to group cells by. If NULL,
+uses the active identities.}
+
+\item{reduction.name}{Name of the dimensional reduction to use. Default is
+'umap'.}
+
+\item{add.plot}{Character vector specifying which splits to add to the
+combined panel. Default is 'ADD_ALL_PLOT', which adds all splits.}
+
+\item{add.plot.title}{Title for the combined panel. Default is
+'All samples'.}
+
+\item{add.location}{Position (integer) where the combined panel is inserted
+among the facets. Default is 1.}
+
+\item{cols}{Optional vector of colors for the clusters.}
+
+\item{...}{Additional arguments passed to \code{\link[Seurat]{DimPlot}}.}
+}
+\value{
+A patchwork / combined plot object with individual split panels
+  plus a combined "all samples" panel.
+}
+\description{
+Create a split DimPlot from Seurat, with an additional combined panel
+showing all samples together. The extra panel can be inserted at a
+specified position.
 }

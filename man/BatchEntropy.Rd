@@ -2,7 +2,7 @@
 % Please edit documentation in R/BatchEntropy.R
 \name{BatchEntropy}
 \alias{BatchEntropy}
-\title{Calculate the cell entropy according to the cell group. (From Liziyi, onco-fetal_utils.R)}
+\title{Calculate cell entropy based on cell group labels}
 \usage{
 BatchEntropy(
   input.data,
@@ -13,22 +13,34 @@ BatchEntropy(
 )
 }
 \arguments{
-\item{input.data}{A matrix with each cell in a row. The column could be
-tSNE coordinate, expression matrix or even a dist format.}
+\item{input.data}{A matrix with each cell in a row. Columns could be
+tSNE coordinates, expression values, or any feature space.}
 
-\item{group.id}{A vector with the same length as the row of input.data, or
-a list of vectors.}
+\item{group.id}{A vector (or named list of vectors) with group labels for
+each cell (same length as nrow(input.data)). When a list is provided,
+entropy is computed for each grouping.}
 
-\item{k.used}{The k used to build a kNN-graph.}
+\item{k.used}{Number of nearest neighbors used to build the kNN graph.
+Default is 30.}
 
-\item{dimension.used}{The method to reduce the dimension, tSNE by default,
-could also be PCA or raw.}
+\item{dimension.used}{Method for dimensionality reduction before building
+the kNN graph. One of 'raw' (no reduction), 'tSNE', or 'PCA'.
+Default is 'raw'.}
+
+\item{n.cores}{Number of cores for parallel computation via
+\code{\link[parallel]{mclapply}}. Default is 1.}
 }
 \value{
-A vector with each cell's entropy.
+A named list of numeric vectors. Each vector contains per-cell
+  entropy values for the corresponding \code{group.id} entry. Entropy is
+  computed as \code{entropy(table(x))} over the k-nearest-neighbor group
+  labels of each cell.
 }
 \description{
-Calculate the cell entropy according to the cell group. (From Liziyi, onco-fetal_utils.R)
+Compute the entropy of the k-nearest-neighbor composition for each cell
+as a measure of batch mixing or group intermixing. Cells with high entropy
+have neighbors from diverse groups, indicating good mixing. Adapted from
+Liziyi's onco-fetal_utils.R.
 }
 \author{
 Liziyi

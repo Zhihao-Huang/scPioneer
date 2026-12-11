@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_gene_score.R
 \name{boxplot_score}
 \alias{boxplot_score}
-\title{Box plot of gene score.}
+\title{Box plot of average gene expression score.}
 \usage{
 boxplot_score(
   object,
@@ -19,21 +19,47 @@ boxplot_score(
   return.stat = F
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{assay}{Character. Assay to pull expression data from (default 'RNA').}
+
+\item{features}{A character vector of feature (gene) names or metadata column names to fetch.}
+
+\item{group.by}{Character. Name of the metadata column used for grouping on the x-axis. If NULL, uses active identities.}
+
+\item{select.celltypes}{Character vector. Subset of cell types (identities or group.by levels) to include in the plot.}
+
+\item{color.use}{Character vector. Custom color palette for boxplot fill. If NULL, uses \code{scPalette1}.}
+
+\item{test.use}{Character. Statistical test for pairwise comparisons. One of 'none', 't', or 'wilicox'.}
+
+\item{adjust.p}{Logical. If TRUE, adjust p-values for multiple testing.}
+
+\item{plabel}{Character. Label type to display on significance brackets. One of 'p.adj.signif', 'p.adj', or 'p'.}
+
+\item{adjust.method}{Character. Multiple testing correction method. One of 'holm', 'hochberg', 'hommel', 'bonferroni', 'BH', 'BY', 'fdr', or 'none'.}
+
+\item{return.stat}{Logical. If TRUE, returns the pairwise test results data frame instead of the plot.}
+}
+\value{
+A ggplot object displaying boxplots of average expression across groups. If \code{return.stat = TRUE}, returns a data frame of pairwise test results.
+}
 \description{
-Box plot of gene score.
+Box plot of average gene expression score.
 }
 \examples{
 cellt <- c('Naive CD4 T', 'Memory CD4 T','CD8 T','NK')
 geneset <- c('CCR7','TCF7','SELL')
 boxplot_score(pbmc, features = geneset,select.celltypes = cellt)
 # Show number of star of p value.
-boxplot_score(pbmc, features = geneset,select.celltypes = cellt, 
+boxplot_score(pbmc, features = geneset,select.celltypes = cellt,
 test.use = 'wilicox', adjust.method = 'bonferroni')
 # Show p value
-boxplot_score(pbmc, features = geneset,select.celltypes = cellt, 
+boxplot_score(pbmc, features = geneset,select.celltypes = cellt,
 test.use = 'wilicox', adjust.method = 'bonferroni', plabel = 'p.adj')
 # Return statistic data frame
-df <- boxplot_score(pbmc, features = geneset,select.celltypes = cellt, 
+df <- boxplot_score(pbmc, features = geneset,select.celltypes = cellt,
 test.use = 'wilicox', adjust.method = 'bonferroni', return.stat = T)
 
 }

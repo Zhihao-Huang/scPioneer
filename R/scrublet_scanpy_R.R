@@ -1,21 +1,19 @@
-#' @title Scrublet
-#' @description See article doi: https://doi.org/10.1016/j.cels.2018.11.005
-#' @param seurat_obj the CellDataSet upon which to perform Scrublet
-#' @param outdir Derectory to save the result and temp result of scrublet
-#' @param python_home The python home directory where Scrublet is installed
-#' @param return_results_only bool (optional, default False)
-#' @param source_py_script scrublet python script. default is script in inst/
-#' @param batch_key colname including sample names for batch correlation.  
-#' @param expected_doublet_rate, float (optional, default=0.05), See scrublet reference - expected_doublet_rate: the 
-#' fraction of transcriptomes that are doublets, typically 0.05-0.1. Results are not particularly sensitive to this parameter. For this example, the expected doublet rate comes from the Chromium User Guide: https://support.10xgenomics.com/permalink/3vzDu3zQjY0o2AqkkkI4CC
-
-#' @return A data.frame including Cellname,doublet_score,predicted_doublet,Sample
-#' @importFrom reticulate use_python 
+#' Scrublet doublet detection using scanpy in Python.
+#'
+#' See article doi: https://doi.org/10.1016/j.cels.2018.11.005
+#' @param seurat_obj A Seurat object upon which to perform Scrublet.
+#' @param outdir Character. Directory to save results and temporary files.
+#' @param python_home Character. The python home directory where Scrublet is installed. Default is system("which python").
+#' @param return_results_only Logical. If TRUE, return only the result data.frame. Default is TRUE.
+#' @param source_py_script Character. Path to the scrublet Python script. Default is the script in inst/.
+#' @param batch_key Character. Column name including sample names for batch correction. Default is "None".
+#' @param expected_doublet_rate Numeric. Expected fraction of transcriptomes that are doublets, typically 0.05-0.1. Default is 0.05.
+#' @return A data.frame containing Cellname, doublet_score, predicted_doublet, and Sample.
+#' @importFrom reticulate use_python
 #' @importFrom reticulate source_python
-#' @examples 
+#' @examples
 #' pbmc$Sample <- 'single'
 #' res <- scrublet_scanpy_R(pbmc, outdir = './test/')
-#' 
 #' @export
 scrublet_scanpy_R <- function (seurat_obj, outdir,
                                python_home = system("which python", intern = TRUE), 

@@ -2,7 +2,7 @@
 % Please edit documentation in R/DEG_Seurat_t.R
 \name{DEG_Seurat_t}
 \alias{DEG_Seurat_t}
-\title{t method in Seurat FindMarkers}
+\title{t-test method in Seurat FindMarkers}
 \usage{
 DEG_Seurat_t(
   object,
@@ -16,6 +16,42 @@ DEG_Seurat_t(
   ...
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{ident.1}{Identity class for group 1 cells to test.}
+
+\item{ident.2}{Identity class for group 2 cells to test. If NULL, all other
+cells are used.}
+
+\item{group.by}{Name of metadata column or vector to group cells by. Default
+uses the active identities.}
+
+\item{p.adjust.method}{Method for p-value adjustment passed to
+\code{\link[stats]{p.adjust}}. If NULL (default), uses the adjusted
+p-values from Seurat.}
+
+\item{min.pct}{Minimum fraction of cells in either of the two groups
+expressing the gene. Default is 0.}
+
+\item{logfc.threshold}{Limit testing to genes with average log fold change
+above this value. Default is 0.}
+
+\item{verbose}{Print progress and diagnostic messages. Default is TRUE.}
+
+\item{...}{Additional arguments passed to \code{\link[Seurat]{FindMarkers}}.}
+}
+\value{
+A data.frame of differentially expressed genes with columns:
+  \item{p_val}{Raw p-value}
+  \item{avg_log2FC}{Average log2 fold change}
+  \item{pct.1}{Percentage of cells in group 1 expressing the gene}
+  \item{pct.2}{Percentage of cells in group 2 expressing the gene}
+  \item{p_val_adj}{Adjusted p-value}
+  \item{gene}{Gene name}
+  \item{cluster}{Comparison label (ident.1_vs_ident.2)}.
+}
 \description{
-t method in Seurat FindMarkers
+Perform differential expression analysis using Student's t-test
+via Seurat's FindMarkers function.
 }

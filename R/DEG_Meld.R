@@ -1,12 +1,30 @@
 #' Pairwise DEG using Meld
 #' Refer to https://nbviewer.org/github/KrishnaswamyLab/MELD/blob/main/notebooks/MELD_thresholding.Tcell.ipynb
-#' 
-#' @param on_disk Whether to save temporary results on disk.
-#' @param test.Seurat Employ DE methods built in Seurat.
-#' @param test.meld Employ DE methods built in Meld.
-#' @param return.classes whether to return clusters of cells.
-#' @param ... Parameter to GetAssayData.
-#' 
+#'
+#' @param object A Seurat object.
+#' @param groupname Column name in meta.data containing two groups for DEG analysis.
+#' @param ident.1 One cluster/group in groupname.
+#' @param ident.2 Another cluster/group in groupname.
+#' @param covariates Column names in meta.data for confounding effect correction.
+#' @param test.Seurat Character, employ DE method built in Seurat (e.g. "MAST", "wilcox"). If NULL, Meld's own DE is used.
+#' @param python2use Path to the Python binary to use for Meld.
+#' @param meld_script_path Path to the Python script for Meld analysis.
+#' @param meta_script_path Path to the Python script for Meld metadata calculation.
+#' @param deg_script_path Path to the Python script for Meld DEG calculation.
+#' @param classes_script_path Path to the Python script for Meld class assignment.
+#' @param min.cell Minimum number of cells required in each group (default 50).
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).
+#' @param logfc.threshold Minimum absolute log2 fold-change value for filtering (default 0).
+#' @param on_disk Logical, whether to save temporary results on disk (default TRUE).
+#' @param tmpdir Character, temporary directory for saving intermediate files (default tempdir()).
+#' @param test.meld DE method employed by Meld. One of "rank", "t-test", "wald", "lrt".
+#' @param p.adjust.method Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none".
+#' @param return.classes Logical, whether to return only clusters of cells (default FALSE).
+#'
+#' @return If \code{return.classes} is TRUE, returns a vector of class assignments. Otherwise, returns a list with components:
+#'   \item{classes}{Cluster assignments from Gaussian mixture model.}
+#'   \item{de_results}{Data frame of differential expression results.}
+#'
 #' @examples
 #' pbmc <- readRDS('../data/pbmc_v4.rds')
 #' pbmc <- subset(pbmc, Annotation %in% c('B','NK'))
@@ -15,7 +33,7 @@
 #' pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 #' DEG <- DEG_Meld(pbmc, 'Annotation', 'B','NK')
 #' DEG <- DEG_Meld(pbmc, 'Annotation', 'B','NK', test.Seurat = 'MAST', covariates = c('batch', 'percent.mt'))
-#' 
+#'
 #' @export
 DEG_Meld <- function(object, groupname, ident.1, ident.2,
                      covariates = NULL, test.Seurat = NULL,

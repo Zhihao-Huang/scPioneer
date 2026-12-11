@@ -1,19 +1,29 @@
 #' Pairwise DEG using DAseq
-#' 
-#' @param batchname Colname including covariate in meta.data.
-#' @param groupname Colname including two groups for DEG analysis, e.g. SNP and WT labels.
-#' @param k.vector k values to create the score vector.
-#' @param k.folds integer, number of data splits used in the neural network, default 10.
-#' @param n.runs integer, number of times to run the neural network to get the predictions, default 5.
-#' @param n.rand integer, number of random permutations to run, default 2.
-#' @param pred.thres.range length-2 vector, top and bottom threshold on DA measure, default NULL, select significant DA cells based on permutation
-#' @param deg.func STG or Seurat. STG: Use STG (stochastic gates) to select genes that separate each DA region from the rest of the cells.
-#' @param lambda numeric, regularization parameter that weights the number of selected genes, a larger lambda leads to fewer genes, default 1.5
-#' @param ... Parameter to GetAssayData.
-#' 
+#'
+#' @param object A Seurat object.
+#' @param groupname Column name in meta.data containing two groups for DEG analysis, e.g. SNP and WT labels.
+#' @param ident.1 One cluster/group in groupname.
+#' @param ident.2 Another cluster/group in groupname.
+#' @param lambda Numeric, regularization parameter that weights the number of selected genes; a larger lambda leads to fewer genes (default 1.5).
+#' @param n.cores Integer, number of cores for parallel processing (default 4).
+#' @param return.model Logical, whether to return the STG model (default TRUE).
+#' @param da.regions.to.run Character vector specifying which DA regions to run. If NULL, all regions are used.
+#' @param p.adjust.method Method for multiple testing correction. Passed to \code{p.adjust()}. Default "fdr".
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).
+#' @param logfc.threshold Minimum absolute log2 fold-change value for filtering (default 0).
+#' @param min.cell Minimum number of cells required in DA groups (default 50).
+#' @param python2use Path to the Python binary to use for the STG analysis.
+#' @param GPU Integer, number of GPUs to use (default 4).
+#' @param reduction Dimensional reduction to use for embedding visualization (default "pca").
+#' @param ... Parameters passed to \code{GetAssayData}.
+#'
+#' @return A list with two components:
+#'   \item{object}{A list containing DA results: \code{da_cells} and \code{da_regions}.}
+#'   \item{de_results}{A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.}
+#'
 #' @examples
 #' packageVersion('Seurat')
-#' # ‘4.4.0’
+#' # '4.4.0'
 #' packageVersion('Matrix')
 #' # '1.6.2'
 #' pbmc <- readRDS('../data/pbmc_v4.rds')
@@ -22,7 +32,7 @@
 #' # includes random effects
 #' pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 #' DEG <- DEG_DAseq(pbmc, groupname = 'Annotation', ident.1 = 'B', ident.2 = 'NK')
-#' 
+#'
 #' @export
 DEG_DAseq <- function(object, groupname, ident.1, ident.2,
                       lambda = 1.5, n.cores = 4, return.model = T,

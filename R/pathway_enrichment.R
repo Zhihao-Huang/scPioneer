@@ -1,5 +1,7 @@
-#' List of all category in MsigDB.
-#' 
+#' List all categories available in MSigDB.
+#'
+#' @return A data.frame with columns: category (MSigDB category code),
+#'   sub_category (sub-class abbreviations), and genesets (description of each category).
 #' @export
 list_all_GSEA_categories <- function () {
     df <- data.frame(category = c("H", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"), 
@@ -14,7 +16,11 @@ list_all_GSEA_categories <- function () {
 }
 
 
-#' Read gtm file from MSigDB and export data.frame for AngryCellDB.
+#' Read GMT file from MSigDB and export as a data.frame.
+#'
+#' @param gmtfile Character. Path to the GMT file.
+#' @return A data.frame with two columns: "Annotation" (pathway/term name) and
+#'   "geneSymbol" (comma-separated list of genes in that term).
 #' @export
 readGMT <- function(gmtfile){
   x <- readLines(gmtfile)
@@ -28,8 +34,17 @@ readGMT <- function(gmtfile){
 }
 
 
-#' Hypergeometirc test by phyper function
-#' @param N number of set with all the genes to consider in the analysis.
+#' Hypergeometric test for gene set enrichment against MSigDB.
+#'
+#' Performs a hypergeometric test (using \code{phyper}) to evaluate over-representation
+#' of a candidate gene list in each term of the selected MSigDB database.
+#'
+#' @param candidate Character vector. List of candidate genes (gene symbols).
+#' @param N Integer. Total number of genes in the background (universe).
+#' @param dbname Character vector. Names of MSigDB databases to query (e.g.,
+#'   \code{"c2.cgp.v7.1"}). Use \code{listMSigDBnames()} to see available names.
+#' @return A data.frame with columns: Database, Description, Term.p.value, p.adjust,
+#'   Gene_in_Term, GeneRatio, and All_Term_Genes, sorted by ascending p-value.
 #' @export
 get_terms_P_MsigDB <- function(candidate, N, dbname) {
   pos <- dbname %in% names(MSigDBlist)
@@ -67,7 +82,22 @@ get_terms_P_MsigDB <- function(candidate, N, dbname) {
 }
 
 
-#' Function for gene ID transform
+#' Convert gene ID format using biomaRt.
+#'
+#' Converts gene identifiers (e.g., SYMBOL, ENTREZID, ENSEMBL) between different
+#' formats using the biomaRt package.
+#'
+#' @param genelist Character vector. Gene IDs to convert.
+#' @param species Character. Either \code{"Homosapiens"} or \code{"mm10"}.
+#' @param biomart Character. BioMart database name. Default is
+#'   \code{"ENSEMBL_MART_ENSEMBL"}.
+#' @param host Character. BioMart host URL. Default is
+#'   \code{"dec2016.archive.ensembl.org"}.
+#' @param keyType Character. Input gene ID type. One of \code{"SYMBOL"},
+#'   \code{"ENTREZID"}, or \code{"ENSEMBL"}.
+#' @param toType Character. Output gene ID type. One of \code{"SYMBOL"},
+#'   \code{"ENTREZID"}, or \code{"ENSEMBL"}.
+#' @return A data.frame with two columns: the input gene IDs and the converted IDs.
 #' @export
 changeID <- function(genelist, species = c('Homosapiens','mm10')[1],
                      biomart = "ENSEMBL_MART_ENSEMBL",
@@ -98,23 +128,40 @@ changeID <- function(genelist, species = c('Homosapiens','mm10')[1],
   return(geneID)
 }
 
-#' To get all the MSigDB names.
+#' List all available MSigDB database names.
+#'
+#' Prints the names of all MSigDB gene set databases available for enrichment.
+#' @return Invisibly returns NULL; called for its side effect of printing names.
 #' @export
 listMSigDBnames <- function(){
   print(MSigDBnames)
 }
 
-#' Function for enrichment of MSigDB
-#' @param N number of set with all the genes to consider in the analysis.
-#' @param markerlist Vector. Candidate different expression gene set for enrichment.
-#' @param DEGfile Dataframe. DEG file result from FindAllMarker function in Seurat.
-#' @param species Select one species, Homosapiens or mm10.
-#' @param keyType gene ID format.
-#' @param use.top.marker Select top n marker genes for each cluster in DEG file.
-#' @param filter.gene.pattern Filtering genes with some pattern, such as 'MT-'.
-#' @param ont Select a database. Using listMSigDBnames() to list all databases' names.
-#' @param pvalueCutoff P value cut-off.
-#' @param qvalueCutoff Adjust P value. Only BH method in this version.
+#' Enrichment analysis using MSigDB gene sets.
+#'
+#' Performs hypergeometric enrichment of candidate gene sets against MSigDB
+#' databases. Accepts either a vector of marker genes or a DEG data.frame from
+#' Seurat's \code{FindAllMarkers}.
+#'
+#' @param markerlist Character vector. Candidate differentially expressed genes
+#'   for enrichment. If provided, \code{DEGfile} is ignored.
+#' @param DEGfile Data.frame. DEG result from Seurat's \code{FindAllMarkers}.
+#'   Must contain columns \code{gene}, \code{cluster}, and \code{avg_logFC}.
+#' @param N Integer. Total number of background genes.
+#' @param species Character. Either \code{"Homosapiens"} or \code{"mm10"}.
+#' @param keyType Character. Gene ID type in input. One of \code{"SYMBOL"},
+#'   \code{"ENTREZID"}, or \code{"ENSEMBL"}.
+#' @param use.top.marker Integer. Number of top marker genes per cluster to use
+#'   when \code{DEGfile} is provided. Default is 100.
+#' @param filter.gene.pattern Character. Regex pattern to filter out genes
+#'   (e.g., \code{"^MT-"} to remove mitochondrial genes).
+#' @param ont Character. MSigDB database name. Use \code{listMSigDBnames()}
+#'   to list available names. Default is \code{"c2.cgp.v7.1"}.
+#' @param pvalueCutoff Numeric. P-value cutoff for significance. Default is 0.05.
+#' @param qvalueCutoff Numeric. Adjusted p-value (BH) cutoff. Default is 0.2.
+#' @return A data.frame of enriched terms with columns: Database, Description,
+#'   Term.p.value, p.adjust, Gene_in_Term, GeneRatio, All_Term_Genes, and
+#'   (if \code{DEGfile} is used) celltype.
 #' @export
 enrichMSigDB <- function(
   markerlist = NULL,
@@ -172,21 +219,35 @@ enrichMSigDB <- function(
 }
 
 
-#' GO enrichment.
-#' GO enrichment by clusterProfiler::enrichGO.
+#' GO enrichment analysis for marker lists.
 #'
-#' @param markerlist A DEG dataframe from Seurat::FindAllMarkers.
-#' @param use.top.marker Number of top markers for GO enrichment. Default is 100.
-#' @param filter.gene.pattern Filtering gene.
-#' @param ont Ontology. Parameter in clusterProfiler::enrichGO.
-#' @param pAdjustMethod Parameter in clusterProfiler::enrichGO.
-#' @param pvalueCutoff Parameter in clusterProfiler::enrichGO.
-#' @param qvalueCutoff Parameter in clusterProfiler::enrichGO.
-#' @param keyType Parameter in clusterProfiler::bitr.
-#' @param ... Parameters in enrichGO.
+#' Runs Gene Ontology (GO) enrichment using \code{clusterProfiler::enrichGO} for
+#' each cluster in a DEG data.frame. Gene symbols are converted to ENTREZ IDs
+#' internally.
+#'
+#' @param markerlist A data.frame of DEGs from Seurat's \code{FindAllMarkers}.
+#'   Must contain columns \code{gene}, \code{cluster}, and \code{avg_logFC}.
+#' @param use.top.marker Integer. Number of top markers per cluster to test.
+#'   Default is 100.
+#' @param filter.gene.pattern Character. Regex pattern to exclude genes (e.g.,
+#'   \code{"^MT-"}).
+#' @param ont Character. GO ontology to test. One of \code{"BP"}, \code{"MF"},
+#'   \code{"CC"}. Default is \code{"BP"}.
+#' @param pAdjustMethod Character. P-value adjustment method. Default is \code{"BH"}.
+#' @param pvalueCutoff Numeric. P-value cutoff. Default is 0.05.
+#' @param qvalueCutoff Numeric. Adjusted p-value cutoff. Default is 0.2.
+#' @param keyType Character. Key type for \code{clusterProfiler::bitr}.
+#'   Default is \code{"SYMBOL"}.
+#' @param OrgDb Character. OrgDb package name. Default is \code{"org.Hs.eg.db"}.
+#' @param n.cores Integer. Number of cores for parallel processing. Default is 1.
+#' @param ... Additional parameters passed to \code{clusterProfiler::enrichGO}.
+#' @return A data.frame of GO enrichment results with an added \code{celltype} column.
 #' @examples
 #' markerlist <- FindAllMarkers(pbmc,only.pos = TRUE,logfc.threshold = 0.5)
 #' GOmat <- clusterGO(markerlist)
+#' @importFrom parallel mclapply
+#' @importFrom clusterProfiler bitr enrichGO
+#' @importFrom dplyr filter group_by top_n
 #' @export
 clusterGO <- function(
   markerlist,
@@ -217,7 +278,8 @@ clusterGO <- function(
                                                      pAdjustMethod = pAdjustMethod,
                                                      pvalueCutoff = pvalueCutoff,
                                                      qvalueCutoff = qvalueCutoff, 
-                                                     keyType = keyType)
+                                                     keyType = keyType,
+                                                     ...)
     df <- as.data.frame(cluster0_markers_go)
     if (nrow(df) == 0) {
       message(paste0('Warning: NO significant GO term found for cluster: ',t))
@@ -234,20 +296,31 @@ clusterGO <- function(
   return(GOmat)
 }
 
-#' KEGG enrichment. KEGG enrichment by clusterProfiler::enrichKEGG.
-#' 
-#' @param markerlist A DEG dataframe from Seurat::FindAllMarkers.
-#' @param use.top.marker Number of top markers for KEGG enrichment. Default is 100.
-#' @param filter.gene.pattern Filtering gene.
-#' @param pAdjustMethod	 Parameter in clusterProfiler::enrichKEGG.
-#' @param pvalueCutoff Parameter in clusterProfiler::enrichKEGG.
-#' @param qvalueCutoff Parameter in clusterProfiler::enrichKEGG.
-#' @param ... Parameters in enrichKEGG.
-#' 
-#' @examples 
+#' KEGG enrichment analysis for marker lists.
+#'
+#' Runs KEGG pathway enrichment using \code{clusterProfiler::enrichKEGG} for
+#' each cluster in a DEG data.frame. Gene symbols are converted to ENTREZ IDs.
+#'
+#' @param markerlist A data.frame of DEGs from Seurat's \code{FindAllMarkers}.
+#'   Must contain columns \code{gene}, \code{cluster}, and \code{avg_logFC}.
+#' @param use.top.marker Integer. Number of top markers per cluster to test.
+#'   Default is 100.
+#' @param organism Character. KEGG organism code (\code{"hsa"} for human,
+#'   \code{"mmu"} for mouse). Default is \code{"hsa"}.
+#' @param keyType Character. Key type for \code{clusterProfiler::enrichKEGG}.
+#'   Default is \code{"kegg"}.
+#' @param filter.gene.pattern Character. Regex pattern to exclude genes (e.g.,
+#'   \code{"^MT-"}).
+#' @param pAdjustMethod Character. P-value adjustment method. Default is \code{"BH"}.
+#' @param pvalueCutoff Numeric. P-value cutoff. Default is 0.05.
+#' @param qvalueCutoff Numeric. Adjusted p-value cutoff. Default is 0.2.
+#' @param ... Additional parameters passed to \code{clusterProfiler::enrichKEGG}.
+#' @return A data.frame of KEGG enrichment results with an added \code{celltype} column.
+#' @examples
 #' markerlist <- FindAllMarkers(pbmc,only.pos = TRUE,logfc.threshold = 0.5)
 #' KEGGmat <- clusterKEGG(markerlist)
-#' 
+#' @importFrom dplyr filter group_by top_n
+#' @importFrom clusterProfiler bitr enrichKEGG
 #' @export
 clusterKEGG <- function (markerlist, 
                          use.top.marker = 100, 
@@ -282,7 +355,8 @@ clusterKEGG <- function (markerlist,
                                                          keyType = keyType,
                                                          pAdjustMethod = pAdjustMethod, 
                                                          pvalueCutoff = pvalueCutoff, 
-                                                         qvalueCutoff = qvalueCutoff)
+                                                         qvalueCutoff = qvalueCutoff,
+                                                         ...)
     df <- as.data.frame(cluster0_markers_KEGG)
     if (nrow(df) == 0) {
       message(paste0('Warning: NO significant KEGG term found for cluster: ',t))
@@ -298,26 +372,39 @@ clusterKEGG <- function (markerlist,
   return(KEGGmat)
 }
 
-#' Pathway analysis of DEGlist from FindMarkers using fGSEA.
-#' 
-#' pathway – name of the pathway;
-#' pval – an enrichment p-value; 
-#' padj – a BH-adjusted p-value;
-#' log2err – the expected error for the standard deviation of the P-value logarithm.
-#' ES – enrichment score, same as in Broad GSEA implementation; 
-#' NES – enrichment score normalized to mean enrichment of random samples of the same size; 
-#' size – size of the pathway after removing genes not present in 'names(stats)'. 
-#' leadingEdge – vector with indexes of leading edge genes that drive the enrichment.
-#' 
-#' @param species Species of input data.
-#' @param category Category of MsigDB, such as C2. Use list_all_GSEA_categories() to see all category. See https://www.gsea-msigdb.org/gsea/msigdb/ for details.
-#' @param subcategory Sub-class of the category, such as KEGG.
-#' @param simplify_pathways Simplify the pathways names. Lower the alphabets and remove '_'.
-#' @param eps Minimum of P-value. See ?fgseaMultilevel.
-#' @param nPermSimple Number of permutations for estimation of P-values. See ?fgseaMultilevel.
-#' @param DEGdf list of data frames from FindMarkers. DEGdf should include 3 columns: avg_logFC(the second celltype is negative), cluster(2 celltypes) and gene. Recommend logfc.threshold = 0.
-#' 
-#' @examples 
+#' GSEA analysis for a list of DEG results using fGSEA.
+#'
+#' Runs Gene Set Enrichment Analysis (GSEA) via \code{fgsea::fgseaMultilevel}
+#' on a list of DEG data.frames (one per cluster). Only positively enriched
+#' pathways (NES > 0) are returned.
+#'
+#' @param DEGdflist List of data.frames. Each element is the result of
+#'   \code{Seurat::FindMarkers} for one cluster, containing at least columns
+#'   \code{gene}, \code{avg_logFC}, and \code{cluster}. Recommend using
+#'   \code{logfc.threshold = 0}.
+#' @param species Character. Species name for msigdbr, e.g. \code{"Homo sapiens"}.
+#' @param category Character. MSigDB category (e.g., \code{"C2"}, \code{"H"}).
+#'   Use \code{list_all_GSEA_categories()} to see available options.
+#' @param subcategory Character. Sub-category within the MSigDB category
+#'   (e.g., \code{"KEGG"}, \code{"REACTOME"}).
+#' @param simplify_pathways Logical. If TRUE, simplify pathway names by
+#'   removing prefixes, converting to lowercase, and replacing underscores
+#'   with spaces. Default is TRUE.
+#' @param return.enrichment.plot Logical. If TRUE, return enrichment plots
+#'   instead of results. Default is FALSE.
+#' @param enrichment.plot.pathways Character. Pathway name to plot when
+#'   \code{return.enrichment.plot = TRUE}.
+#' @param eps Numeric. Minimum p-value threshold for fgseaMultilevel.
+#'   See \code{?fgseaMultilevel}. Default is 0.
+#' @param nPermSimple Integer. Number of permutations for simple p-value
+#'   estimation. See \code{?fgseaMultilevel}. Default is 1000.
+#' @param n.cores Integer. Number of cores for parallel processing via
+#'   \code{pbapply::pblapply}. Default is 4.
+#' @return A list of data.frames, one per cluster, each containing fGSEA results
+#'   (pathway, pval, padj, log2err, ES, NES, size, leadingEdge) with an added
+#'   \code{celltype} column. If \code{return.enrichment.plot = TRUE}, returns
+#'   a list of ggplot objects.
+#' @examples
 #' DEG_GSEA <- parallel::mclapply(levels(Idents(pbmc)), function(x) {
 #' mmk <- FindMarkers(pbmc, ident.1 = x, test.use = 'wilcox',
 #' min.pct = 0.25,logfc.threshold = 0)
@@ -329,7 +416,11 @@ clusterKEGG <- function (markerlist,
 #' names(DEG_GSEA) <- levels(Idents(pbmc))
 #' gsealist <- GSEA_all(DEG_GSEA, category = 'C2',subcategory = NULL, n.cores = 10)
 #' fgsea_df <- do.call(rbind, gsealist)
-#' 
+#' @importFrom pbapply pblapply
+#' @importFrom dplyr arrange desc select
+#' @importFrom tibble deframe
+#' @importFrom fgsea fgseaMultilevel
+#' @importFrom msigdbr msigdbr
 #' @export
 GSEA_all <- function (DEGdflist, species = "Homo sapiens", category = NULL, 
     subcategory = NULL, simplify_pathways = T, return.enrichment.plot = F, 
@@ -390,22 +481,39 @@ GSEA_all <- function (DEGdflist, species = "Homo sapiens", category = NULL,
     return(gsealist)
 }
 
-#' Pathway analysis of DEG from FindMarkers using fGSEA. Only consider TWO cell types.
-#' 
-#' pathway – name of the pathway; pval – an enrichment p-value; padj – a BH-adjusted p-value; log2err – the expected error for the standard deviation of the P-value logarithm. ES – enrichment score, same as in Broad GSEA implementation; NES – enrichment score normalized to mean enrichment of random samples of the same size; size – size of the pathway after removing genes not present in 'names(stats)'. leadingEdge – vector with indexes of leading edge genes that drive the enrichment.
-#' 
-#' @param species Species of input data.
-#' @param category Category of MsigDB, such as C2. Use list_all_GSEA_categories() to see all category. See https://www.gsea-msigdb.org/gsea/msigdb/ for details.
-#' @param subcategory Sub-class of the category, such as KEGG.
-#' @param simplify_pathways Simplify the pathways names. Lower the alphabets and remove '_'.
-#' @param eps Minimum of P-value. See ?fgseaMultilevel.
-#' @param nPermSimple Number of permutations for estimation of P-values. See ?fgseaMultilevel.
-#' @param DEGdf list of data frames from FindMarkers. DEGdf should include 3 columns: avg_logFC(the second celltype is negative), cluster(2 celltypes) and gene. Recommend logfc.threshold = 0.
-#' 
-#' @examples 
+#' GSEA analysis comparing two cell types using fGSEA.
+#'
+#' Runs GSEA via \code{fgsea::fgseaMultilevel} for a pairwise comparison
+#' between two cell types. Positive NES indicates enrichment in cell type 1;
+#' negative NES indicates enrichment in cell type 2.
+#'
+#' @param DEGdf A data.frame from \code{Seurat::FindMarkers} comparing two
+#'   cell types. Must contain columns \code{gene}, \code{avg_logFC}, and
+#'   \code{cluster} (with values for both cell types). Recommend using
+#'   \code{logfc.threshold = 0}.
+#' @param species Character. Species name for msigdbr, e.g. \code{"Homo sapiens"}.
+#' @param category Character. MSigDB category (e.g., \code{"C2"}, \code{"H"}).
+#' @param subcategory Character. Sub-category within the MSigDB category
+#'   (e.g., \code{"KEGG"}, \code{"REACTOME"}).
+#' @param simplify_pathways Logical. If TRUE, simplify pathway names by
+#'   removing prefixes, converting to lowercase, and replacing underscores
+#'   with spaces. Default is TRUE.
+#' @param return.enrichment.plot Logical. If TRUE, return enrichment plot
+#'   instead of results. Default is FALSE.
+#' @param enrichment.plot.pathways Character. Pathway name to plot when
+#'   \code{return.enrichment.plot = TRUE}.
+#' @param eps Numeric. Minimum p-value threshold for fgseaMultilevel.
+#'   Default is 0.
+#' @param nPermSimple Integer. Number of permutations for simple p-value
+#'   estimation. Default is 1000.
+#' @return A data.frame of fGSEA results with columns: pathway, pval, padj,
+#'   log2err, ES, NES, size, leadingEdge, and celltype. Positive NES values
+#'   correspond to enrichment in cell type 1; negative NES in cell type 2.
+#' @examples
 #' celltype_1 <- 'CD8 T'
 #' celltype_2 <- 'NK'
-#' DEG_pair <- FindMarkers(pbmc, ident.1 = celltype_1, ident.2 = celltype_2, min.pct = 0.25, logfc.threshold = 0)
+#' DEG_pair <- FindMarkers(pbmc, ident.1 = celltype_1, ident.2 = celltype_2,
+#'   min.pct = 0.25, logfc.threshold = 0)
 #' DEG_pair$gene <- rownames(DEG_pair)
 #' DEG_pair$cluster <- celltype_1
 #' DEG_pair$cluster[DEG_pair$avg_logFC < 0] <- celltype_2
@@ -413,7 +521,10 @@ GSEA_all <- function (DEGdflist, species = "Homo sapiens", category = NULL,
 #' GSEA_KEGG <- GSEA_KEGG[GSEA_KEGG$padj < 0.05, ]
 #' GSEA_C2 <- GSEA_pair(DEG_pair, category = 'C2', subcategory = NULL)
 #' GSEA_C2 <- GSEA_C2[GSEA_C2$padj < 0.05, ]
-#' 
+#' @importFrom dplyr arrange desc select
+#' @importFrom tibble deframe
+#' @importFrom fgsea fgseaMultilevel
+#' @importFrom msigdbr msigdbr
 #' @export
 GSEA_pair <- function (DEGdf, species = "Homo sapiens", category = NULL, subcategory = NULL, 
           simplify_pathways = T, return.enrichment.plot = F, enrichment.plot.pathways = NULL, 

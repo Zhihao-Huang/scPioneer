@@ -14,6 +14,8 @@ scPalette_sci(
 }
 \arguments{
 \item{n}{Number of colors. Max number of colors per palette is 10.}
+
+\item{palette}{Character. Name of a color palette.}
 }
 \value{
 A color palette for plotting

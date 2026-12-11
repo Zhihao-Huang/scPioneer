@@ -2,13 +2,23 @@
 % Please edit documentation in R/pathway_enrichment.R
 \name{get_terms_P_MsigDB}
 \alias{get_terms_P_MsigDB}
-\title{Hypergeometirc test by phyper function}
+\title{Hypergeometric test for gene set enrichment against MSigDB.}
 \usage{
 get_terms_P_MsigDB(candidate, N, dbname)
 }
 \arguments{
-\item{N}{number of set with all the genes to consider in the analysis.}
+\item{candidate}{Character vector. List of candidate genes (gene symbols).}
+
+\item{N}{Integer. Total number of genes in the background (universe).}
+
+\item{dbname}{Character vector. Names of MSigDB databases to query (e.g.,
+\code{"c2.cgp.v7.1"}). Use \code{listMSigDBnames()} to see available names.}
+}
+\value{
+A data.frame with columns: Database, Description, Term.p.value, p.adjust,
+  Gene_in_Term, GeneRatio, and All_Term_Genes, sorted by ascending p-value.
 }
 \description{
-Hypergeometirc test by phyper function
+Performs a hypergeometric test (using \code{phyper}) to evaluate over-representation
+of a candidate gene list in each term of the selected MSigDB database.
 }

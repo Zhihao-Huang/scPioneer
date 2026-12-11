@@ -30,6 +30,56 @@ shareTCR_heatmap(
   return.data = F
 )
 }
+\arguments{
+\item{meta}{Data frame containing TCR metadata.}
+
+\item{group}{Character. Column name in meta for group/tissue.}
+
+\item{annotation}{Character. Column name in meta for cell type annotation.}
+
+\item{clonotype_index}{Character. Column name in meta for clonotype identifiers.}
+
+\item{typemat}{Data frame with two columns (Tissue and celltype) specifying groups to compare.}
+
+\item{cell.order}{Character vector. Order of cell types on x-axis. Default is NULL.}
+
+\item{keep.group}{Character vector. Groups to keep for analysis (removes others). Default is NULL.}
+
+\item{show.unique.TCR.group}{Character vector. Groups for which to also show unique (non-shared) TCRs. Default is NULL.}
+
+\item{legend.ncol}{Integer. Number of columns in annotation legend. Default is NULL.}
+
+\item{xlabel}{Character. Label for x-axis. Default is NULL.}
+
+\item{ylabel}{Character. Label for y-axis. Default is NULL.}
+
+\item{widths}{Numeric vector of length 3. Widths for annotation bar, heatmap, and legend. Default is c(1,8,6).}
+
+\item{x.size}{Numeric. X-axis text size. Default is 15.}
+
+\item{angle}{Numeric. Angle of x-axis text. Default is 0.}
+
+\item{vjust}{Numeric. Vertical justification of x-axis text. Default is 0.5.}
+
+\item{hjust}{Numeric. Horizontal justification of x-axis text. Default is 0.5.}
+
+\item{legend.heatmap.size}{Numeric. Heatmap legend text size. Default is 10.}
+
+\item{legend.anno.size}{Numeric. Annotation legend text size. Default is 10.}
+
+\item{legend.heatmap.title.size}{Numeric. Heatmap legend title size. Default is 15.}
+
+\item{legend.anno.title.size}{Numeric. Annotation legend title size. Default is 15.}
+
+\item{add.annolegend}{Logical. If TRUE, add annotation legend to the plot. Default is TRUE.}
+
+\item{only.heatmap}{Logical. If TRUE, return only the heatmap without annotation bar. Default is FALSE.}
+
+\item{return.data}{Logical. If TRUE, return a list with stat and plot objects. Default is FALSE.}
+}
+\value{
+A ggplot object showing the TCR sharing heatmap, or a list with stat and plot if return.data is TRUE.
+}
 \description{
 Heatmap of share TCR
 }
@@ -40,5 +90,4 @@ celltype = c('T08','T10'))
 list1 <- shareTCR_heatmap(meta = T_hgsoc, group = 'Group_abb', annotation = 'Annotation_abb',
 clonotype_index = 'clonotype_index', typemat = typemat1, return.data = T)
 list1$plot
-
 }

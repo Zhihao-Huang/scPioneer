@@ -2,10 +2,17 @@
 % Please edit documentation in R/pathway_enrichment.R
 \name{readGMT}
 \alias{readGMT}
-\title{Read gtm file from MSigDB and export data.frame for AngryCellDB.}
+\title{Read GMT file from MSigDB and export as a data.frame.}
 \usage{
 readGMT(gmtfile)
 }
+\arguments{
+\item{gmtfile}{Character. Path to the GMT file.}
+}
+\value{
+A data.frame with two columns: "Annotation" (pathway/term name) and
+  "geneSymbol" (comma-separated list of genes in that term).
+}
 \description{
-Read gtm file from MSigDB and export data.frame for AngryCellDB.
+Read GMT file from MSigDB and export as a data.frame.
 }

@@ -6,6 +6,13 @@
 \usage{
 text_ellipsis(string, gene.max.length = 5, sep = ",", replaceby = "...")
 }
+\arguments{
+\item{string}{Character string to process.}
+\item{gene.max.length}{Integer. Maximum gene-list length before truncation.}
+\item{sep}{Parameter passed to the underlying implementation.}
+\item{replaceby}{Parameter passed to the underlying implementation.}
+}
+
 \description{
 Convert string to ellipsis.
 }

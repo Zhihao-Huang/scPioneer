@@ -13,6 +13,20 @@ plotbox2(
   outlier.size = 0.1
 )
 }
+\arguments{
+\item{metaf}{A data.frame of cell metadata.}
+\item{total.number.based}{Parameter passed to the underlying implementation.}
+\item{color}{Character vector. Colors for plotting.}
+\item{axis.line.size}{Parameter passed to the underlying implementation.}
+\item{box.line.size}{Parameter passed to the underlying implementation.}
+\item{outlier.size}{Parameter passed to the underlying implementation.}
+}
+
 \description{
 Boxplot of fraction of cell number vs total number of cells based on group.
+}
+\examples{
+metaf <- meta200[,c('Sample','Group','Annotation','maingroups')]
+plotbox2(metaf, total.number.based = 'maingroups')
+
 }

@@ -45,6 +45,8 @@ the relationship between clusterings at different resolutions.}
 \item{...}{Deliver parameters to get_numPCs_CUM.}
 
 \item{plotfile}{the filepath of ElbowPlot file.}
+
+\item{nn.eps}{Parameter passed to the underlying implementation.}
 }
 \value{
 A vector which contains predicted PCs and resolution.

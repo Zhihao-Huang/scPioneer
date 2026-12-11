@@ -2,8 +2,7 @@
 % Please edit documentation in R/DEG.R
 \name{DEG_All_limma}
 \alias{DEG_All_limma}
-\title{Running DEG of all clusters using limma. For each cluster, 
-cells are compared with cells from all other clusters.}
+\title{Running DEG of all clusters using limma}
 \usage{
 DEG_All_limma(
   object,
@@ -17,11 +16,28 @@ DEG_All_limma(
 )
 }
 \arguments{
-\item{...}{Parameter to GetAssayData.}
+\item{object}{A Seurat object.}
+
+\item{group.colname}{Column name in meta.data specifying grouping variable.}
+
+\item{only.pos}{Logical. If TRUE, only return genes with positive logFC. Default TRUE.}
+
+\item{logFC.threhold}{Minimum absolute log2 fold change threshold. Default 0.25.}
+
+\item{adj.P.Val}{Adjusted p-value cutoff. Default 1 (no filtering).}
+
+\item{batch.colname}{Column name for batch covariate. Default NULL.}
+
+\item{n.cores}{Number of cores for parallel processing. Default 4.}
+
+\item{...}{Additional arguments passed to GetAssayData.}
+}
+\value{
+A data.frame with DEG results including gene, logFC, adj.P.Val, and cluster columns.
 }
 \description{
-Running DEG of all clusters using limma. For each cluster, 
-cells are compared with cells from all other clusters.
+For each cluster, cells are compared with cells from all other clusters using
+linear modeling with limma. Supports batch effect correction and parallel execution.
 }
 \examples{
 # includes random effects

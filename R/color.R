@@ -194,6 +194,7 @@ scPalette_heatmap_bar <- function (color = c("blue", "green")[1])
 #' scPalette_sci(10, palette = 'npg')
 #' 
 #' @export
+#' @param palette Character. Name of a color palette.
 scPalette_sci <- function (n, palette = c("npg", "aaas", "nejm", "lancet", "jama", 
                          "jco", "ucscgb", "d3", "locuszoom", "igv", "uchicago", "startrek", 
                          "tron", "futurama", "rickandmorty", "simpsons", "gsea", "material"), 
@@ -228,11 +229,17 @@ scPalette_sci <- function (n, palette = c("npg", "aaas", "nejm", "lancet", "jama
 
 
 #' Generate colors vector
-#' 
-#' @param n number of colors.
-#' @param palette palette of colors. 3 palettes are provided in function: 1,2,3. Or input a vector by user.
-#' @param color.ramps To extend color if n is larger than palette.
-#' 
+#'
+#' @description \strong{Deprecated}. Please use \code{scPalette2()} instead.
+#'
+#' @param n Integer. Number of colors to generate.
+#' @param palette Integer or character vector. If numeric (1, 2, or 3), selects one of three
+#'   built-in palettes. Alternatively, a user-supplied character vector of colors can be used.
+#' @param color.ramps Logical. If TRUE, uses color ramps (via \code{colorRampPalette}) to extend
+#'   the palette when n exceeds the number of available colors.
+#'
+#' @return A character vector of hex color codes.
+#'
 #' @export
 color_generator <- function (n, palette = 1, color.ramps = F) {
   .Deprecated('angrycell::scPalette2')

@@ -6,6 +6,11 @@
 \usage{
 run_batch_effect_correction(SeuratS4, param)
 }
+\arguments{
+\item{SeuratS4}{A Seurat object.}
+\item{param}{List. Named list of parameters for the pipeline step.}
+}
+
 \description{
 Run Batch effect correction based on Incorporated methods in Seurat V5
 }

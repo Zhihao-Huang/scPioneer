@@ -24,39 +24,52 @@ DEG_DAseq(
 )
 }
 \arguments{
-\item{groupname}{Colname including two groups for DEG analysis, e.g. SNP and WT labels.}
+\item{object}{A Seurat object.}
 
-\item{lambda}{numeric, regularization parameter that weights the number of selected genes, a larger lambda leads to fewer genes, default 1.5}
+\item{groupname}{Column name in meta.data containing two groups for DEG analysis, e.g. SNP and WT labels.}
 
-\item{...}{Parameter to GetAssayData.}
+\item{ident.1}{One cluster/group in groupname.}
 
-\item{batchname}{Colname including covariate in meta.data.}
+\item{ident.2}{Another cluster/group in groupname.}
 
-\item{k.vector}{k values to create the score vector.}
+\item{lambda}{Numeric. Regularization parameter weighting the number of selected genes; larger values yield fewer genes.}
 
-\item{k.folds}{integer, number of data splits used in the neural network, default 10.}
+\item{n.cores}{Integer. Number of cores for parallel processing.}
 
-\item{n.runs}{integer, number of times to run the neural network to get the predictions, default 5.}
+\item{return.model}{Logical. Whether to return the STG model.}
 
-\item{n.rand}{integer, number of random permutations to run, default 2.}
+\item{da.regions.to.run}{Character vector of DA regions to run; \code{NULL} uses all regions.}
 
-\item{pred.thres.range}{length-2 vector, top and bottom threshold on DA measure, default NULL, select significant DA cells based on permutation}
+\item{p.adjust.method}{Method passed to \code{p.adjust()}.}
 
-\item{deg.func}{STG or Seurat. STG: Use STG (stochastic gates) to select genes that separate each DA region from the rest of the cells.}
+\item{min.pct}{Minimum fraction of cells in either population in which a gene must be detected.}
+
+\item{logfc.threshold}{Minimum absolute log2 fold change for filtering.}
+
+\item{min.cell}{Minimum number of cells required in DA groups.}
+
+\item{python2use}{Path to the Python binary used for the STG analysis. Override the lab-specific default.}
+
+\item{GPU}{Integer. Number of GPUs to use.}
+
+\item{reduction}{Dimensional reduction used for embedding visualization.}
+
+\item{...}{Parameters passed to \code{GetAssayData}.}
+}
+\value{
+A list with two components:
+\item{object}{A list containing DA results: \code{da_cells} and \code{da_regions}.}
+\item{de_results}{A data frame of differential expression results with columns
+\code{p_val}, \code{avg_log2FC}, \code{pct.1}, \code{pct.2}, \code{p_val_adj},
+\code{gene} and \code{cluster}.}
 }
 \description{
-Pairwise DEG using DAseq
+Pairwise differential expression analysis using DAseq.
 }
 \examples{
 packageVersion('Seurat')
-# ‘4.4.0’
 packageVersion('Matrix')
-# '1.6.2'
-pbmc <- readRDS('../data/pbmc_v4.rds')
-pbmc <- subset(pbmc, Annotation \%in\% c('B','NK'))
+pbmc <- subset(pbmc, Annotation \%in\% c('B', 'NK'))
 pbmc$Annotation <- factor(pbmc$Annotation, levels = unique(pbmc$Annotation))
-# includes random effects
-pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 DEG <- DEG_DAseq(pbmc, groupname = 'Annotation', ident.1 = 'B', ident.2 = 'NK')
-
 }

@@ -28,6 +28,8 @@ get_numPCs_CUM(
 \item{return.pc.r}{Return PCs and resolution instead of the range of PCs.}
 
 \item{plotfile}{The filepath of ElbowPlot file.}
+
+\item{do.plot}{Logical. Generate a diagnostic plot.}
 }
 \value{
 A vector which contains lower PCs and upper PCs.

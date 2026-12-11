@@ -16,8 +16,31 @@ filter_gene(
   return.fcresult = F
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{group.by}{Grouping variable in meta.data. Default NULL (uses Idents).}
+
+\item{ident.1}{First identity class for comparison.}
+
+\item{ident.2}{Second identity class. Default NULL (all other cells).}
+
+\item{min.pct}{Minimum detection percentage in either group. Default 0.01.}
+
+\item{logfc.threshold}{Minimum absolute log2 fold change. Default 0.}
+
+\item{assay}{Assay to use. Default 'RNA'.}
+
+\item{slot}{Slot to use. Default 'counts'.}
+
+\item{return.fcresult}{Logical. If TRUE, return fold change results instead of filtered object. Default FALSE.}
+}
+\value{
+If return.fcresult is TRUE, a data.frame with fold change results; otherwise, the filtered Seurat object.
+}
 \description{
-Filter genes by min.pct and logfc.threshold
+Applies Seurat's FoldChange to compute percentage expression and log2 fold change
+for genes between two groups, then filters by minimum detection rate and logFC threshold.
 }
 \references{
 Seurat::FoldChange

@@ -2,12 +2,23 @@
 % Please edit documentation in R/annotation.R
 \name{get_phi}
 \alias{get_phi}
-\title{get phi parameter of negative binomial model}
+\title{Estimate the phi parameter of a negative binomial model for a given cell type.}
 \usage{
 get_phi(object, active.assay, celltype)
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{active.assay}{Assay to use for modeling.}
+
+\item{celltype}{The cell cluster name to estimate phi for.}
+}
+\value{
+The estimated phi parameter.
+}
 \description{
-get phi parameter of negative binomial model
+Uses scipy's curve_fit to fit the variance-mean relationship
+Var = mean + phi * mean^2 for a given cell type.
 }
 \examples{
 get_phi(pbmc, 'RNA', 'Naive CD4 T')

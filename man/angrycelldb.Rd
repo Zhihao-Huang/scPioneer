@@ -2,10 +2,24 @@
 % Please edit documentation in R/db_manager_and_explore.R
 \name{angrycelldb}
 \alias{angrycelldb}
-\title{Search markers or cell types.}
+\title{Search for marker genes or cell types in the AngryCell database}
 \usage{
 angrycelldb(genename = NULL, cellname = NULL, use.specific.marker = F)
 }
+\arguments{
+\item{genename}{Character vector of gene symbols to search.}
+
+\item{cellname}{Character vector of cell type names to search.}
+
+\item{use.specific.marker}{Logical; if TRUE, uses only specific (high-confidence) markers for gene search.
+Default FALSE.}
+}
+\value{
+A matrix with matching cell types (when searching by gene) or marker genes
+  (when searching by cell type). Includes reference information.
+}
 \description{
-Search markers or cell types.
+Given a gene name or cell type, searches the built-in AngryCellDB marker database
+and returns matching cell types (when searching by gene) or marker genes (when
+searching by cell type).
 }

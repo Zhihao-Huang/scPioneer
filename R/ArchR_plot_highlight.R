@@ -1,5 +1,26 @@
-#' highlight clusters
-#' 
+#' Highlight clusters in UMAP embedding
+#'
+#' For each cluster in the ArchRProject, create a UMAP plot highlighting that
+#' cluster's cells. Plots are arranged in a grid for comparison.
+#'
+#' @param object An \code{ArchRProject} object.
+#' @param colorBy Name of the color data source in the ArchRProject
+#'   (e.g. 'cellColData'). Default is 'cellColData'.
+#' @param name Name of the column in \code{cellColData} used for cluster
+#'   assignment. Default is 'Clusters'.
+#' @param size Point size in the embedding plot. Default is 0.1.
+#' @param size.title Font size for plot titles. Default is 10.
+#' @param embedding Name of the embedding to use. Default is 'UMAP'.
+#' @param ncol Number of columns for the combined grid of plots. If NULL,
+#'   \code{plot_grid} determines automatically.
+#'
+#' @return A combined plot (via \code{\link[cowplot]{plot_grid}}) with one
+#'   facet per cluster, each highlighting that cluster's cells.
+#'
+#' @importFrom ArchR plotEmbedding getCellNames
+#' @importFrom cowplot plot_grid
+#' @importFrom ggplot2 theme element_blank element_text xlab ylab unit
+#'
 #' @export
 ArchR_highallcl <- function(object, colorBy = "cellColData", name = "Clusters",
                             size = 0.1,size.title = 10,
@@ -24,8 +45,25 @@ ArchR_highallcl <- function(object, colorBy = "cellColData", name = "Clusters",
   }
   do.call(cowplot::plot_grid, c(list(ncol = ncol),plist))
 }
-#' highlight cluster
-#' 
+#' Highlight a single cluster in UMAP embedding
+#'
+#' Create a UMAP plot highlighting cells belonging to a specified cluster.
+#'
+#' @param object An \code{ArchRProject} object.
+#' @param cl The name of the cluster to highlight.
+#' @param colorBy Name of the color data source in the ArchRProject
+#'   (e.g. 'cellColData'). Default is 'cellColData'.
+#' @param name Name of the column in \code{cellColData} used for cluster
+#'   identification. Default is 'Clusters'.
+#' @param size Point size in the embedding plot. Default is 0.1.
+#' @param size.title Font size for plot title. Default is 10.
+#' @param embedding Name of the embedding to use. Default is 'UMAP'.
+#'
+#' @return A ggplot object showing the UMAP embedding with the selected
+#'   cluster highlighted.
+#'
+#' @importFrom ArchR plotEmbedding getCellNames
+#'
 #' @export
 ArchR_one_cl <- function(object, cl, colorBy = "cellColData", name = "Clusters",
                             size = 0.1,size.title = 10,
@@ -47,8 +85,41 @@ ArchR_one_cl <- function(object, cl, colorBy = "cellColData", name = "Clusters",
   p
 }
 
-#' plot embedding
-#' 
+#' Plot embedding (custom wrapper)
+#'
+#' A customizable wrapper around ArchR embedding data for generating UMAP
+#' scatter plots with optional labels, AI-friendly rasterization, and
+#' flexible color/legend settings.
+#'
+#' @param ArchRProj An \code{ArchRProject} object.
+#' @param embedding Name of the embedding to use. Default is 'UMAP'.
+#' @param name Name of the column in \code{cellColData} to color points by.
+#'   Default is 'Sample'.
+#' @param AI.friendly Logical; if TRUE, source the AI script and apply
+#'   \code{ggAIplot} for AI-compatible rasterization. Default is FALSE.
+#' @param AI.script Path to the R script containing the \code{ggAIplot}
+#'   function. Used when \code{AI.friendly = TRUE}.
+#' @param label.name Optional column name in \code{cellColData} to use for
+#'   cluster labels overlaid on the plot.
+#' @param label.size Font size for cluster labels. Default is 4.
+#' @param color Optional named vector of colors for the groups. If NULL,
+#'   colors are generated automatically via
+#'   \code{\link[ArchR]{paletteDiscrete}}.
+#' @param cell.order Optional character vector specifying the order of cell
+#'   groups in the plot.
+#' @param pt.size Point size. Default is 0.1.
+#' @param legend.position Position of the legend. Default is 'bottom'.
+#' @param legend.text.size Font size for legend text. Default is 10.
+#' @param legend.point.size Size of legend point symbols. Default is 4.
+#' @param legend.nrow Number of rows in the legend. Default is 3.
+#'
+#' @return A ggplot object of the embedding plot.
+#'
+#' @importFrom ArchR getEmbedding paletteDiscrete
+#' @importFrom ggplot2 ggplot aes geom_point theme_bw scale_color_manual
+#'   guides guide_legend element_text element_blank
+#' @importFrom Seurat LabelClusters
+#'
 #' @export
 plotEmbedding2 <- function(ArchRProj = NULL, embedding = "UMAP",
                            name = "Sample",

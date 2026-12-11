@@ -1,11 +1,46 @@
-#' scater plot of gene expression.
+#' Violin plot of gene expression.
 #'
-#' @return A ggplot object.
-#' @param data a normalized expression matrix(gene x cell).
-#' @param gene Genes to plot.
-#' @param ident Cell annotation. Idents(seurat_object)
-#' @param facet.toward 'col' or 'row'.
-#' @param strip.text.size Gene name text size.
+#' @param data A normalized expression matrix (gene x cell) as data.frame.
+#' @param paths Character vector. Genes to plot.
+#' @param ident Factor/vector. Cell annotation/identities for x-axis.
+#' @param select.celltypes Character vector. Subset of cell types to display. Default is NULL.
+#' @param facet.toward Character. Direction of faceting: "row" or "col". Default is "row".
+#' @param do.log Logical. If TRUE, log2 transform the data. Default is FALSE.
+#' @param strip.text.size Numeric. Facet strip text size. Default is 8.
+#' @param strip.text.angle Numeric. Angle of facet strip text. Default is NULL.
+#' @param strip.text.hjust Numeric. Horizontal justification of strip text. Default is NULL.
+#' @param strip.text.vjust Numeric. Vertical justification of strip text. Default is NULL.
+#' @param panel.spacing Numeric. Spacing between facet panels. Default is 0.5.
+#' @param clip Character. Clipping of panel: "on" or "off". Default is "on".
+#' @param color.use Character vector. Colors for groups. Default is NULL.
+#' @param jitter Logical. If TRUE, add jitter points. Default is FALSE.
+#' @param cell.order Character vector. Order of groups on x-axis. Default is NULL.
+#' @param add.ave.point Logical. If TRUE, add average expression points. Default is TRUE.
+#' @param ave.point.size Numeric. Size of average points. Default is 1.5.
+#' @param add.line Logical. If TRUE, add lines connecting averages. Default is TRUE.
+#' @param line.size Numeric. Line width. Default is 0.5.
+#' @param add.box Logical. If TRUE, overlay boxplot. Default is FALSE.
+#' @param strip.text.switch Character. Position of strip text: NULL, "both", "x", "y". Default is NULL.
+#' @param border.color Character. Border color of violins. Default is "black".
+#' @param border.size Numeric. Border size of violins. Default is 0.5.
+#' @param fill.expression Logical. If TRUE, fill violins by average expression. Default is FALSE.
+#' @param fill.color Character vector of length 3. Gradient fill colors. Default is c("#FEE090", "#D73027", "#A50026").
+#' @param mid.color.point Character. Midpoint for color scale. Default is "auto".
+#' @param legend.position Character. Legend position. Default is "top".
+#' @param legend.name Character. Legend title. Default is "".
+#' @param jitter.size Numeric. Size of jitter points. Default is 0.1.
+#' @param text.x.size Numeric. X-axis text size. Default is 8.
+#' @param text.y.size Numeric. Y-axis text size. Default is 8.
+#' @param hjust Numeric. Horizontal justification of labels. Default is 0.
+#' @param vjust Numeric. Vertical justification of labels. Default is 0.
+#' @param legend.scale Numeric vector. Custom scale limits for fill legend. Default is NULL.
+#' @param legend.title.size Numeric. Legend title size. Default is 8.
+#' @param legend.text.size Numeric. Legend text size. Default is 8.
+#' @param legend.key.size Numeric. Legend key size. Default is 1.
+#' @param axis.text.x.angle Numeric. Angle of x-axis text. Default is NULL.
+#' @param remove.axis.x Logical. If TRUE, remove x-axis. Default is FALSE.
+#' @param remove.axis.y Logical. If TRUE, remove y-axis. Default is FALSE.
+#' @return A ggplot object showing violin plots of gene expression.
 #' @examples
 #' data('pbmc')
 #' marker_to_plot <- c("MS4A1", "GNLY", "CD3E", "CD14", "FCER1A", "FCGR3A", "LYZ", "PPBP", "CD8A")
@@ -184,17 +219,50 @@ vioplot <- function (data, paths, ident, select.celltypes = NULL, facet.toward =
         return(p)
     }
 }
-#' violin plot of gene expression.
+#' Violin plot of gene expression from a Seurat object.
 #'
 #' See ?vioplot for R documentation.
-#' 
+#'
 #' @param object A Seurat object.
-#' @param paths Genes to plot.
-#' @param ident Cell types or other meta data.
-#' @param ... Arguments passed to vioplot.
-#' 
+#' @param paths Character vector. Genes to plot.
+#' @param ident Cell identities. Default is Idents(object).
+#' @param assay Character. Assay to use. Default is "RNA".
+#' @param select.celltypes Character vector. Subset of cell types. Default is NULL.
+#' @param facet.toward Character. Direction of faceting: "row" or "col". Default is "row".
+#' @param do.log Logical. If TRUE, log2 transform. Default is FALSE.
+#' @param strip.text.size Numeric. Strip text size. Default is 8.
+#' @param strip.text.angle Numeric. Angle of strip text. Default is NULL.
+#' @param strip.text.hjust Numeric. Horizontal justification. Default is NULL.
+#' @param strip.text.vjust Numeric. Vertical justification. Default is NULL.
+#' @param strip.text.switch Character. Strip text position. Default is NULL.
+#' @param border.color Character. Border color. Default is "black".
+#' @param border.size Numeric. Border size. Default is 0.5.
+#' @param color.use Character vector. Custom colors. Default is NULL.
+#' @param jitter Logical. Add jitter points. Default is FALSE.
+#' @param cell.order Character vector. Group order. Default is NULL.
+#' @param add.ave.point Logical. Add average points. Default is FALSE.
+#' @param add.line Logical. Add lines connecting averages. Default is FALSE.
+#' @param line.size Numeric. Line width. Default is 0.5.
+#' @param add.box Logical. Overlay boxplot. Default is FALSE.
+#' @param fill.expression Logical. Fill violins by expression. Default is FALSE.
+#' @param fill.color Character vector of length 3. Fill gradient colors. Default is c("#FEE090", "#D73027", "#A50026").
+#' @param mid.color.point Character. Color midpoint. Default is "auto".
+#' @param legend.position Character. Legend position. Default is "top".
+#' @param legend.name Character. Legend title. Default is "".
+#' @param jitter.size Numeric. Jitter size. Default is 0.1.
+#' @param text.x.size Numeric. X-axis text size. Default is 8.
+#' @param text.y.size Numeric. Y-axis text size. Default is 8.
+#' @param hjust Numeric. Horizontal justification. Default is 1.
+#' @param vjust Numeric. Vertical justification. Default is 1.
+#' @param legend.scale Numeric vector. Legend scale limits. Default is NULL.
+#' @param legend.title.size Numeric. Legend title size. Default is 8.
+#' @param axis.text.x.angle Numeric. X-axis text angle. Default is 45.
+#' @param panel.spacing Numeric. Panel spacing. Default is 0.5.
+#' @param clip Character. Clipping: "on" or "off". Default is "on".
+#' @param remove.axis.x Logical. Remove x-axis. Default is FALSE.
+#' @param remove.axis.y Logical. Remove y-axis. Default is FALSE.
+#' @param ... Additional arguments passed to vioplot.
 #' @return A ggplot object.
-#' 
 #' @examples
 #' marker_to_plot <- c("MS4A1", "GNLY", "CD3E", "CD14", "FCER1A", "FCGR3A", "LYZ", "PPBP", "CD8A")
 #' vioplot2(pbmc, marker_to_plot)
@@ -205,7 +273,6 @@ vioplot <- function (data, paths, ident, select.celltypes = NULL, facet.toward =
 #' vioplot2(pbmc, marker_to_plot, fill.expression = T,add.ave.point = T,add.line = T,jitter = F,add.box = F)
 #' vioplot2(pbmc, marker_to_plot, fill.expression = F,add.ave.point = T,add.line = T,jitter = T,add.box = T,
 #' facet.toward = 'col')
-#' 
 #' @export
 vioplot2 <- function (object, paths, ident = Idents(object), assay = "RNA", 
           select.celltypes = NULL, facet.toward = "row", do.log = F, 
@@ -221,7 +288,7 @@ vioplot2 <- function (object, paths, ident = Idents(object), assay = "RNA",
           axis.text.x.angle = 45, panel.spacing = 0.5, clip = "on", 
           remove.axis.x = F, remove.axis.y = F, ...) 
 {
-  data <- as.data.frame(t(as.matrix(GetAssayData(object, assay = assay)[paths, 
+  data <- as.data.frame(t(as.matrix(GetAssayData(object, assay = assay, layer = 'data')[paths, 
                                                                 , drop = FALSE])))
   p <- vioplot(data, paths, ident = ident, select.celltypes = select.celltypes, 
                facet.toward = facet.toward, do.log = do.log, strip.text.size = strip.text.size, 
@@ -242,8 +309,13 @@ vioplot2 <- function (object, paths, ident = Idents(object), assay = "RNA",
   return(p)
 }
 #' Violin plot of average expression of gene set.
+#'
+#' @param object A Seurat object.
+#' @param pathlist A named list of gene sets to plot. Each element is a character vector of gene names.
+#' @param ident Cell identities. Default is Idents(object).
+#' @param assay Character. Assay to use. Default is "RNA".
+#' @param ... Additional arguments passed to vioplot.
 #' @return A ggplot object.
-#' @param pathlist A list includes several gene sets.
 #' @export
 vioplot3 <- function (object, pathlist, ident = Idents(object), assay = "RNA", 
           ...) 
@@ -254,7 +326,7 @@ vioplot3 <- function (object, pathlist, ident = Idents(object), assay = "RNA",
     pos <- pathlist[[i]] %in% rownames(object)
     message(paste0("Genes of ", i, " not in matrix: ", pathlist[[i]][!pos]))
     genes <- pathlist[[i]][pos]
-    data <- as.data.frame(t(as.matrix(GetAssayData(object, assay = assay)[genes, 
+    data <- as.data.frame(t(as.matrix(GetAssayData(object, assay = assay, layer = 'data')[genes, 
                                                                   , drop = FALSE])))
     datalist[[i]] <- apply(data, 1, mean)
   }
@@ -263,8 +335,49 @@ vioplot3 <- function (object, pathlist, ident = Idents(object), assay = "RNA",
   return(p)
 }
 
-#' violin plot for one celltype
-#' 
+#' Violin plot for one celltype comparing multiple genes.
+#'
+#' @param object A Seurat object.
+#' @param paths Character vector. Genes to plot.
+#' @param ident Cell identities. Default is Idents(object).
+#' @param assay Character. Assay to use. Default is "RNA".
+#' @param facet.toward Character. Faceting direction: "row" or "col". Default is "row".
+#' @param do.log Logical. Log2 transform data. Default is FALSE.
+#' @param strip.text.size Numeric. Strip text size. Default is 8.
+#' @param strip.text.angle Numeric. Strip text angle. Default is NULL.
+#' @param strip.text.hjust Numeric. Strip text horizontal justification. Default is NULL.
+#' @param strip.text.vjust Numeric. Strip text vertical justification. Default is NULL.
+#' @param strip.text.switch Character. Strip text position. Default is NULL.
+#' @param border.color Character. Border color. Default is "black".
+#' @param border.size Numeric. Border size. Default is 0.5.
+#' @param color.use Character vector. Custom colors. Default is NULL.
+#' @param jitter Logical. Add jitter points. Default is FALSE.
+#' @param cell.order Character vector. Group order. Default is NULL.
+#' @param add.ave.point Logical. Add average points. Default is TRUE.
+#' @param add.line Logical. Add connecting lines. Default is TRUE.
+#' @param line.size Numeric. Line width. Default is 0.5.
+#' @param add.box Logical. Overlay boxplot. Default is FALSE.
+#' @param fill.expression Logical. Fill by expression level. Default is FALSE.
+#' @param fill.color Character vector. Fill gradient colors. Default is c("#FEE090", "#D73027", "#A50026").
+#' @param mid.color.point Character. Color midpoint. Default is "auto".
+#' @param legend.position Character. Legend position. Default is "top".
+#' @param legend.name Character. Legend title. Default is "".
+#' @param jitter.size Numeric. Jitter point size. Default is 0.1.
+#' @param text.x.size Numeric. X-axis text size. Default is 8.
+#' @param text.y.size Numeric. Y-axis text size. Default is 8.
+#' @param hjust Numeric. Horizontal justification. Default is 0.
+#' @param vjust Numeric. Vertical justification. Default is 0.
+#' @param legend.scale Numeric vector. Legend scale limits. Default is NULL.
+#' @param legend.title.size Numeric. Legend title size. Default is 8.
+#' @param axis.text.x.angle Numeric. X-axis text angle. Default is NULL.
+#' @param panel.spacing Numeric. Panel spacing. Default is 0.5.
+#' @param clip Character. Clipping: "on" or "off". Default is "on".
+#' @param remove.axis.x Logical. Remove x-axis. Default is FALSE.
+#' @param remove.axis.y Logical. Remove y-axis. Default is FALSE.
+#' @param ave.point.size Numeric. Size of average points. Default is 1.5.
+#' @param legend.key.size Numeric. Legend key size. Default is 1.
+#' @param legend.text.size Numeric. Legend text size. Default is 8.
+#' @return A ggplot object.
 #' @export
 vioplot_one_celltype <- function (object, paths, ident = Idents(object), assay = "RNA", 
     facet.toward = "row", do.log = F, strip.text.size = 8, strip.text.angle = NULL, 
@@ -279,7 +392,7 @@ vioplot_one_celltype <- function (object, paths, ident = Idents(object), assay =
     remove.axis.x = F, remove.axis.y = F, ave.point.size = 1.5, 
     legend.key.size = 1, legend.text.size = 8) 
 {
-    data <- as.data.frame(t(as.matrix(GetAssayData(object, assay = assay)[paths, 
+    data <- as.data.frame(t(as.matrix(GetAssayData(object, assay = assay, layer = 'data')[paths, 
         , drop = FALSE])))
     sig_path <- as.data.frame(data[, paths, drop = FALSE])
     if (do.log) {
@@ -418,11 +531,47 @@ vioplot_one_celltype <- function (object, paths, ident = Idents(object), assay =
     }
 }
 #' Violin plot of one gene in different groups for each cell type.
-#' 
-#' @param celltype A vector contains cell types (same as Idents(object));
-#' @param group A vector contains group names (group of cell types).
-#' @param gene Character. One gene name.
-#' 
+#'
+#' @param object A Seurat object.
+#' @param celltype Character vector. Cell types (same as Idents(object)).
+#' @param group Character vector. Group names for each cell.
+#' @param gene Character. One gene name to plot.
+#' @param assay Character. Assay to use. Default is "RNA".
+#' @param facet.toward Character. Faceting direction: "row" or "col". Default is "row".
+#' @param strip.text.size Numeric. Strip text size. Default is 8.
+#' @param strip.text.angle Numeric. Strip text angle. Default is NULL.
+#' @param strip.text.hjust Numeric. Strip text horizontal justification. Default is NULL.
+#' @param strip.text.vjust Numeric. Strip text vertical justification. Default is NULL.
+#' @param panel.spacing Numeric. Panel spacing. Default is 0.5.
+#' @param clip Character. Clipping: "on" or "off". Default is "on".
+#' @param border.color Character. Border color. Default is "black".
+#' @param border.size Numeric. Border size. Default is 0.5.
+#' @param color.use Character vector. Custom colors. Default is NULL.
+#' @param jitter Logical. Add jitter points. Default is FALSE.
+#' @param celltype.order Character vector. Cell type order. Default is NULL.
+#' @param group.order Character vector. Group order. Default is NULL.
+#' @param add.ave.point Logical. Add average points. Default is TRUE.
+#' @param ave.point.size Numeric. Average point size. Default is 1.5.
+#' @param add.line Logical. Add connecting lines. Default is TRUE.
+#' @param line.size Numeric. Line width. Default is 0.5.
+#' @param add.box Logical. Overlay boxplot. Default is FALSE.
+#' @param strip.text.switch Character. Strip text position. Default is NULL.
+#' @param fill.expression Logical. Fill violins by expression. Default is FALSE.
+#' @param fill.color Character vector. Fill colors. Default is brewer.pal(n=9, name="YlOrRd").
+#' @param mid.color.point Character. Color midpoint. Default is "auto".
+#' @param legend.position Character. Legend position. Default is "top".
+#' @param legend.name Character. Legend title. Default is "".
+#' @param jitter.size Numeric. Jitter point size. Default is 0.1.
+#' @param text.x.size Numeric. X-axis text size. Default is 8.
+#' @param text.y.size Numeric. Y-axis text size. Default is 8.
+#' @param hjust Numeric. Horizontal justification. Default is 0.
+#' @param vjust Numeric. Vertical justification. Default is 0.
+#' @param legend.scale Numeric vector. Legend scale limits. Default is NULL.
+#' @param legend.title.size Numeric. Legend title size. Default is 8.
+#' @param axis.text.x.angle Numeric. X-axis text angle. Default is NULL.
+#' @param remove.axis.x Logical. Remove x-axis. Default is FALSE.
+#' @param remove.axis.y Logical. Remove y-axis. Default is FALSE.
+#' @return A ggplot object.
 #' @export
 violin_facet_one_gene <- function (object, celltype, group, gene, assay = "RNA", facet.toward = "row", 
     strip.text.size = 8, strip.text.angle = NULL, strip.text.hjust = NULL, 
@@ -436,7 +585,7 @@ violin_facet_one_gene <- function (object, celltype, group, gene, assay = "RNA",
     hjust = 0, vjust = 0, legend.scale = NULL, legend.title.size = 8, 
     axis.text.x.angle = NULL, remove.axis.x = F, remove.axis.y = F) 
 {
-    data <- as.data.frame(t(as.matrix(GetAssayData(object, assay = assay)[gene, 
+    data <- as.data.frame(t(as.matrix(GetAssayData(object, assay = assay, layer = 'data')[gene, 
         , drop = FALSE])))
     data$celltype <- celltype
     data$group <- group

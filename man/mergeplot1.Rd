@@ -2,17 +2,24 @@
 % Please edit documentation in R/plot_merge.R
 \name{mergeplot1}
 \alias{mergeplot1}
-\title{3 color plot of two co-expression genes.}
+\title{3-color plot of two co-expression genes.}
 \usage{
 mergeplot1(SeuratS4, marker_to_plot, active.assay = "RNA", reduction = "umap")
 }
 \arguments{
-\item{SeuratS4}{a Seurat object.}
+\item{SeuratS4}{A Seurat object.}
 
-\item{marker_to_plot}{two Genes to plot.}
+\item{marker_to_plot}{Character vector of two gene names to plot.}
+
+\item{active.assay}{Character. Assay to use for expression data. Default is "RNA".}
+
+\item{reduction}{Character. Dimensional reduction method for cell coordinates (e.g., "umap", "tsne"). Default is "umap".}
+}
+\value{
+Generates a 3-color scatter plot of two co-expressed genes on reduced dimensions. Prints gene names. Returns invisible NULL.
 }
 \description{
-3 color plot of two co-expression genes.
+3-color plot of two co-expression genes.
 }
 \examples{
 data('pbmc')

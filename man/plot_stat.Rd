@@ -15,6 +15,26 @@ plot_stat(
   ...
 )
 }
+\arguments{
+\item{meta}{Data frame containing TCR metadata.}
+
+\item{group}{Character. Column name in meta for group assignment.}
+
+\item{clonotype}{Character. Column name in meta for clonotype identifiers.}
+
+\item{alpha}{Numeric. Transparency of fill colors for Venn diagram. Default is 0.5.}
+
+\item{margin}{Numeric. Margin for Venn diagram. Default is 0.2.}
+
+\item{main}{Character. Main title for the Venn diagram. Default is NULL.}
+
+\item{vennfilename}{Character. File path to save the Venn diagram. Default is NULL.}
+
+\item{...}{Additional arguments passed to vennplot.}
+}
+\value{
+A list containing two elements: 'venn' (Venn diagram object) and 'bar' (a ggplot bar plot of group counts).
+}
 \description{
 Venn plot + bar plot of shared TCR
 }

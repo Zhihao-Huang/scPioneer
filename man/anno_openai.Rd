@@ -14,6 +14,25 @@ anno_openai(
   seed = 123
 )
 }
+\arguments{
+\item{deg}{A data frame from FindAllMarkers containing DEGs per cluster.}
+
+\item{genelist}{Alternative to deg. A named list of gene vectors per cluster.}
+
+\item{tissuename}{Optional tissue name for context in the prompt.}
+
+\item{base_url}{Base URL for the OpenAI API.
+Default is "http://chatapi.littlewheat.com/v1".}
+
+\item{api_key}{API key for the OpenAI service.}
+
+\item{model}{Model name to use. Default is "gpt-3.5-turbo".}
+
+\item{seed}{Random seed for reproducibility. Default is 123.}
+}
+\value{
+A data frame with columns Orig_Idents and Celltype_predicted.
+}
 \description{
 Annotate celltypes by ChatGPT.
 }

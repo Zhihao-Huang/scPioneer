@@ -2,21 +2,27 @@
 % Please edit documentation in R/seurat_process.R
 \name{data_stat}
 \alias{data_stat}
-\title{Statistc of cell number before and after cell filtering.}
+\title{Statistics of cell number before and after filtering with various cutoff values.}
 \usage{
 data_stat(orig_metadata, input_gmin, do.plot = FALSE)
 }
 \arguments{
-\item{orig_metadata}{A metadata must contain information: nFeature_RNA,
-percent_mt, nCount_RNA and Group.}
+\item{orig_metadata}{A data.frame containing metadata with columns:
+nFeature_RNA, percent.mt, nCount_RNA, and Sample.}
 
-\item{input_gmin}{Munimum gene number for filtering cell.}
+\item{input_gmin}{Integer. Minimum gene count cutoff for filtering.}
+
+\item{do.plot}{Logical. If TRUE, generate density histograms of gene counts
+and mitochondrial percentages with cutoff lines. Default is FALSE.}
 }
 \value{
-A dataframe of cell number in different filtering condition; hist plot of cutoff.
+A data.frame with per-sample cell counts and mean QC metrics under
+  various filtering conditions.
 }
 \description{
-Statistc of cell number before and after cell filtering. mt_cut_off: 25, 15, 10, 5%
+Computes cell counts and mean QC metrics for each sample under multiple
+filtering conditions (gene count cutoffs at 200, predicted, and input_gmin;
+mt cutoffs at 25%, 15%, 10%, 5%, and predicted).
 }
 \examples{
 samples <- c(rep(c('sample1','sample2','sample3'),(ncol(pbmc) -1)/3),'sample1')

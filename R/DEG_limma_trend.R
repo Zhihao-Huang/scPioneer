@@ -1,19 +1,31 @@
 #' Pairwise DEG using limma-trend
 #' # citation: https://ucdavis-bioinformatics-training.github.io/2019-single-cell-RNA-sequencing-Workshop-UCD_UCSF/scrnaseq_analysis/scRNA_Workshop-PART6.html
 #' # Refer to https://github.com/eonurk/RNA-seq-differential-analyses-guideline
-#' 
-#' @param batch.colname Colname including covariate in meta.data.
-#' @param group.colname Colname including two groups for DEG analysis, e.g. SNP and WT labels.
-#' @param min.cell Genes with number of expressed cells smaller than min.cell will be removed.
-#' @param max.cpm.cut.off Filter low-expressed genes.
-#' @param calcNormFactors Calculate normalization factors from counts data.
-#' @param ... Parameter to GetAssayData.
+#'
+#' @param object A Seurat object.
+#' @param group.colname Column name in meta.data containing two groups for DEG analysis.
+#' @param ident.1 One cluster/group in groupname.
+#' @param ident.2 Another cluster/group in groupname.
+#' @param batch.colname Character vector of column names in meta.data to include as batch/covariate effects (default NULL).
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).
+#' @param logfc.threshold Minimum absolute log2 fold-change value for filtering (default 0).
+#' @param calcNormFactors Logical, whether to calculate normalization factors from counts data using edgeR (default TRUE).
+#' @param prior.count Average prior count to add to each observation to avoid zeroes for log-CPM calculation (default 1).
+#' @param duplicateCorrelation.name Column name in meta.data specifying a block structure for duplicateCorrelation (default NULL).
+#' @param trend Logical, whether to apply an intensity-trend to the prior degrees of freedom in eBayes (default TRUE).
+#' @param adjust.method Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none".
+#' @param sort.by Character, column to sort results by in topTable (default "P").
+#' @param ... Parameters passed to \code{GetAssayData}.
+#'
+#' @return A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
+#'
 #' @examples
 #' pbmc <- readRDS('../data/pbmc_v4.rds')
 #' DEG <- DEG_limma_trend(pbmc, 'Annotation', ident.1 = 'Memory CD4 T', ident.2 = 'Naive CD4 T')
 #' # includes random effects
 #' pbmc$batch <- c(rep('sample1',1000), rep('sample2',1000),rep('sample3',638))
 #' DEG <- DEG_limma_trend(pbmc, 'Annotation', ident.1 = 'Memory CD4 T', ident.2 = 'Naive CD4 T', batch.colname = c('nCount_RNA','batch'))
+#'
 #' @export
 DEG_limma_trend <- function(object, group.colname, ident.1, ident.2,  
                             batch.colname = NULL, 

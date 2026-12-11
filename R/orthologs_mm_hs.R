@@ -1,16 +1,25 @@
-#' Get orthologs between mouse and human.
+#' Retrieve ortholog mappings between mouse and human genes.
 #'
-#' @param version Version of ensembl.
-#' @param using.local.file Whether to use annotation file from local directory instead of connecting to internet.
-#' @param file.dir Directory for annotation file.
-#' @param remove.duplicated Whether to remove duplicated gene symbol.
-#' @param only.one.to.one Whether to keep rows in which both gene symbol and ensembl ID are unique.
+#' Uses biomaRt to fetch ortholog gene mappings between human (HGNC) and mouse
+#' (MGI) gene symbols and Ensembl IDs. Supports local cached files as an
+#' alternative to online queries.
 #'
+#' @param version Integer. Ensembl version (e.g., 104).
+#' @param using.local.file Logical. If TRUE, read ortholog data from a local
+#'   file instead of querying biomaRt online.
+#' @param file.dir Character. Directory containing the local ortholog data file.
+#' @param using.local.data Logical. If TRUE, use pre-loaded ortholog data from
+#'   the package environment instead of querying biomaRt.
+#' @param remove.duplicated Logical. If TRUE, remove rows with empty symbols
+#'   and duplicated MGI or HGNC symbols. Default is TRUE.
+#' @param only.one.to.one Logical. If TRUE, keep only rows with unique
+#'   one-to-one ortholog mappings. Default is FALSE.
+#' @return A data.frame with columns: HGNC_symbol, HGNC_ensembl_gene_id,
+#'   MGI_symbol, MGI_ensembl_gene_id.
 #' @examples
 #' df <- Get_orthologs_mouse_human(using.local.file=T)
 #' filedir <- '/BGFS1/home/huangzh/workspace/database/orthologs/mouse_human/'
 #' df <- Get_orthologs_mouse_human(version = 104, using.local.file = T,file.dir = filedir, only.one.to.one = T)
-#'
 #' @export
 Get_orthologs_mouse_human <- function(version = 104,
                                       using.local.file = F,
@@ -68,20 +77,25 @@ Get_orthologs_mouse_human <- function(version = 104,
   return(geneset_filter)
 }
 
-#' Convert symbol gene names between mouse and human.
-#' @param geneset Vector of genes.
-#' @param species Only human or mouse.
-#' @param version Version of ensembl.
-#' @param using.local.file Whether to use annotation file from local directory instead of connecting to internet.
-#' @param file.dir Directory for annotation file.
-#' @param remove.duplicated Whether to remove duplicated gene symbol.
-#' @param only.one.to.one Whether to keep rows in which both gene symbol and ensembl ID are unique.
+#' Convert gene symbols between mouse and human using ortholog mappings.
 #'
+#' Maps a vector of gene symbols from one species to the other using
+#' pre-computed ortholog tables from biomaRt.
+#'
+#' @param geneset Character vector. Gene symbols to convert.
+#' @param species Character. Source species: \code{"mouse"} or \code{"human"}.
+#' @param version Integer. Ensembl version (e.g., 101).
+#' @param using.local.file Logical. If TRUE, read ortholog data from a local
+#'   file instead of querying biomaRt.
+#' @param file.dir Character. Directory containing the local ortholog data file.
+#' @param using.local.data Logical. If TRUE, use pre-loaded ortholog data.
+#' @param remove.duplicated Logical. If TRUE, remove duplicated mappings.
+#' @param only.one.to.one Logical. If TRUE, keep only one-to-one orthologs.
+#' @return A data.frame with the original gene symbols and their ortholog
+#'   mappings (HGNC_symbol, HGNC_ensembl_gene_id, MGI_symbol, MGI_ensembl_gene_id).
 #' @examples
-#' df <- Get_orthologs_mouse_human(using.local.file=T)
-#' filedir <- '/BGFS1/home/huangzh/workspace/database/orthologs/mouse_human/'
-#' df <- Get_orthologs_mouse_human(version = 104, using.local.file = T,file.dir = filedir, only.one.to.one = T)
-#'
+#' ortholog_df <- Get_orthologs_mouse_human(using.local.file=T)
+#' converted <- convert_symbol_mouse_human(c("TP53","CD4"), "human", using.local.file=T)
 #' @export
 convert_symbol_mouse_human <- function(geneset,
                                        species,

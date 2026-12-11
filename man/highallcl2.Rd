@@ -16,7 +16,15 @@ highallcl2(
 \arguments{
 \item{SeuratS4}{A Seurat object.}
 
-\item{reduction}{Celect the reduction method.}
+\item{group.by}{Character. Column name in meta.data to use for grouping cells. If NULL, uses active ident. Default is NULL.}
+
+\item{reductions}{Character. Dimensional reduction method. Default is "umap".}
+
+\item{pt.size}{Numeric. Point size. Default is 0.1.}
+
+\item{ncol}{Integer. Number of columns in the faceted plot. Default is NULL.}
+
+\item{color}{Character vector. Colors for each cluster. If NULL, defaults to c("red", "lightgrey"). Default is NULL.}
 }
 \value{
 A ggplot objects.
@@ -26,5 +34,5 @@ highlight points of all cluster by separated UMAP in different colors.
 }
 \examples{
 data('pbmc')
-highallcl(pbmc,reduction = "umap")
+highallcl2(pbmc, reductions = "umap")
 }

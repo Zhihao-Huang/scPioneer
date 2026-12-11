@@ -18,6 +18,7 @@ DotPlot2(
   scale.by = "radius",
   scale.min = NA,
   scale.max = NA,
+  size.as.expr = F,
   y.size = 12,
   x.size = 12,
   x.vjust = 0.5,
@@ -28,6 +29,31 @@ DotPlot2(
   cols = c("lightgrey", "blue")
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+\item{features}{Character vector. Genes or features to use.}
+\item{assay}{Character. Name of the Seurat assay to use.}
+\item{col.min}{Parameter passed to the underlying implementation.}
+\item{col.max}{Parameter passed to the underlying implementation.}
+\item{dot.min}{Parameter passed to the underlying implementation.}
+\item{dot.scale}{Parameter passed to the underlying implementation.}
+\item{color}{Character vector. Colors for plotting.}
+\item{group.by}{Character. Column name in meta.data defining groups.}
+\item{split.by}{Parameter passed to the underlying implementation.}
+\item{scale.by}{Parameter passed to the underlying implementation.}
+\item{scale.min}{Parameter passed to the underlying implementation.}
+\item{scale.max}{Parameter passed to the underlying implementation.}
+\item{size.as.expr}{Parameter passed to the underlying implementation.}
+\item{y.size}{Parameter passed to the underlying implementation.}
+\item{x.size}{Parameter passed to the underlying implementation.}
+\item{x.vjust}{Parameter passed to the underlying implementation.}
+\item{scale}{Parameter passed to the underlying implementation.}
+\item{x.hjust}{Parameter passed to the underlying implementation.}
+\item{x.angle}{Parameter passed to the underlying implementation.}
+\item{legend.color.name}{Parameter passed to the underlying implementation.}
+\item{cols}{Character vector. Colors for plotting.}
+}
+
 \description{
 DotPlot modified from Seurat::DotPlot
 }

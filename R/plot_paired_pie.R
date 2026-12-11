@@ -1,14 +1,19 @@
 #' Function for paired pie plot
-#' 
+#'
 #' @param meta Data frame including group and element scores.
-#' @param cellID Select rows by rownames
-#' @param sctypes colnames that are used for pie elements.
-#' @param group.colname colname of group.
-#' @param group.names 2 group names included in group colname.
-#' @param min.pct minmum percentage that determine to change names of elements to 'Others'.
-#' @param test.use Whether to assign asterisks to legend text.
-#' @param change.anno.df A data frame to adjust element names.
-#' 
+#' @param cellID Select rows by rownames.
+#' @param sctypes Character vector. Column names that are used for pie elements.
+#' @param group.colname Character. Column name of group.
+#' @param group.names Character vector of length 2. Two group names included in group colname. Default is c('intact gut', 'leaky gut').
+#' @param min.pct Numeric. Minimum percentage to determine whether to rename elements to 'Others'. Default is 0.5.
+#' @param test.use Character. Statistical test to compare groups: "none", "t", or "wilcox". Default is "none".
+#' @param adjust.method Character. Method for p-value adjustment. Options: "BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none". Default is "BH".
+#' @param plabel Character. Which p-value label to display: "p.adj.signif", "p.adj", or "p". Default is "p.adj.signif".
+#' @param colors Character vector. Colors for pie segments. If NULL, generates automatically. Default is NULL.
+#' @param legend.title Character. Title for the legend. Default is NULL.
+#' @param change.anno.df Data frame. A data frame to adjust element names. First column contains original names, second column contains new names. Default is NULL.
+#' @param cell.order Character vector. Order of cell types in the legend. Default is NULL.
+#' @return A combined ggplot object with two paired pie charts showing composition of two groups.
 #' @export
 pie_plot_group <- function(meta, cellID, sctypes, group.colname, 
                            group.names = c('intact gut', 'leaky gut'),

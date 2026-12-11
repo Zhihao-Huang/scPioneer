@@ -1,5 +1,17 @@
 # AI friendly plot----
 options(bitmapType = 'cairo')
+
+#' Deep copy a ggplot object
+#'
+#' Create a complete independent copy of a ggplot object via serialization.
+#' This avoids reference semantics that can cause unintended side effects
+#' when modifying plot layers.
+#'
+#' @param p A ggplot object to copy.
+#'
+#' @return A new ggplot object that is a deep copy of the input.
+#'
+#' @export
 deepcopy <- function(p) {
   unserialize(serialize(p, NULL))
 }
@@ -10,11 +22,29 @@ gg0point <- function(plot){
   return(newplot)
 }
 
-#' Raster points in UMAP in order to make umap pdf easily be loaded by AI.
-#' This function is suitable for plot with single coordinates.
-#' 
+#' Raster points in UMAP for AI-compatible PDF output
+#'
+#' Convert the point layer of a ggplot to a raster image and annotate it back,
+#' producing PDF files that are small and easily loaded by AI / vector graphics
+#' software. This function is suitable for plots with a single coordinate system
+#' (no facets).
+#'
+#' @param plot A ggplot object, typically a UMAP/tSNE scatter plot.
+#' @param calibration Numeric vector of length 4 specifying offsets for the
+#'   raster image placement: c(xmin, xmax, ymin, ymax). Default is c(0,0,0,0).
+#' @param width Width of the temporary PNG raster in inches. Default is 10.
+#' @param height Height of the temporary PNG raster in inches. Default is 10.
+#' @param dpi Resolution of the temporary PNG raster. Default is 300.
+#'
+#' @return A ggplot object with point layer replaced by a rasterized image.
+#'
 #' @author Li Ziyi
-#' @export 
+#'
+#' @importFrom cowplot theme_nothing
+#' @importFrom ggplot2 ggplot_build annotation_raster ggsave
+#' @importFrom png readPNG
+#'
+#' @export
 ggAIplot <- function(plot, calibration = c(0,0,0,0), width = 10, height = 10, dpi = 300){
   plot.png <- plot + cowplot::theme_nothing()
   ggsave(plot.png, filename = "./temp.png", width = width, height = height, dpi = dpi)
@@ -42,11 +72,30 @@ annotation_raster.grid <-
           params = list(raster = raster, xmin = xmin, xmax = xmax, 
                         ymin = ymin, ymax = ymax, interpolate = interpolate))
   }
-#' Raster points in UMAP in order to make umap pdf easily be loaded by AI. 
-#' This function is suitable for multi-facet plots.
-#' 
+#' Raster points in multi-facet UMAP for AI-compatible PDF output
+#'
+#' Rasterize point layers in a multi-facet ggplot to produce AI-friendly PDFs.
+#' This function is suitable for plots with faceted coordinates.
+#'
+#' @param plot A ggplot object with facets.
+#' @param facet.by Character string naming the column in the plot data that
+#'   defines the facets.
+#' @param calibration Numeric vector of length 4 specifying offsets for the
+#'   raster image placement: c(xmin, xmax, ymin, ymax). Default is c(0,0,0,0).
+#' @param width Width of each temporary PNG raster in inches. Default is 10.
+#' @param height Height of each temporary PNG raster in inches. Default is 10.
+#' @param dpi Resolution of each temporary PNG raster. Default is 300.
+#'
+#' @return A ggplot object with facet point layers replaced by rasterized
+#'   images.
+#'
 #' @author Li Ziyi
-#' @export 
+#'
+#' @importFrom cowplot theme_nothing
+#' @importFrom ggplot2 ggplot_build ggsave
+#' @importFrom png readPNG
+#'
+#' @export
 ggAIplot.grid <- function(plot, facet.by, calibration = c(0,0,0,0), width = 10, height = 10, dpi = 300){
   plot.data <- plot$data
   plot.pdf <- gg0point(plot)

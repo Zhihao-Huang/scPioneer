@@ -19,15 +19,24 @@ DEG_negbinom_Wald(
 \arguments{
 \item{object}{A Seurat object.}
 
-\item{groupname}{Column name of meta.data including 2 groups to performing differential expression.}
+\item{groupname}{Column name in meta.data including 2 groups for performing differential expression.}
 
 \item{ident.1}{One cluster in groupname.}
 
 \item{ident.2}{Another cluster in groupname.}
 
+\item{p.adjust.method}{Method for multiple testing correction (default "fdr").}
+
+\item{min.pct}{Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).}
+
+\item{logfc.threshold}{Minimum absolute log2 fold-change value for filtering (default 0).}
+
 \item{covariates}{Column names in meta.data for confounding effect correction.}
 
-\item{min.cell}{The minimum number of cells in each group.}
+\item{n.cores}{Integer, number of cores for parallel processing (default 4).}
+}
+\value{
+A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
 }
 \description{
 Fitting gene expression using Negative Binomial Generalized linear model.

@@ -1,6 +1,10 @@
 #' Define outlier by MAD. Refer to https://www.sc-best-practices.org/preprocessing_visualization/quality_control.html
 #' 
 #' @export
+#' @param metadata A data.frame of cell metadata.
+#' @param metric Character. QC metric column in metadata.
+#' @param nmads Numeric. Number of MADs used as the outlier threshold.
+#' @param mad.scale.factor Numeric. Scaling factor for the MAD threshold.
 is_outlier_self <- function(metadata, metric, nmads = 5, mad.scale.factor = 1.0) {
   M <- metadata[,metric]
   coefMAD <- nmads * mad(M, constant = mad.scale.factor)
@@ -10,6 +14,8 @@ is_outlier_self <- function(metadata, metric, nmads = 5, mad.scale.factor = 1.0)
 #' filter cells by MAD method 
 #' 
 #' @export
+#' @param SeuratS4 A Seurat object.
+#' @param param List. Named list of parameters for the pipeline step.
 QC_MAD <- function(SeuratS4, param) {
   if (param[['mad_method']] == 'scuttle') {
     message('Define outlier if it is more than a specified number of MADs...')
@@ -78,6 +84,8 @@ QC_MAD <- function(SeuratS4, param) {
 #' To avoid unexpected noise and expression artefacts by dissociation, a total of 1,514 genes associated with mitochondria (50 genes), heat-shock protein (178 genes), ribosome (1,253 genes) and dissociation (33 genes) were excluded (Supplementary Table 1).
 #' 
 #' @export
+#' @param SeuratS4 A Seurat object.
+#' @param param List. Named list of parameters for the pipeline step.
 get_blacklist <- function(SeuratS4,param) {
   # change blastlist for regress if species is mouse. 
   blacklist <- blacklist
@@ -106,6 +114,8 @@ get_blacklist <- function(SeuratS4,param) {
 #' Normalization module
 #' 
 #' @export
+#' @param SeuratS4 A Seurat object.
+#' @param param List. Named list of parameters for the pipeline step.
 run_normalization <- function(SeuratS4, param) {
   blacklist <- get_blacklist(SeuratS4,param)
   blacklist <- as.data.frame(blacklist)
@@ -238,6 +248,8 @@ run_normalization <- function(SeuratS4, param) {
 #' Running PCA
 #' 
 #' @export
+#' @param SeuratS4 A Seurat object.
+#' @param param List. Named list of parameters for the pipeline step.
 run_pca <- function(SeuratS4, param) {
   plist <- list()
   SeuratS4 <- RunPCA(SeuratS4, npcs = param[['npcs']], 
@@ -254,6 +266,8 @@ run_pca <- function(SeuratS4, param) {
 #' Detect doublet and filter low-quality cells
 #' 
 #' @export
+#' @param SeuratS4 A Seurat object.
+#' @param param List. Named list of parameters for the pipeline step.
 run_doublet_and_filter <- function(SeuratS4, param) {
   plist <- list()
   if (param[['detect.doublet']] == 'scrublet_scanpy') {
@@ -397,11 +411,14 @@ run_doublet_and_filter <- function(SeuratS4, param) {
     if ( param[['scdblFinder_dbr']] == 'NULL') param[['scdblFinder_dbr']] <- NULL
     if ( param[['scdblFinder_dbr.sd']] == 'NULL') param[['scdblFinder_dbr.sd']] <- NULL
     if (param[['is_multidata']] == 'TRUE') {
-      bp <- BiocParallel::MulticoreParam(4, RNGseed=123)
+      #bp <- BiocParallel::MulticoreParam(4, RNGseed=123)
+      ncores <- min(parallel::detectCores() - 2, 8)  # 留 2 核给系统
+      message('Number of cores available: ', ncores)
+      #bp <- BiocParallel::MulticoreParam(ncores, RNGseed = 123)
       sce <- scDblFinder::scDblFinder(GetAssayData(SeuratS4, layer="counts"), 
                                       clusters = Idents(SeuratS4),
                                       samples = SeuratS4$Sample,
-                                      BPPARAM = bp,
+                                      #BPPARAM = bp,
                                       dbr = param[['scdblFinder_dbr']],
                                       dbr.sd = param[['scdblFinder_dbr.sd']]
       )
@@ -475,6 +492,8 @@ run_doublet_and_filter <- function(SeuratS4, param) {
 #' Run Batch effect correction based on Incorporated methods in Seurat V5
 #' 
 #' @export
+#' @param SeuratS4 A Seurat object.
+#' @param param List. Named list of parameters for the pipeline step.
 run_batch_effect_correction <- function(SeuratS4, param) {
   if (param[['batch_correct_method']] != 'NULL') {
     if (param[['normalize_method']] == 'LogNormalize') {
@@ -484,9 +503,10 @@ run_batch_effect_correction <- function(SeuratS4, param) {
     }
     
     if (param[['use_RunHarmony']]) {
-      SeuratS4 <- harmony::RunHarmony(SeuratS4, assay.use=assay,
+      SeuratS4 <- harmony::RunHarmony(SeuratS4,
                              group.by.vars = param[['batch_correct_colname']],
-                             theta = param[['harmony_theta']])
+                             theta = param[['harmony_theta']],
+                             dims.use = param[['select_PCs']])
       param[['reduction_name']] <- 'harmony'
       param[['umap_name']] <- 'umap.Harmony'
       return(list(obj = SeuratS4, par = param))
@@ -495,14 +515,6 @@ run_batch_effect_correction <- function(SeuratS4, param) {
     SeuratS4[[assay]] <- split(SeuratS4[[assay]],drop = T,
                                f = SeuratS4@meta.data[,param[['batch_correct_colname']]])
     
-    if (param[['sketch_integration']] %in% c('TRUE','T')) {
-      # Perform integration on the sketched cells across samples
-      SeuratS4 <- SketchData(object = SeuratS4, ncells = param[['sketch_ncells']], 
-                             method = "LeverageScore", sketched.assay = "sketch")
-      DefaultAssay(SeuratS4) <- "sketch"
-      SeuratS4 <- run_normalization(SeuratS4, param)
-      SeuratS4 <- RunPCA(SeuratS4)
-    } 
     message('Number of High Variable Genes: ', length(VariableFeatures(SeuratS4)))
     if (param[['batch_correct_method']] == 'harmony') {
       message('Perform integraton by harmony')
@@ -580,17 +592,6 @@ run_batch_effect_correction <- function(SeuratS4, param) {
       param[['reduction_name']] <- 'integrated.scvi'
       param[['umap_name']] <- 'umap.SCVI'
     }
-    if (param[['sketch_integration']] %in% c('TRUE','T')) {
-      # Integrate the full datasets based on sketch cells.The non-sketched cells are not loaded into memory.
-      object <- ProjectIntegration(object = object, sketched.assay = "sketch", 
-                                   assay = assay, reduction = param[['reduction_name']])
-      param[['reduction_name']] <- paste0(param[['reduction_name']],".full")
-      object <- ProjectData(object = object, sketched.assay = "sketch", assay = assay,
-                            sketched.reduction = param[['reduction_name']],
-                            full.reduction = param[['reduction_name']],
-                            dims = param[['select_PCs']])
-      param[['umap_name']] <- paste0(param[['umap_name']],'.Full')
-    }
     SeuratS4 <- JoinLayers(SeuratS4, assay = assay)
   }else{
     message('Skip batch effect correction.')
@@ -602,6 +603,7 @@ run_batch_effect_correction <- function(SeuratS4, param) {
 #' Run QC and clustering using Seurat v5
 #' 
 #' @export
+#' @param param List. Named list of parameters for the pipeline step.
 PHASE1_run_Seurat_v5_QC_clustering <- function(param) {
   ##########################################
   ##### check parameter list
@@ -641,14 +643,25 @@ PHASE1_run_Seurat_v5_QC_clustering <- function(param) {
                                 min.features=0, project=param[['project']])
       objlist[[dataset_name]] <- obj
     }
-    SeuratS4 <- Reduce(merge, objlist)
+    # Merge in batches with JoinLayers to prevent layer name bloat
+    # (Reduce(merge, ...) causes exponential suffix growth → grep OOM)
+    batch_size <- 10
+    SeuratS4 <- objlist[[1]]
+    n_obj <- length(objlist)
+    if (n_obj > 1) {
+      for (i in seq(2, n_obj, batch_size)) {
+        end <- min(i + batch_size - 1, n_obj)
+        message("Merging samples ", i, "-", end, " / ", n_obj, " ...")
+        SeuratS4 <- merge(SeuratS4, y = objlist[i:end])
+        SeuratS4 <- JoinLayers(SeuratS4, assay = "RNA")
+      }
+    }
     SeuratS4$Cellname <- colnames(SeuratS4)
     if (param[['is_multidata']] == 'TRUE' | nrow(samplelist) > 1) {
       SeuratS4@meta.data$Sample <- gsub('_cell_.*$','',colnames(SeuratS4))
     }else{
       SeuratS4@meta.data$Sample <- param[['project']]
     }
-    SeuratS4 <- JoinLayers(SeuratS4, assay = "RNA")
   }else{
     # single sample
     main_obj <- readRDS(param[['object']])

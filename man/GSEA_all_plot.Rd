@@ -14,6 +14,16 @@ GSEA_all_plot(
   title = NULL
 )
 }
+\arguments{
+\item{fgsea_df}{A data.frame of fGSEA results.}
+\item{only.pos}{Logical. Keep only positive fold changes.}
+\item{color.use}{Character vector. Colors for plotting.}
+\item{show.num}{Integer. Number of top items to show.}
+\item{pvalue}{Parameter passed to the underlying implementation.}
+\item{text.gap}{Parameter passed to the underlying implementation.}
+\item{title}{Character. Plot title.}
+}
+
 \description{
 Bar plot to show the result of all clusters' GESA.
 }

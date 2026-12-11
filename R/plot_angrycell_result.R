@@ -17,6 +17,7 @@
 #' #use dev.off() before grid.draw.
 #' grid::grid.draw(groblist[['B']])
 #' @export
+#' @param seed Integer. Random seed.
 show_result <- function (object = SeuratS4, active.assay = "RNA", reduction = "tsne", 
     angrycell.tab = annotation, show.all = TRUE, return.grob = FALSE, 
     seed = 123) 
@@ -95,6 +96,32 @@ show_result <- function (object = SeuratS4, active.assay = "RNA", reduction = "t
 #' DotPlot_anno(pbmc, angrydf = angrydf)
 #' 
 #' @export
+#' @param object A Seurat object.
+#' @param features Character vector. Genes or features to use.
+#' @param angrydf Parameter passed to the underlying implementation.
+#' @param assay Character. Name of the Seurat assay to use.
+#' @param auto.order Parameter passed to the underlying implementation.
+#' @param sort.name.per.group.byAnnot Parameter passed to the underlying implementation.
+#' @param human.to.mouse Parameter passed to the underlying implementation.
+#' @param col.min Parameter passed to the underlying implementation.
+#' @param col.max Parameter passed to the underlying implementation.
+#' @param dot.min Parameter passed to the underlying implementation.
+#' @param dot.scale Parameter passed to the underlying implementation.
+#' @param color Character vector. Colors for plotting.
+#' @param group.by Character. Column name in meta.data defining groups.
+#' @param split.by Parameter passed to the underlying implementation.
+#' @param scale.by Parameter passed to the underlying implementation.
+#' @param scale.min Parameter passed to the underlying implementation.
+#' @param scale.max Parameter passed to the underlying implementation.
+#' @param y.size Parameter passed to the underlying implementation.
+#' @param x.size Parameter passed to the underlying implementation.
+#' @param x.vjust Parameter passed to the underlying implementation.
+#' @param x.hjust Parameter passed to the underlying implementation.
+#' @param x.angle Parameter passed to the underlying implementation.
+#' @param coord.flip Parameter passed to the underlying implementation.
+#' @param legend.color.name Parameter passed to the underlying implementation.
+#' @param cols Character vector. Colors for plotting.
+#' @param order.method Parameter passed to the underlying implementation.
 DotPlot_anno <- function (object, features = NULL, angrydf = NULL, assay = NULL, 
     auto.order = T, sort.name.per.group.byAnnot = F, human.to.mouse = F, 
     col.min = -2.5, col.max = 2.5, dot.min = 0, dot.scale = 6, 
@@ -276,6 +303,10 @@ DotPlot_anno <- function (object, features = NULL, angrydf = NULL, assay = NULL,
 #' Show predicted cell types in tree。
 #'
 #' @export
+#' @param angrycell.tab Parameter passed to the underlying implementation.
+#' @param outfile Character. Path of the output file.
+#' @param type Parameter passed to the underlying implementation.
+#' @param root Parameter passed to the underlying implementation.
 List_predicted_celltypes <- function(angrycell.tab, outfile = NULL, type = "text",
                                      root = "Cell types"){
   prdcell <- angrycell.tab$Celltype_predicted[!duplicated(angrycell.tab$Orig_Idents)]
@@ -328,6 +359,8 @@ List_predicted_celltypes <- function(angrycell.tab, outfile = NULL, type = "text
 #' rownames(pbmc@@meta.data) <- pbmc@@meta.data$Cellname
 #' plot_pvalue(pbmc)
 #' @export
+#' @param objs4 Parameter passed to the underlying implementation.
+#' @param reduction Character. Name of the dimensionality reduction to use.
 plot_pvalue <- function (objs4, reduction = "umap") 
 {
   mycol <- RColorBrewer::brewer.pal(11, "RdYlBu")

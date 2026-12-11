@@ -1,9 +1,19 @@
 #' Pairwise DEG using Monocle3
-#' 
-#' @param batchname Colname including covariate in meta.data.
-#' @param groupname Colname including two groups for DEG analysis, e.g. SNP and WT labels.
-#' @param expression_family DEG models passed to fit_models().
-#' @param ... Parameter to GetAssayData.
+#'
+#' @param object A Seurat object (converted internally to a Monocle3 cell_data_set).
+#' @param groupname Column name in meta.data containing two groups for DEG analysis.
+#' @param ident.1 One cluster/group in groupname.
+#' @param ident.2 Another cluster/group in groupname.
+#' @param batchname Character vector of column names in meta.data to include as batch/covariate effects (default NULL).
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).
+#' @param logfc.threshold Minimum absolute log2 fold-change value for filtering (default 0).
+#' @param expression_family Distribution family for gene expression modeling. One of "quasipoisson", "negbinomial", "poisson", "binomial", "gaussian", "zipoisson", "zinegbinomial", "mixed-negbinomial".
+#' @param adjust.method Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none".
+#' @param n.cores Integer, number of cores for parallel processing (default 8).
+#' @param ... Parameters passed to \code{GetAssayData}.
+#'
+#' @return A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
+#'
 #' @examples
 #' pbmc <- readRDS('../data/pbmc_v4.rds')
 #' pbmc <- subset(pbmc, Annotation %in% c('B','NK'))
@@ -11,7 +21,7 @@
 #' # includes random effects
 #' pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 #' DEG <- DEG_Monocle3(pbmc, groupname = 'Annotation',  batchname  = 'batch')
-#' 
+#'
 #' @export
 DEG_Monocle3 <- function(object,
                          groupname, ident.1 = ident.1, ident.2 = ident.2,

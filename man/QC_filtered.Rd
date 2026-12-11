@@ -10,6 +10,9 @@ QC_filtered(SeuratS4, outdir, do_cellcycle = "TRUE")
 \item{outdir}{The filedir to save statistic figures.}
 
 \item{object}{A seurat object.}
+
+\item{SeuratS4}{A Seurat object.}
+\item{do_cellcycle}{Logical. Option passed to the underlying implementation.}
 }
 \value{
 A Seurat object.

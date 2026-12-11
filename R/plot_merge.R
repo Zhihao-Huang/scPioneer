@@ -1,9 +1,11 @@
 #' Scater plot of two genes.
 #'
-#' @param SeuratS4 a Seurat object.
-#' @param cl select which cluster to plot.
-#' @param gene1 one of two genes.
-#' @param gene2 one of two genes.
+#' @param SeuratS4 A Seurat object.
+#' @param cl Select which cluster to plot.
+#' @param gene1 One of two genes to plot.
+#' @param gene2 One of two genes to plot.
+#' @param return.frac Logical. If TRUE, return co-expression fraction instead of plot. Default is FALSE.
+#' @return A ggplot object (scatter plot of two genes in a cluster) or a numeric value (co-expression fraction) if return.frac is TRUE.
 #' @examples
 #' data('pbmc')
 #' plotcogene(pbmc,'Naive CD4 T','CD4','CCR7')
@@ -24,10 +26,11 @@ plotcogene <- function(SeuratS4, cl, gene1, gene2, return.frac = F) {
   }
 }
 
-#'Gradual color plot of two co-expression genes.
+#' Gradual color plot of two co-expression genes.
 #'
-#' @param exprmat a normalize 2 selected genes expression dataframe(cell x gene).
-#' @param xy cell location from seurat_object@@reduction$tsne@@cell.embeddings.
+#' @param xy Cell coordinates from dimensional reduction (e.g., tSNE or UMAP).
+#' @param exprmat A normalized 2-selected-genes expression data.frame (cell x gene).
+#' @return Generates two ggplot objects: a scatter plot with gradual RGB colors and a color pattern plot. Returns invisible NULL.
 #' @examples
 #' data('pbmc')
 #' marker_to_plot <- c("CD4","CCR7")
@@ -87,10 +90,13 @@ mergeplot <- function(xy, exprmat) {
   }
 }
 
-#'3 color plot of two co-expression genes.
+#' 3-color plot of two co-expression genes.
 #'
-#' @param SeuratS4 a Seurat object.
-#' @param marker_to_plot two Genes to plot.
+#' @param SeuratS4 A Seurat object.
+#' @param marker_to_plot Character vector of two gene names to plot.
+#' @param active.assay Character. Assay to use for expression data. Default is "RNA".
+#' @param reduction Character. Dimensional reduction method for cell coordinates (e.g., "umap", "tsne"). Default is "umap".
+#' @return Generates a 3-color scatter plot of two co-expressed genes on reduced dimensions. Prints gene names. Returns invisible NULL.
 #' @examples
 #' data('pbmc')
 #' marker_to_plot <- c("CD4","CCR7")
@@ -157,11 +163,14 @@ mergeplot1 <- function(SeuratS4, marker_to_plot, active.assay = 'RNA', reduction
     print("Only TWO genes allowed.")
   }
 }
-#'3 color plot of two co-expression genes.
+#' 3-color plot of two co-expression genes with expression cut-off.
 #'
-#' @param SeuratS4 a Seurat object.
-#' @param marker_to_plot two Genes to plot.
-#' @param expr.cut.off Expression below Cut off will be assigned to 0.
+#' @param SeuratS4 A Seurat object.
+#' @param marker_to_plot Character vector of two gene names to plot.
+#' @param active.assay Character. Assay to use for expression data. Default is "RNA".
+#' @param reduction Character. Dimensional reduction method for cell coordinates. Default is "umap".
+#' @param expr.cut.off Numeric. Expression values below this threshold are set to 0. Default is NULL (no cut-off).
+#' @return Generates a 3-color scatter plot with optional expression cut-off. Returns invisible NULL.
 #' @examples
 #' data('pbmc')
 #' marker_to_plot <- c("CD4","LEF1")

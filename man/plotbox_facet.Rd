@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_box.R
 \name{plotbox_facet}
 \alias{plotbox_facet}
-\title{Boxplot of fraction of cell number.}
+\title{Boxplot of fraction of cell number with statistical tests and faceting.}
 \usage{
 plotbox_facet(
   metaf,
@@ -22,11 +22,42 @@ plotbox_facet(
   ...
 )
 }
+\arguments{
+\item{metaf}{A data frame with columns: Sample, Group, and Celltype.}
+
+\item{color}{Character vector. Colors for groups. Default is NULL.}
+
+\item{test}{Character. Statistical test: "t" or "wilcox". Default is "t".}
+
+\item{alternative}{Character. Alternative hypothesis: "two.sided", "great", "less". Default is "two.sided".}
+
+\item{adjust.method}{Character. P-value adjustment method. Default is "BH".}
+
+\item{labelp}{Character. Label type: "p.adj" or "p.adj.signif". Default is "p.adj.signif".}
+
+\item{scale.frac}{Logical. If TRUE, scale fractions within each cell type. Default is FALSE.}
+
+\item{ref.group}{Character. Reference group for comparisons. Default is NULL.}
+
+\item{ylim}{Numeric vector of length 2. Y-axis limits. Default is NULL.}
+
+\item{label.expansion}{Numeric vector of length 2. Expansion multiplier for labels. Default is c(0.05, 0.1).}
+
+\item{y.position}{Numeric vector. Y positions for p-value labels. Default is NULL.}
+
+\item{order.group}{Character vector. Custom order of groups. Default is NULL.}
+
+\item{return.data}{Logical. If TRUE, return data list including plot data and test results. Default is FALSE.}
+
+\item{...}{Additional arguments passed to ggpubr::ggboxplot.}
+}
+\value{
+A ggplot boxplot object or a list containing plotdata, stat.test, and p if return.data is TRUE.
+}
 \description{
-Boxplot of fraction of cell number.
+Boxplot of fraction of cell number with statistical tests and faceting.
 }
 \examples{
 metaf <- meta200[,c('Sample','Group','Annotation')]
 plotbox_facet(metaf)
-
 }

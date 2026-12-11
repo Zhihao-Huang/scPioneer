@@ -7,7 +7,15 @@
 vioplot3(object, pathlist, ident = Idents(object), assay = "RNA", ...)
 }
 \arguments{
-\item{pathlist}{A list includes several gene sets.}
+\item{object}{A Seurat object.}
+
+\item{pathlist}{A named list of gene sets to plot. Each element is a character vector of gene names.}
+
+\item{ident}{Cell identities. Default is Idents(object).}
+
+\item{assay}{Character. Assay to use. Default is "RNA".}
+
+\item{...}{Additional arguments passed to vioplot.}
 }
 \value{
 A ggplot object.

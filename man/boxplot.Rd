@@ -34,6 +34,64 @@ boxplot(
   test.method = c("wilcox.test", "t.test", "anova", "kruskal.test")[1]
 )
 }
+\arguments{
+\item{data}{Data frame containing expression data.}
+
+\item{paths}{Character vector. Column names of variables to plot.}
+
+\item{ident}{Factor/vector. Cell identity/group labels for x-axis.}
+
+\item{meltdata}{Pre-melted data frame. If provided, data/paths/ident are ignored. Default is NULL.}
+
+\item{facet.toward}{Character. Direction of faceting: "row" or "col". Default is "row".}
+
+\item{do.log}{Logical. If TRUE, log2 transform the data. Default is FALSE.}
+
+\item{strip.text.size}{Numeric. Facet strip text size. Default is 8.}
+
+\item{color.use}{Character vector. Custom colors. Default is NULL.}
+
+\item{jitter}{Logical. If TRUE, add jitter points. Default is FALSE.}
+
+\item{cell.order}{Character vector. Order of groups on x-axis. Default is NULL.}
+
+\item{add.ave.point}{Logical. If TRUE, add average points. Default is FALSE.}
+
+\item{add.line}{Logical. If TRUE, add lines connecting averages. Default is FALSE.}
+
+\item{line.size}{Numeric. Line width. Default is 0.5.}
+
+\item{add.point}{Logical. If TRUE, add points. Default is TRUE.}
+
+\item{mid.color.point}{Character. Midpoint color. Default is "auto".}
+
+\item{legend.position}{Character. Legend position. Default is "top".}
+
+\item{legend.name}{Character. Legend title. Default is "".}
+
+\item{jitter.size}{Numeric. Size of jitter points. Default is 0.1.}
+
+\item{text.x.size}{Numeric. X-axis text size. Default is 8.}
+
+\item{text.y.size}{Numeric. Y-axis text size. Default is 8.}
+
+\item{hjust}{Numeric. Horizontal justification. Default is 0.}
+
+\item{vjust}{Numeric. Vertical justification. Default is 0.}
+
+\item{legend.title.size}{Numeric. Legend title size. Default is 8.}
+
+\item{axis.text.x.angle}{Numeric. Angle of x-axis text. Default is NULL.}
+
+\item{do.test}{Logical. If TRUE, perform statistical tests. Default is FALSE.}
+
+\item{comparisons}{List. List of pairs for comparisons in statistical test. Default is NULL.}
+
+\item{test.method}{Character. Statistical test method. Default is "wilcox.test".}
+}
+\value{
+A ggplot boxplot object.
+}
 \description{
 boxplot
 }

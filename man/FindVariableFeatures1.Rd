@@ -2,7 +2,7 @@
 % Please edit documentation in R/seurat_process.R
 \name{FindVariableFeatures1}
 \alias{FindVariableFeatures1}
-\title{Find variable genes}
+\title{Find variable genes from a Seurat object.}
 \usage{
 FindVariableFeatures1(
   object,
@@ -17,6 +17,40 @@ FindVariableFeatures1(
   assay = "RNA"
 )
 }
+\arguments{
+\item{object}{A Seurat object containing count data in the specified assay.}
+
+\item{selection.method}{Character. Method for HVG selection: \code{"vst"},
+\code{"mean.var.plot"}, or \code{"dispersion"}. Default is \code{"vst"}.}
+
+\item{loess.span}{Numeric. Loess span parameter for vst method. Default is 0.3.}
+
+\item{clip.max}{Numeric or \code{"auto"}. Maximum value for clipping
+standardized variance. If \code{"auto"}, set to sqrt(ncol). Default is
+\code{"auto"}.}
+
+\item{num.bin}{Integer. Number of bins for mean.var.plot. Default is 20.}
+
+\item{binning.method}{Character. Binning method: \code{"equal_width"} or
+\code{"equal_frequency"}. Default is \code{"equal_width"}.}
+
+\item{nfeatures}{Integer. Number of variable features to select.
+Default is 2000.}
+
+\item{mean.cutoff}{Numeric vector. Mean expression cutoff range for
+mean.var.plot. Default is \code{c(0.1, 8)}.}
+
+\item{dispersion.cutoff}{Numeric vector. Dispersion cutoff range.
+Default is \code{c(1, Inf)}.}
+
+\item{assay}{Character. Assay to use. Default is \code{"RNA"}.}
+}
+\value{
+A data.frame with HVG information, including standardized variance
+  (for vst) or dispersion-scaled values (for mean.var.plot), and a
+  \code{variable} column indicating selected HVGs.
+}
 \description{
-Find variable genes
+Implements vst, mean.var.plot, and dispersion methods for identifying highly
+variable genes from count data stored in a Seurat object.
 }

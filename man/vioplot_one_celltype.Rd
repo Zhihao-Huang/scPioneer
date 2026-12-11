@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_violin.R
 \name{vioplot_one_celltype}
 \alias{vioplot_one_celltype}
-\title{violin plot for one celltype}
+\title{Violin plot for one celltype comparing multiple genes.}
 \usage{
 vioplot_one_celltype(
   object,
@@ -47,6 +47,90 @@ vioplot_one_celltype(
   legend.text.size = 8
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{paths}{Character vector. Genes to plot.}
+
+\item{ident}{Cell identities. Default is Idents(object).}
+
+\item{assay}{Character. Assay to use. Default is "RNA".}
+
+\item{facet.toward}{Character. Faceting direction: "row" or "col". Default is "row".}
+
+\item{do.log}{Logical. Log2 transform data. Default is FALSE.}
+
+\item{strip.text.size}{Numeric. Strip text size. Default is 8.}
+
+\item{strip.text.angle}{Numeric. Strip text angle. Default is NULL.}
+
+\item{strip.text.hjust}{Numeric. Strip text horizontal justification. Default is NULL.}
+
+\item{strip.text.vjust}{Numeric. Strip text vertical justification. Default is NULL.}
+
+\item{strip.text.switch}{Character. Strip text position. Default is NULL.}
+
+\item{border.color}{Character. Border color. Default is "black".}
+
+\item{border.size}{Numeric. Border size. Default is 0.5.}
+
+\item{color.use}{Character vector. Custom colors. Default is NULL.}
+
+\item{jitter}{Logical. Add jitter points. Default is FALSE.}
+
+\item{cell.order}{Character vector. Group order. Default is NULL.}
+
+\item{add.ave.point}{Logical. Add average points. Default is TRUE.}
+
+\item{add.line}{Logical. Add connecting lines. Default is TRUE.}
+
+\item{line.size}{Numeric. Line width. Default is 0.5.}
+
+\item{add.box}{Logical. Overlay boxplot. Default is FALSE.}
+
+\item{fill.expression}{Logical. Fill by expression level. Default is FALSE.}
+
+\item{fill.color}{Character vector. Fill gradient colors. Default is c("#FEE090", "#D73027", "#A50026").}
+
+\item{mid.color.point}{Character. Color midpoint. Default is "auto".}
+
+\item{legend.position}{Character. Legend position. Default is "top".}
+
+\item{legend.name}{Character. Legend title. Default is "".}
+
+\item{jitter.size}{Numeric. Jitter point size. Default is 0.1.}
+
+\item{text.x.size}{Numeric. X-axis text size. Default is 8.}
+
+\item{text.y.size}{Numeric. Y-axis text size. Default is 8.}
+
+\item{hjust}{Numeric. Horizontal justification. Default is 0.}
+
+\item{vjust}{Numeric. Vertical justification. Default is 0.}
+
+\item{legend.scale}{Numeric vector. Legend scale limits. Default is NULL.}
+
+\item{legend.title.size}{Numeric. Legend title size. Default is 8.}
+
+\item{axis.text.x.angle}{Numeric. X-axis text angle. Default is NULL.}
+
+\item{panel.spacing}{Numeric. Panel spacing. Default is 0.5.}
+
+\item{clip}{Character. Clipping: "on" or "off". Default is "on".}
+
+\item{remove.axis.x}{Logical. Remove x-axis. Default is FALSE.}
+
+\item{remove.axis.y}{Logical. Remove y-axis. Default is FALSE.}
+
+\item{ave.point.size}{Numeric. Size of average points. Default is 1.5.}
+
+\item{legend.key.size}{Numeric. Legend key size. Default is 1.}
+
+\item{legend.text.size}{Numeric. Legend text size. Default is 8.}
+}
+\value{
+A ggplot object.
+}
 \description{
-violin plot for one celltype
+Violin plot for one celltype comparing multiple genes.
 }

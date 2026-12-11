@@ -2,7 +2,7 @@
 % Please edit documentation in R/ArchR_plot_highlight.R
 \name{ArchR_one_cl}
 \alias{ArchR_one_cl}
-\title{highlight cluster}
+\title{Highlight a single cluster in UMAP embedding}
 \usage{
 ArchR_one_cl(
   object,
@@ -14,6 +14,27 @@ ArchR_one_cl(
   embedding = "UMAP"
 )
 }
+\arguments{
+\item{object}{An \code{ArchRProject} object.}
+
+\item{cl}{The name of the cluster to highlight.}
+
+\item{colorBy}{Name of the color data source in the ArchRProject
+(e.g. 'cellColData'). Default is 'cellColData'.}
+
+\item{name}{Name of the column in \code{cellColData} used for cluster
+identification. Default is 'Clusters'.}
+
+\item{size}{Point size in the embedding plot. Default is 0.1.}
+
+\item{size.title}{Font size for plot title. Default is 10.}
+
+\item{embedding}{Name of the embedding to use. Default is 'UMAP'.}
+}
+\value{
+A ggplot object showing the UMAP embedding with the selected
+  cluster highlighted.
+}
 \description{
-highlight cluster
+Create a UMAP plot highlighting cells belonging to a specified cluster.
 }

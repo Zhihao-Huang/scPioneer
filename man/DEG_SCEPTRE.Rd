@@ -22,8 +22,39 @@ DEG_SCEPTRE(
 )
 }
 \arguments{
-\item{distance_threshold}{distance_threshold bases of one another and 
-on the same chromosome are included in the cis discovery set.}
+\item{object}{A Seurat object with RNA and GDO assays.}
+
+\item{covariates}{Character, column name in meta.data for batch/covariate correction.}
+
+\item{grna_targetdf}{Data frame with gRNA target information (columns: grna_id, grna_target, chr, start, end).}
+
+\item{grna_matrix}{Matrix of gRNA counts (cells x gRNAs).}
+
+\item{moi}{Character, multiplicity of infection: "high" or "low" (default "high").}
+
+\item{to_ensembl}{Logical, whether to convert gene symbols to Ensembl IDs (default TRUE).}
+
+\item{control_group}{Character, control group specification (default "default").}
+
+\item{p.adjust.method}{Method for multiple testing correction (default "fdr").}
+
+\item{grna_method}{Method for assigning gRNAs (default "default").}
+
+\item{grna_threshold}{Numeric, threshold for gRNA assignment (default 5).}
+
+\item{distance_threshold}{Integer, distance in bases for defining cis-regulatory pairs (default 5e6).}
+
+\item{p_mito_threshold}{Numeric, mitochondrial percentage threshold for QC (default 0.075).}
+
+\item{parallel}{Logical, whether to use parallel processing (default TRUE).}
+
+\item{n_processors}{Number of processors for parallel processing, or "auto" (default "auto").}
+}
+\value{
+A list with three components:
+  \item{object}{The SCEPTRE object after analysis.}
+  \item{result}{Data frame of discovery analysis results.}
+  \item{plot}{A ggplot object showing analysis results.}
 }
 \description{
 DEG using SCEPTRE
@@ -42,4 +73,5 @@ grna_targetdf <- grna_targetdf[,-6]
 grna_matrix <- object@assays$GDO@counts[grna_targetdf$grna_id,]
 result_high <- DEG_SCEPTRE(hmoi, covariates = 'Sample', grna_targetdf, grna_matrix, moi = 'high')
 result_low <- DEG_SCEPTRE(hmoi, covariates = 'Sample', grna_targetdf, grna_matrix, moi = 'low', grna_threshold = 2)
+
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_violin.R
 \name{vioplot}
 \alias{vioplot}
-\title{scater plot of gene expression.}
+\title{Violin plot of gene expression.}
 \usage{
 vioplot(
   data,
@@ -48,21 +48,91 @@ vioplot(
 )
 }
 \arguments{
-\item{data}{a normalized expression matrix(gene x cell).}
+\item{data}{A normalized expression matrix (gene x cell) as data.frame.}
 
-\item{ident}{Cell annotation. Idents(seurat_object)}
+\item{paths}{Character vector. Genes to plot.}
 
-\item{facet.toward}{'col' or 'row'.}
+\item{ident}{Factor/vector. Cell annotation/identities for x-axis.}
 
-\item{strip.text.size}{Gene name text size.}
+\item{select.celltypes}{Character vector. Subset of cell types to display. Default is NULL.}
 
-\item{gene}{Genes to plot.}
+\item{facet.toward}{Character. Direction of faceting: "row" or "col". Default is "row".}
+
+\item{do.log}{Logical. If TRUE, log2 transform the data. Default is FALSE.}
+
+\item{strip.text.size}{Numeric. Facet strip text size. Default is 8.}
+
+\item{strip.text.angle}{Numeric. Angle of facet strip text. Default is NULL.}
+
+\item{strip.text.hjust}{Numeric. Horizontal justification of strip text. Default is NULL.}
+
+\item{strip.text.vjust}{Numeric. Vertical justification of strip text. Default is NULL.}
+
+\item{panel.spacing}{Numeric. Spacing between facet panels. Default is 0.5.}
+
+\item{clip}{Character. Clipping of panel: "on" or "off". Default is "on".}
+
+\item{color.use}{Character vector. Colors for groups. Default is NULL.}
+
+\item{jitter}{Logical. If TRUE, add jitter points. Default is FALSE.}
+
+\item{cell.order}{Character vector. Order of groups on x-axis. Default is NULL.}
+
+\item{add.ave.point}{Logical. If TRUE, add average expression points. Default is TRUE.}
+
+\item{ave.point.size}{Numeric. Size of average points. Default is 1.5.}
+
+\item{add.line}{Logical. If TRUE, add lines connecting averages. Default is TRUE.}
+
+\item{line.size}{Numeric. Line width. Default is 0.5.}
+
+\item{add.box}{Logical. If TRUE, overlay boxplot. Default is FALSE.}
+
+\item{strip.text.switch}{Character. Position of strip text: NULL, "both", "x", "y". Default is NULL.}
+
+\item{border.color}{Character. Border color of violins. Default is "black".}
+
+\item{border.size}{Numeric. Border size of violins. Default is 0.5.}
+
+\item{fill.expression}{Logical. If TRUE, fill violins by average expression. Default is FALSE.}
+
+\item{fill.color}{Character vector of length 3. Gradient fill colors. Default is c("#FEE090", "#D73027", "#A50026").}
+
+\item{mid.color.point}{Character. Midpoint for color scale. Default is "auto".}
+
+\item{legend.position}{Character. Legend position. Default is "top".}
+
+\item{legend.name}{Character. Legend title. Default is "".}
+
+\item{jitter.size}{Numeric. Size of jitter points. Default is 0.1.}
+
+\item{text.x.size}{Numeric. X-axis text size. Default is 8.}
+
+\item{text.y.size}{Numeric. Y-axis text size. Default is 8.}
+
+\item{hjust}{Numeric. Horizontal justification of labels. Default is 0.}
+
+\item{vjust}{Numeric. Vertical justification of labels. Default is 0.}
+
+\item{legend.scale}{Numeric vector. Custom scale limits for fill legend. Default is NULL.}
+
+\item{legend.title.size}{Numeric. Legend title size. Default is 8.}
+
+\item{legend.text.size}{Numeric. Legend text size. Default is 8.}
+
+\item{legend.key.size}{Numeric. Legend key size. Default is 1.}
+
+\item{axis.text.x.angle}{Numeric. Angle of x-axis text. Default is NULL.}
+
+\item{remove.axis.x}{Logical. If TRUE, remove x-axis. Default is FALSE.}
+
+\item{remove.axis.y}{Logical. If TRUE, remove y-axis. Default is FALSE.}
 }
 \value{
-A ggplot object.
+A ggplot object showing violin plots of gene expression.
 }
 \description{
-scater plot of gene expression.
+Violin plot of gene expression.
 }
 \examples{
 data('pbmc')

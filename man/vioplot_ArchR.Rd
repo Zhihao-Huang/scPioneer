@@ -2,7 +2,7 @@
 % Please edit documentation in R/ArchR_plot_gene.R
 \name{vioplot_ArchR}
 \alias{vioplot_ArchR}
-\title{violin plot of ArchR processed data}
+\title{Violin plot of ArchR processed data (gene scores)}
 \usage{
 vioplot_ArchR(
   object,
@@ -16,6 +16,36 @@ vioplot_ArchR(
   ...
 )
 }
+\arguments{
+\item{object}{An \code{ArchRProject} object.}
+
+\item{features}{Character vector of feature/gene names to plot.}
+
+\item{GroupBy}{Name of the column in \code{cellColData} to use for grouping
+cells. Default is 'Clusters'.}
+
+\item{colorBy}{Name of the matrix to color by (e.g. 'GeneScoreMatrix').
+Default is 'GeneScoreMatrix'.}
+
+\item{ncol}{Number of columns for the combined grid of violin plots.
+Default is 1.}
+
+\item{addBoxPlot}{Logical; if TRUE, add box plots on top of the violin
+plots. Default is TRUE.}
+
+\item{plot.data}{Logical; if TRUE, display the arranged plots using
+\code{\link[gridExtra]{grid.arrange}}. Default is TRUE.}
+
+\item{return.data}{Logical; if TRUE, return the list of plots instead of
+displaying them. Default is FALSE.}
+
+\item{...}{Additional arguments passed to \code{\link[ArchR]{plotGroups}}.}
+}
+\value{
+If \code{return.data = TRUE}, a named list of ggplot objects;
+  otherwise displays the plots and returns nothing (invisibly).
+}
 \description{
-violin plot of ArchR processed data
+Generate violin plots showing gene score matrix values across groups from
+an ArchR project.
 }

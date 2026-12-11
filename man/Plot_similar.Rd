@@ -2,7 +2,7 @@
 % Please edit documentation in R/integration_similarity.R
 \name{Plot_similar}
 \alias{Plot_similar}
-\title{Plot result from Find_similar function.}
+\title{Plot similarity results from \code{Find_similar}.}
 \usage{
 Plot_similar(
   datalist,
@@ -22,19 +22,61 @@ Plot_similar(
   ...
 )
 }
+\arguments{
+\item{datalist}{A list output from \code{Find_similar} containing
+\code{cor_mat}, \code{cor_mat_cc}, \code{avedata}, and \code{hclust}.}
+
+\item{k_clusters}{Integer. Number of clusters for dendrogram coloring.
+Default is 4.}
+
+\item{layout}{Character. Plot type: \code{"c.dend"} (circular dendrogram),
+\code{"h.dend"} (horizontal dendrogram), \code{"heatmap"} (correlation
+heatmap), or \code{"heatmap_cc"} (cross-correlation heatmap).}
+
+\item{clustering_distance}{Character. Distance metric: \code{"cormat"} or
+\code{"pearson"}.}
+
+\item{clustering.method}{Character. Hierarchical clustering method.
+Default is \code{"complete"}.}
+
+\item{clustering_distance_cols}{Character. Column distance metric for
+\code{pheatmap}. Default is \code{"correlation"}.}
+
+\item{clustering_distance_rows}{Character. Row distance metric.
+Default is \code{"correlation"}.}
+
+\item{circle.text.size}{Numeric. Text size in circular dendrogram.
+Default is 2.2.}
+
+\item{circle.line.size}{Numeric. Line width in circular dendrogram.
+Default is 1.}
+
+\item{circle.margin}{Numeric. Margin around circular plot. Default is 3.}
+
+\item{label.color}{Character vector. Colors for cluster labels.}
+
+\item{per_label_color}{Character vector. Colors for individual labels
+in the circular dendrogram.}
+
+\item{dend.color}{Character vector. Colors for dendrogram branches.}
+
+\item{heatmap.display.numbers}{Logical. Display values on heatmap cells.
+Default is TRUE.}
+
+\item{...}{Additional arguments passed to \code{pheatmap::pheatmap}.}
+}
+\value{
+Depending on \code{layout}, either a plot is displayed or a ggplot
+  object is returned (for \code{"c.dend"}).
+}
 \description{
-Plot result from Find_similar function.
+Visualizes the output of \code{Find_similar} as a correlation heatmap,
+horizontal dendrogram, or circular dendrogram.
 }
 \examples{
-myeloid.integrated <- readRDS('/BGFS1/home/huangzh/workspace/project/ovarian_cancer/result/RNA/614.Zhang_Colon_10X_macrophage_12625cells/myeloid.integrated.rds')
 datalist <- Find_similar(integrated.object = myeloid.integrated, assay = 'integrated',
-var.genes.method = 'var', Annotation = 'Annotation',k_clusters = 2, plot = F, return.data = T)
-#correlation heatmap
-Plot_similar(datalist, layout = 'heatmap',heatmap.display.numbers = T)
-Plot_similar(datalist, layout = 'heatmap',heatmap.display.numbers = F)
-#dendrogram
+  var.genes.method = 'var', Annotation = 'Annotation', k_clusters = 2, plot = F, return.data = T)
+Plot_similar(datalist, layout = 'heatmap', heatmap.display.numbers = T)
 Plot_similar(datalist, layout = 'h.dend')
-# cirlize denrogram
-Plot_similar(datalist, layout = 'c.dend',k_clusters = 6)
-
+Plot_similar(datalist, layout = 'c.dend', k_clusters = 6)
 }

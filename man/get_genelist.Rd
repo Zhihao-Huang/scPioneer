@@ -2,10 +2,23 @@
 % Please edit documentation in R/annotation.R
 \name{get_genelist}
 \alias{get_genelist}
-\title{gene list for each cluster}
+\title{Generate a gene list for each cluster based on dropout rate.}
 \usage{
 get_genelist(object, active.assay, celltype, min.pct = 0.3)
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{active.assay}{Assay to use.}
+
+\item{celltype}{The cell cluster name.}
+
+\item{min.pct}{Minimum fraction of cells expressing a gene. Default is 0.3.
+If set to 'auto', the cutoff is estimated using the negative binomial model.}
+}
+\value{
+A character vector of gene names.
+}
 \description{
-gene list for each cluster
+Generate a gene list for each cluster based on dropout rate.
 }

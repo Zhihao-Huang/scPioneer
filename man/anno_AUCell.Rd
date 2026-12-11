@@ -2,7 +2,7 @@
 % Please edit documentation in R/annotation.R
 \name{anno_AUCell}
 \alias{anno_AUCell}
-\title{Annotate Celltypes by AUCell}
+\title{Annotate Celltypes by AUCell.}
 \usage{
 anno_AUCell(
   object,
@@ -20,10 +20,38 @@ anno_AUCell(
   ...
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{species}{Species of the data, e.g. 'Human' or 'Mouse'.}
+
+\item{assay}{Assay to use. Default is 'RNA'.}
+
+\item{raw_cluster}{Optional. Meta data column name for raw clusters.
+If provided, annotation is performed at the cluster level.}
+
+\item{ensembl_version}{Ensembl version for ortholog mapping. Default is 98.}
+
+\item{label_colname}{Column name in meta data for cell-level labels.
+Default is 'AUCell_label_cell'.}
+
+\item{label_raw_cluster_colname}{Column name in meta data for cluster-level labels.
+Default is 'AUCell_label_raw_cluster'.}
+
+\item{scsig}{Optional. Gene sets for AUCell. If NULL, downloads from MSigDB.}
+
+\item{scsig.subset}{Subset of scsig gene sets to use.
+Options include 'Bone_Marrow', 'Liver', 'Cord_Blood', etc.}
+
+\item{nCores}{Number of cores for parallel processing. Default is 4.}
+}
+\value{
+A Seurat object with AUCell annotations set as Idents.
+}
 \description{
-Annotate Celltypes by AUCell
+Annotate Celltypes by AUCell.
 }
 \examples{
 pbmc <- anno_AUCell(pbmc, species = 'Human', scsig.subset = 'Bone_Marrow') # based on individual cells
-pbmc <- anno_AUCell(pbmc, species = 'Human', , scsig.subset = 'Bone_Marrow', raw_cluster = 'seurat_clusters') # based on seurat clusters
+pbmc <- anno_AUCell(pbmc, species = 'Human', scsig.subset = 'Bone_Marrow', raw_cluster = 'seurat_clusters') # based on seurat clusters
 }

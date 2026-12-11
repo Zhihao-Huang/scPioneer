@@ -26,6 +26,8 @@ show_result(
 \item{show.all}{Plot all predicted cell type and marker genes in GO terms.}
 
 \item{return.grob}{return a list of grob results.}
+
+\item{seed}{Integer. Random seed.}
 }
 \description{
 plot of gene and predicted cell types in GO terms

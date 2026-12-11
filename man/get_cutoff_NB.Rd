@@ -2,14 +2,23 @@
 % Please edit documentation in R/annotation.R
 \name{get_cutoff_NB}
 \alias{get_cutoff_NB}
-\title{get zero-fraction cut off value from negative binomial model.
-Cluster with large phi is supposed to contain multi-cell types,
-and cell marker genes have high zero fraction.}
+\title{Get zero-fraction cutoff value from negative binomial model.}
 \usage{
 get_cutoff_NB(object, active.assay, celltype, initial.zero.frac)
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{active.assay}{Assay to use for modeling.}
+
+\item{celltype}{The cell cluster name.}
+
+\item{initial.zero.frac}{Initial zero fraction threshold.}
+}
+\value{
+A numeric cutoff value.
+}
 \description{
-get zero-fraction cut off value from negative binomial model.
 Cluster with large phi is supposed to contain multi-cell types,
 and cell marker genes have high zero fraction.
 }

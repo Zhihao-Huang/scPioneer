@@ -1,6 +1,10 @@
 #' Transparent colors
 #' Inspired by Mark Gardener 2015, www.dataanalytics.org.uk
-#' 
+#'
+#' @param color Character. Color name(s) to make transparent.
+#' @param percent Numeric. Percentage of transparency (0-100). Default is 50.
+#' @param name Character. Optional name for the color. Default is NULL.
+#' @return A vector of transparent RGB colors.
 #' @export
 t_col <- function(color, percent = 50, name = NULL) {
   #      color = color name
@@ -20,7 +24,17 @@ t_col <- function(color, percent = 50, name = NULL) {
   names(colort)
 }
 #' Venn plot of shared TCR
-#' 
+#'
+#' @param meta Data frame containing TCR metadata.
+#' @param group Character. Column name in meta for group assignment.
+#' @param clonotype Character. Column name in meta for clonotype identifiers.
+#' @param alpha Numeric. Transparency of fill colors. Default is 0.5.
+#' @param margin Numeric. Margin around the plot. Default is 0.2.
+#' @param cat.pos Numeric vector. Position of category labels. Default is NULL.
+#' @param main Character. Main title for the Venn diagram. Default is NULL.
+#' @param filename Character. File path to save the Venn diagram. If NULL, returns the plot object. Default is NULL.
+#' @param ... Additional arguments passed to VennDiagram::venn.diagram.
+#' @return A Venn diagram object (gList) if filename is NULL, otherwise writes to file.
 #' @export
 vennplot <- function(meta, group, clonotype, alpha = 0.5,margin = 0.2,
                      cat.pos = NULL,
@@ -45,7 +59,16 @@ vennplot <- function(meta, group, clonotype, alpha = 0.5,margin = 0.2,
   }
 }
 #' Venn plot + bar plot of shared TCR
-#' 
+#'
+#' @param meta Data frame containing TCR metadata.
+#' @param group Character. Column name in meta for group assignment.
+#' @param clonotype Character. Column name in meta for clonotype identifiers.
+#' @param alpha Numeric. Transparency of fill colors for Venn diagram. Default is 0.5.
+#' @param margin Numeric. Margin for Venn diagram. Default is 0.2.
+#' @param main Character. Main title for the Venn diagram. Default is NULL.
+#' @param vennfilename Character. File path to save the Venn diagram. Default is NULL.
+#' @param ... Additional arguments passed to vennplot.
+#' @return A list containing two elements: 'venn' (Venn diagram object) and 'bar' (a ggplot bar plot of group counts).
 #' @export
 plot_stat <- function(meta, group, clonotype, alpha = 0.5,margin = 0.2,
                       main = NULL, vennfilename = NULL,...) {

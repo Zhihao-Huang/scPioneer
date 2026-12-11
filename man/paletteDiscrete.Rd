@@ -14,7 +14,15 @@ given a unique color from the designated palette set.}
 
 \item{reverse}{A boolean variable that indicates whether to return the palette colors in reverse order.}
 }
+\value{
+A named character vector of colors.
+}
 \description{
 This function assesses the number of inputs and returns a discrete color palette that is tailored to provide the most
 possible color contrast from the designated color set.
+}
+\examples{
+
+paletteDiscrete(values = c("Cluster1", "Cluster2", "Cluster3"))
+
 }

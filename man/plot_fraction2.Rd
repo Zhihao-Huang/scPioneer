@@ -52,6 +52,13 @@ plot_fraction2(
 \item{savedata}{path to save data.}
 
 \item{printdata}{print data.}
+
+\item{normailize.factor}{Parameter passed to the underlying implementation.}
+\item{scale.to.one}{Parameter passed to the underlying implementation.}
+\item{fraction.data}{Parameter passed to the underlying implementation.}
+\item{order.x.by.size}{Logical. Order x categories by group size.}
+\item{order.x.reverse}{Logical. Reverse the order of x categories.}
+\item{fill.bar.order}{Character vector. Order of the fill categories.}
 }
 \value{
 A ggplot objects (and data).

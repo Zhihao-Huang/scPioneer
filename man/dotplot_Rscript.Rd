@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_dot.R
 \name{dotplot_Rscript}
 \alias{dotplot_Rscript}
-\title{DotPlot of all cell pairs.}
+\title{Generate dotplots for all cell pairs using an external R script}
 \usage{
 dotplot_Rscript(
   mfilePath,
@@ -15,22 +15,37 @@ dotplot_Rscript(
 )
 }
 \arguments{
-\item{mfilePath}{File path to file mean.txt from result of cellphoneDB.}
+\item{mfilePath}{Character, file path to the \code{means.txt} file from cellphoneDB
+results, containing mean expression values for each interacting pair.}
 
-\item{pfilePath}{File path to file pvalues.txt form result of cellphoneDB.}
+\item{pfilePath}{Character, file path to the \code{pvalues.txt} file from cellphoneDB
+results, containing p-values for each interacting pair.}
 
-\item{outdir}{Path to save dotplot PDF.}
+\item{outdir}{Character, directory path where the generated dotplot PDF files will be
+saved.}
 
-\item{Rlib}{R labrary path which was needed by dotplot.}
+\item{Rlib}{Character, path to the R library directory required by the dotplot R script.
+Default is a system-specific path.}
 
-\item{dotplot_func}{R script of dotplot.}
+\item{dotplot_func}{Character, file path to the external R script that generates the
+dotplot. Default is a system-specific path.}
+}
+\value{
+Invisibly returns the output from the system call to the external R script.
+  The primary output is a set of PDF files saved to \code{outdir/cellphoneDB/dotplot/}.
 }
 \description{
-DotPlot of all cell pairs.
+Reads cellphoneDB mean expression and p-value results, then calls an external R script
+to generate dotplots for all cell-cell interaction pairs. The resulting PDF files are
+saved to the output directory.
 }
 \examples{
 result_dir <- '/BGFS1/home/huangzh/workspace/project/r_package_development/biospiper/biospiper_V1.1.0/biospiper/test/'
-dotplot_Rscript(mfilePath = paste0(result_dir, 'means.txt'), pfilePath = paste0(result_dir, 'pvalues.txt'),outdir = result_dir)
-#dotplot PDF were saved in outdir/cellphoneDB/dotplot/.
+dotplot_Rscript(
+  mfilePath = paste0(result_dir, 'means.txt'),
+  pfilePath = paste0(result_dir, 'pvalues.txt'),
+  outdir = result_dir
+)
+# Dotplot PDFs are saved in outdir/cellphoneDB/dotplot/
 
 }

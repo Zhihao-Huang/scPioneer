@@ -1,10 +1,11 @@
-#' Predict cell types by random forest models or logistic regression
-#' 
-#' @param train_data a cell x gene dataframe used for training, must have the same genes as test_data.
-#' @param label.name the colname with labels in train_data
-#' @param test_data a new cell x gene dataframe that user wants to predict cell types.
-#' @param method Methods of prediction. Can be clm, rf_ranger, rf_rpart. Default is clm.
-#' @return A object result from stat::predict
+#' Predict cell types by random forest models or logistic regression.
+#'
+#' @param train_data A data.frame (cell x gene) used for training, must have the same genes as test_data.
+#' @param test_data A data.frame (cell x gene) to predict cell types for.
+#' @param label.name Character. Column name containing labels in train_data.
+#' @param method Character. Prediction method: "clm" (ordinal logistic regression), "rf_ranger" (random forest with ranger), or "rf_rpart" (decision tree with rpart). Default is "clm".
+#' @param return.model Logical. If TRUE, return the trained model instead of predictions. Default is FALSE.
+#' @return A prediction result object from the respective model (predict class).
 #' @export
 predict_cell <- function(train_data, test_data, label.name, method = 'clm',
                          return.model = F) {

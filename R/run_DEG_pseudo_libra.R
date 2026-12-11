@@ -1,28 +1,32 @@
-#' DEG analysis using libra.
-#' 
+#' DEG analysis using libra (pseudobulk approach).
+#'
 #' @param object A Seurat object.
-#' @param groupname Column name of meta.data including 2 groups to performing differential expression.
+#' @param groupname Column name in meta.data including 2 groups for performing differential expression.
 #' @param ident.1 One cluster in groupname.
-#' @param ident.2 Another cluster in groupname.
-#' @param covariates Column names in meta.data for confounding effect correction.
-#' @param min.pct Minimum fraction of min.pct cells in either of the two populations in groupname.
-#' @param logfc.threshold Minimum log2 Fold-change value
-#' @param test.method test method to use.
-#' @param de_family DEG family to use. Available options are: singlecell, pseudobulk and mixedmodel. Default is pseudobulk.
-#' @param de_method DEG methods to use. Only 3 methods are available for psudobulk analysis: 'DESeq2','edgeR', 'limma'.
-#' @param de_type Sub-types of DEG, including LRT, QLF, Wald, trend, voom. 
-#' @param min_reps Argument to run_de. The minimum number of replicates in a cell type to retain it. Defaults to 2. description
-#' @param covariates latent variables for single-cell Seurat/Signac based methods.
-#' @param adjust.method Adjusted method for P-value.
-#' @param n.cores Number of cores for parallel processes.
-#' @param ... Arguments passed to other methods and to specific DE methods. 
-#' @examples 
+#' @param ident.2 Another cluster in groupname (default NULL).
+#' @param samplename Column name in meta.data identifying samples/replicates for pseudobulk (default NULL, uses "orig.ident").
+#' @param celltype Column name in meta.data identifying cell types (default NULL, uses groupname).
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0).
+#' @param min.cells Minimum number of cells required per group (default 50).
+#' @param min_reps Minimum number of replicates in a cell type to retain it (default 2).
+#' @param min_features Minimum number of features for filtering (default 0).
+#' @param de_family DEG family to use: "singlecell", "pseudobulk", or "mixedmodel" (default "pseudobulk").
+#' @param de_method DEG method for pseudobulk analysis: "DESeq2", "edgeR", or "limma".
+#' @param de_type Sub-type of DEG method: "LRT", "QLF", "Wald", "trend", or "voom".
+#' @param adjust.method Method for multiple testing correction. One of "fdr", "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "none".
+#' @param n.cores Integer, number of cores for parallel processes (default 1).
+#' @param ... Additional arguments passed to \code{run_de}.
+#'
+#' @return A data frame of differential expression results from libra's \code{run_de} function, with an additional p_val_adj column.
+#'
+#' @examples
 #' pbmc <- readRDS('../data/pbmc_v4.rds')
 #' pbmc <- subset(pbmc, Annotation %in% c('B','NK'))
 #' pbmc$Annotation <- factor(pbmc$Annotation, levels = unique(pbmc$Annotation))
 #' # includes random effects
 #' pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 #' DEG <- run_DEG_pseudo_libra(object = pbmc, celltype = 'orig.ident', samplename = 'batch', groupname = 'Annotation', ident.1 = 'B', ident.2 = 'NK')
+#'
 #' @export
 run_DEG_pseudo_libra <- function(object, groupname, ident.1, ident.2 = NULL, 
                                  samplename = NULL, celltype =NULL,

@@ -8,6 +8,10 @@ findpeak_boo(v, frac = 0.1, adjust = 1)
 }
 \arguments{
 \item{rawlist}{A list contains multi vectors in which elements have names.}
+
+\item{v}{Numeric vector to process.}
+\item{frac}{Parameter passed to the underlying implementation.}
+\item{adjust}{Parameter passed to the underlying implementation.}
 }
 \value{
 A list.

@@ -18,6 +18,20 @@ DEG_MAST_RE2(
   Adaptive_thres = F
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+\item{group.colname}{Character. Column name in meta.data defining groups.}
+\item{ident.1}{Character. First group identity to compare.}
+\item{ident.2}{Character. Second group identity to compare.}
+\item{assay}{Character. Name of the Seurat assay to use.}
+\item{covariates}{Parameter passed to the underlying implementation.}
+\item{freq_expressed}{Parameter passed to the underlying implementation.}
+\item{method}{Parameter passed to the underlying implementation.}
+\item{ebayes}{Parameter passed to the underlying implementation.}
+\item{adjust.p.method}{Parameter passed to the underlying implementation.}
+\item{Adaptive_thres}{Parameter passed to the underlying implementation.}
+}
+
 \description{
 Firstly provide log2(x + 1) transformed values (either raw counts or TPMs)
 directly to MAST without doing normalization (just transformation). 

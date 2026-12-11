@@ -2,7 +2,7 @@
 % Please edit documentation in R/run_DEG_pseudo_libra.R
 \name{run_DEG_pseudo_libra}
 \alias{run_DEG_pseudo_libra}
-\title{DEG analysis using libra.}
+\title{DEG analysis using libra (pseudobulk approach).}
 \usage{
 run_DEG_pseudo_libra(
   object,
@@ -27,36 +27,41 @@ run_DEG_pseudo_libra(
 \arguments{
 \item{object}{A Seurat object.}
 
-\item{groupname}{Column name of meta.data including 2 groups to performing differential expression.}
+\item{groupname}{Column name in meta.data including 2 groups for performing differential expression.}
 
 \item{ident.1}{One cluster in groupname.}
 
-\item{ident.2}{Another cluster in groupname.}
+\item{ident.2}{Another cluster in groupname (default NULL).}
 
-\item{min.pct}{Minimum fraction of min.pct cells in either of the two populations in groupname.}
+\item{samplename}{Column name in meta.data identifying samples/replicates for pseudobulk (default NULL, uses "orig.ident").}
 
-\item{min_reps}{Argument to run_de. The minimum number of replicates in a cell type to retain it. Defaults to 2. description}
+\item{celltype}{Column name in meta.data identifying cell types (default NULL, uses groupname).}
 
-\item{de_family}{DEG family to use. Available options are: singlecell, pseudobulk and mixedmodel. Default is pseudobulk.}
+\item{min.pct}{Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0).}
 
-\item{de_method}{DEG methods to use. Only 3 methods are available for psudobulk analysis: 'DESeq2','edgeR', 'limma'.}
+\item{min.cells}{Minimum number of cells required per group (default 50).}
 
-\item{de_type}{Sub-types of DEG, including LRT, QLF, Wald, trend, voom.}
+\item{min_reps}{Minimum number of replicates in a cell type to retain it (default 2).}
 
-\item{adjust.method}{Adjusted method for P-value.}
+\item{min_features}{Minimum number of features for filtering (default 0).}
 
-\item{n.cores}{Number of cores for parallel processes.}
+\item{de_family}{DEG family to use: "singlecell", "pseudobulk", or "mixedmodel" (default "pseudobulk").}
 
-\item{...}{Arguments passed to other methods and to specific DE methods.}
+\item{de_method}{DEG method for pseudobulk analysis: "DESeq2", "edgeR", or "limma".}
 
-\item{logfc.threshold}{Minimum log2 Fold-change value}
+\item{de_type}{Sub-type of DEG method: "LRT", "QLF", "Wald", "trend", or "voom".}
 
-\item{test.method}{test method to use.}
+\item{adjust.method}{Method for multiple testing correction. One of "fdr", "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "none".}
 
-\item{covariates}{latent variables for single-cell Seurat/Signac based methods.}
+\item{n.cores}{Integer, number of cores for parallel processes (default 1).}
+
+\item{...}{Additional arguments passed to \code{run_de}.}
+}
+\value{
+A data frame of differential expression results from libra's \code{run_de} function, with an additional p_val_adj column.
 }
 \description{
-DEG analysis using libra.
+DEG analysis using libra (pseudobulk approach).
 }
 \examples{
 pbmc <- readRDS('../data/pbmc_v4.rds')
@@ -65,4 +70,5 @@ pbmc$Annotation <- factor(pbmc$Annotation, levels = unique(pbmc$Annotation))
 # includes random effects
 pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 DEG <- run_DEG_pseudo_libra(object = pbmc, celltype = 'orig.ident', samplename = 'batch', groupname = 'Annotation', ident.1 = 'B', ident.2 = 'NK')
+
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/tissue_similar.R
 \name{barplot_facetrow}
 \alias{barplot_facetrow}
-\title{Barplot faceted in row. Plot data is from stat_meta_freq().}
+\title{Barplot faceted by annotation with statistical comparisons.}
 \usage{
 barplot_facetrow(
   df,
@@ -15,6 +15,32 @@ barplot_facetrow(
   return.stat = F
 )
 }
+\arguments{
+\item{df}{A data.frame from \code{stat_meta_freq()} containing columns
+Sample, Annotation, Group, frac (fraction per sample), and ave (mean).}
+
+\item{color_palette}{Character vector. Colors for groups. If NULL,
+auto-generated.}
+
+\item{test.method}{Character. Statistical test: \code{"t.test"} or
+\code{"wilcox.test"}.}
+
+\item{adjust.method}{Character. P-value adjustment method. Default is
+\code{"BH"}.}
+
+\item{p.label}{Character. Which p-value to display: \code{"p.adj.signif"},
+\code{"p.adj"}, or \code{"p"}.}
+
+\item{add.signif}{Logical. If TRUE, add significance brackets. Default is TRUE.}
+
+\item{return.stat}{Logical. If TRUE, return the statistical test results
+instead of the plot. Default is FALSE.}
+}
+\value{
+A ggplot object, or a data.frame of statistical test results if
+  \code{return.stat = TRUE}.
+}
 \description{
-Barplot faceted in row. Plot data is from stat_meta_freq().
+Creates a faceted barplot of fraction values from \code{stat_meta_freq()},
+optionally adding significance brackets from t-test or Wilcoxon test.
 }

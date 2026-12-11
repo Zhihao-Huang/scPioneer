@@ -2,7 +2,7 @@
 % Please edit documentation in R/DEG.R
 \name{pairwisede}
 \alias{pairwisede}
-\title{Find pair DEG.}
+\title{Find pairwise differentially expressed genes between two groups}
 \usage{
 pairwisede(
   seurat,
@@ -14,6 +14,25 @@ pairwisede(
   test.use = "t"
 )
 }
+\arguments{
+\item{seurat}{A Seurat object.}
+
+\item{ident.1}{First identity class (the "positive" group).}
+
+\item{ident.2}{Second identity class. If NULL, all other cells are used as comparison.}
+
+\item{group.by}{Column name in meta.data specifying grouping variable. Default NULL (uses Idents).}
+
+\item{slot.use}{Slot to extract expression data from. Default "data".}
+
+\item{assay}{Assay to use. Default "RNA".}
+
+\item{test.use}{Statistical test: "t" (t-test) or "wilcox" (Wilcoxon rank-sum). Default "t".}
+}
+\value{
+A data.frame with columns: gene, pct.1, pct.2, avg_logFC, p_val, p_val_adj.
+}
 \description{
-Find pair DEG.
+Performs pairwise differential expression testing between two groups of cells
+using t-test or Wilcoxon rank-sum test. Returns a tidy data.frame with gene-level statistics.
 }

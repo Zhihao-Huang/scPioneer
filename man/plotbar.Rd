@@ -6,11 +6,20 @@
 \usage{
 plotbar(metaf, color = NULL, axis.line.size = 0.1)
 }
+\arguments{
+\item{metaf}{A data frame with at least two columns: Sample and Celltype annotation.}
+
+\item{color}{Character vector. Colors for groups. If NULL, automatically generated. Default is NULL.}
+
+\item{axis.line.size}{Numeric. Size of axis lines. Default is 0.1.}
+}
+\value{
+A ggplot bar plot showing fraction of cell types per sample, grouped by sample.
+}
 \description{
 Barplot of fraction of cell number. Only sample and annotation were input, without groups.
 }
 \examples{
 metaf <- meta200[,c('Sample','Annotation')]
 plotbar(metaf)
-
 }

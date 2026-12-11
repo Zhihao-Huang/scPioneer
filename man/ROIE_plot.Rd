@@ -6,6 +6,18 @@
 \usage{
 ROIE_plot(ROIE_table, max = 2.5, font_size = 12, geom_text_size = 11)
 }
+\arguments{
+\item{ROIE_table}{A matrix or data frame of Ro/e values.}
+
+\item{max}{Numeric. Maximum value for color scaling. Values above this are capped. Default is 2.5.}
+
+\item{font_size}{Numeric. Base font size for the plot. Default is 12.}
+
+\item{geom_text_size}{Numeric. Size of text labels in heatmap tiles. Default is 11.}
+}
+\value{
+A ggplot object showing a Ro/e heatmap.
+}
 \description{
 Plot Ro/e heatmap
 }

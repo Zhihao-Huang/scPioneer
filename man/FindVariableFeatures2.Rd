@@ -2,7 +2,7 @@
 % Please edit documentation in R/seurat_process.R
 \name{FindVariableFeatures2}
 \alias{FindVariableFeatures2}
-\title{Find variable genes}
+\title{Find variable genes from a matrix of expression data.}
 \usage{
 FindVariableFeatures2(
   data,
@@ -16,12 +16,44 @@ FindVariableFeatures2(
   dispersion.cutoff = c(1, Inf)
 )
 }
+\arguments{
+\item{data}{A matrix of expression values (genes x cells). For vst, use
+counts; for mean.var.plot, use normalized data.}
+
+\item{selection.method}{Character. Method for HVG selection: \code{"vst"},
+\code{"mean.var.plot"}, or \code{"dispersion"}. Default is \code{"vst"}.}
+
+\item{loess.span}{Numeric. Loess span parameter for vst. Default is 0.3.}
+
+\item{clip.max}{Numeric or \code{"auto"}. Maximum for clipping standardized
+variance. Default is \code{"auto"}.}
+
+\item{num.bin}{Integer. Number of bins for mean.var.plot. Default is 20.}
+
+\item{binning.method}{Character. Binning method: \code{"equal_width"} or
+\code{"equal_frequency"}. Default is \code{"equal_width"}.}
+
+\item{nfeatures}{Integer. Number of top variable features to select.
+Default is 2000.}
+
+\item{mean.cutoff}{Numeric vector. Mean expression cutoff for
+mean.var.plot. Default is \code{c(0.1, 8)}.}
+
+\item{dispersion.cutoff}{Numeric vector. Dispersion cutoff for
+mean.var.plot. Default is \code{c(1, Inf)}.}
+}
+\value{
+A data.frame with HVG statistics (mean, variance, expected variance,
+  standardized variance for vst; mean, dispersion, scaled dispersion for
+  mean.var.plot) and a \code{variable} column.
+}
 \description{
-Find variable genes
+Identifies highly variable genes directly from an expression matrix (counts
+or normalized data) using vst, mean.var.plot, or dispersion methods.
 }
 \examples{
 data <- object@assays[[assay]]@counts
-hvg.info <- FindVariableFeatures2(pbmc,selection.method = 'vst')
+hvg.info <- FindVariableFeatures2(pbmc, selection.method = 'vst')
 data <- object@assays[[assay]]@data
-hvg.info <- FindVariableFeatures2(pbmc,selection.method = 'mean.var.plot')
+hvg.info <- FindVariableFeatures2(pbmc, selection.method = 'mean.var.plot')
 }

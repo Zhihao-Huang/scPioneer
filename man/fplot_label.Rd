@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_gene_scatter.R
 \name{fplot_label}
 \alias{fplot_label}
-\title{Scater plot of gene expression with label.}
+\title{Scater plot of gene expression with cluster labels.}
 \usage{
 fplot_label(
   xy,
@@ -22,17 +22,37 @@ fplot_label(
 )
 }
 \arguments{
-\item{xy}{Cell location from seurat_object@reduction$tsne@cell.embeddings.}
+\item{xy}{Cell coordinates from dimensional reduction.}
 
-\item{exprmat}{A normalize selected genes expression dataframe(cell x gene).}
+\item{exprmat}{A normalized expression data.frame (cell x gene).}
 
-\item{label.cluster}{A vector stored cluster labels in meta.data.}
+\item{label.cluster}{A vector of cluster labels for each cell.}
+
+\item{ncol}{Integer. Number of columns for facet wrap. Default is NULL.}
+
+\item{legend.title}{Character. Legend title. Default is "auto".}
+
+\item{reduction}{Character. Reduction method name. Default is "tsne".}
+
+\item{label.size}{Numeric. Size of cluster label text. Default is 4.}
+
+\item{fontface}{Character. Font face for labels. Default is "plain".}
+
+\item{pt.size}{Numeric. Point size. Default is 0.1.}
+
+\item{AI.friendly}{Logical. If TRUE, apply AI-friendly formatting. Default is FALSE.}
+
+\item{AI.script}{Character. Path to AI plotting script.}
+
+\item{color.use}{Character vector of length 3. Expression color gradient. Default is c("grey", "yellow", "red").}
+
+\item{order.expression}{Character. Point ordering: "ascending", "descending", or NULL. Default is "ascending".}
 }
 \value{
 A ggplot object.
 }
 \description{
-Scater plot of gene expression with label.
+Scater plot of gene expression with cluster labels.
 }
 \examples{
 data('pbmc')
@@ -41,5 +61,4 @@ exp <- log2(as.data.frame(t(as.matrix(pbmc@assays$RNA@data[marker_to_plot,])))+1
 xy <- pbmc@reductions$umap@cell.embeddings
 label.cluster <- pbmc$Annotation
 fplot_label(xy,exp,label.cluster)
-
 }

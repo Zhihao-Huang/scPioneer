@@ -11,10 +11,12 @@ get_cutoff(x, y, area.frac, model = "line3P", ...)
 
 \item{y}{y axis of the curve.}
 
-\item{area.frac}{Fraction of area under the curve to find}
-
-\item{...}{other parameters in function trendline.
+\item{area.frac}{Fraction of area under the curve to find
 the intersection point on the curve.}
+
+\item{model}{Model used for trendline fitting. Default is 'line3P'.}
+
+\item{...}{other parameters in function trendline.}
 }
 \value{
 The upper and lower cutoff values

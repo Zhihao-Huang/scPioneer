@@ -2,7 +2,7 @@
 % Please edit documentation in R/DimPlot_idx.R
 \name{DimPlot_idx}
 \alias{DimPlot_idx}
-\title{DimPlot with index prefix.}
+\title{DimPlot with index prefix}
 \usage{
 DimPlot_idx(
   object,
@@ -42,12 +42,111 @@ DimPlot_idx(
   ...
 )
 }
-\description{
-DimPlot with index prefix.
-}
-\examples{
-p1 <- DimPlot(pbmc)
-p2 <- DimPlot_idx(pbmc)
-p1 + p2
+\arguments{
+\item{object}{A Seurat object.}
 
+\item{group.by}{Name of metadata column to group cells by. If NULL, uses
+the active identities.}
+
+\item{reduction}{Name of the dimensional reduction to use. Default is 'umap'.}
+
+\item{label.idx}{Logical; if TRUE, overlay numeric index labels on the
+plot. Default is TRUE.}
+
+\item{label.idx.size}{Font size for the index labels. Default is 5.}
+
+\item{label.size.scale}{Scaling factor applied to the foreground index
+labels. Default is 1.}
+
+\item{label.idx.color}{Color of the foreground index labels. Default is
+'black'.}
+
+\item{label.idx.color.back}{Background (halo) color for index labels.
+Default is 'white'.}
+
+\item{label.idx.fontface}{Font face for index labels (e.g. 'bold', 'plain').
+Default is 'bold'.}
+
+\item{repel}{Logical; if TRUE, use \code{\link[Seurat]{LabelClusters}} with
+repelling to avoid label overlap. Default is FALSE.}
+
+\item{idx.sep}{Separator string placed between the index number and the
+cluster name (e.g. '1 - clusterA'). Default is ' - '.}
+
+\item{idx.in.key}{Logical; if TRUE, display a custom legend with the index
+number overlaid on each color key. Default is FALSE.}
+
+\item{prefix.index}{Optional numeric vector of index prefixes, one per
+cluster. If NULL (default), uses \code{1:numcl}.}
+
+\item{cover.outlier}{Logical; if TRUE, reorder points so that outliers
+(cells of non-dominant annotation in each Seurat cluster) are drawn
+on top. Default is FALSE.}
+
+\item{alter.group.for.outlier}{Name of the metadata column used as the
+grouping variable for outlier detection. Default is 'seurat_clusters'.}
+
+\item{rev.outlier.order}{Logical; if TRUE, reverse the outlier point order.
+Default is FALSE.}
+
+\item{legend.ncol}{Number of columns in the legend. Default is 2.}
+
+\item{legend.byrow}{Logical; if TRUE, fill the legend by row. Default is
+FALSE.}
+
+\item{legend.title}{Optional character string for the legend title.}
+
+\item{legend.position}{Position of the legend ('right', 'left', 'top',
+'bottom'). Default is 'right'.}
+
+\item{legend.key.size}{Size of legend key symbols. Default is 5.}
+
+\item{legend.text.size}{Font size for legend text. Default is 8.}
+
+\item{shorter.axis}{Logical; if TRUE, draw shortened axes with arrows
+instead of full axis lines. Default is FALSE.}
+
+\item{axis.len}{Fraction of the axis range used for shortened axes.
+Default is 0.2.}
+
+\item{axis.adj.x}{Horizontal adjustment offset for shortened axes. Default
+is 0.}
+
+\item{axis.adj.y}{Vertical adjustment offset for shortened axes. Default
+is 0.}
+
+\item{axis.title.size}{Font size for axis titles (used with shortened
+axes). Default is 12.}
+
+\item{arrow.length}{Length of axis arrow segments. Specified via
+\code{\link[grid]{unit}}. Default is \code{unit(.3, 'cm')}.}
+
+\item{arrow.type}{Type of arrow head ('open' or 'closed'). Default is
+'closed'.}
+
+\item{arrow.size}{Size of arrow head. Default is 3.}
+
+\item{AI.friendly}{Logical; if TRUE, apply \code{\link{ggAIplot}} for
+AI-compatible rasterization. Default is FALSE.}
+
+\item{return.obj}{Logical; if TRUE, return the modified Seurat object
+(with metadata added) instead of the plot. Default is FALSE.}
+
+\item{combine}{Logical; currently unused, reserved for future use.}
+
+\item{cols}{Optional vector of colors for the clusters. If NULL, colors
+are generated automatically.}
+
+\item{...}{Additional arguments passed to \code{\link[Seurat]{DimPlot}}.}
+}
+\value{
+Either a ggplot object of the DimPlot with index labels, or
+  (if \code{return.obj = TRUE}) the modified Seurat object with index
+  metadata appended.
+}
+\description{
+Generate a Seurat DimPlot with numeric index prefixes added to cluster
+labels. Supports outlier reordering, AI-friendly rasterization, shortened
+axes, legends with embedded index numbers, and various label customization
+options.
 }

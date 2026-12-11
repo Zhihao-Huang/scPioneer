@@ -2,10 +2,26 @@
 % Please edit documentation in R/tissue_similar.R
 \name{preprocess_netdata}
 \alias{preprocess_netdata}
-\title{Preprocess net data, return all connect cells.}
+\title{Preprocess network connectivity data.}
 \usage{
 preprocess_netdata(net_pos, meta, group, annotation, samples)
 }
+\arguments{
+\item{net_pos}{Binary matrix (cells x tissues) from \code{get_neareast_tissue}.}
+
+\item{meta}{Data.frame. Cell metadata.}
+
+\item{group}{Character. Column name in meta for tissue group.}
+
+\item{annotation}{Character. Column name in meta for cell annotation.}
+
+\item{samples}{Character. Column name in meta for sample IDs.}
+}
+\value{
+A data.frame with columns: Cellname, Group, value, Annotation, Sample,
+  containing only rows where value == 1 (connected cells).
+}
 \description{
-Preprocess net data, return all connect cells.
+Converts the binary nearest-tissue matrix into a long-format data.frame
+of connected cells joined with metadata.
 }

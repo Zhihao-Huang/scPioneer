@@ -2,10 +2,25 @@
 % Please edit documentation in R/tissue_similar.R
 \name{run_queryknn}
 \alias{run_queryknn}
-\title{Find knn among cells of all other tissues.}
+\title{Find k-nearest neighbors among cells from all other tissues.}
 \usage{
 run_queryknn(pcamat, group_pos, other_pos, k = 30)
 }
+\arguments{
+\item{pcamat}{A matrix of PCA embeddings (cells x PCs).}
+
+\item{group_pos}{Logical vector. TRUE for query tissue cells.}
+
+\item{other_pos}{Logical vector. TRUE for other tissue cells.}
+
+\item{k}{Integer. Number of nearest neighbors. Default is 30.}
+}
+\value{
+A list with elements \code{index} (neighbor indices) and
+  \code{distance} (neighbor distances), as returned by
+  \code{BiocNeighbors::queryKNN}.
+}
 \description{
-Find knn among cells of all other tissues.
+Uses \code{BiocNeighbors::queryKNN} to find the k-nearest neighbors of
+query cells in the PCA space of all other (non-query) tissues.
 }

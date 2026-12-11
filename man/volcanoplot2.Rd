@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_volcano.R
 \name{volcanoplot2}
 \alias{volcanoplot2}
-\title{Diagonal volcano plot}
+\title{Diagonal volcano plot (mean expression comparison between two groups)}
 \usage{
 volcanoplot2(
   object,
@@ -24,6 +24,8 @@ volcanoplot2(
   topn_p = NULL,
   topn_FC = NULL,
   add.gene.list = NULL,
+  add.gene.cover = 5,
+  add.gene.cover.seed = 123,
   AI.friendly = F,
   text.size = 3,
   pt.size = 1,
@@ -35,6 +37,70 @@ volcanoplot2(
   ...
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{DEmat}{A data frame containing differential expression results.}
+
+\item{annotation}{Character. Column name in meta.data used for cell identity annotation.}
+
+\item{ident.1}{Character vector. First group of cell identities to compare.}
+
+\item{ident.2}{Character vector. Second group of cell identities to compare.}
+
+\item{assay}{Character. Assay to use for extracting expression data. Default is "RNA".}
+
+\item{avg_logFC_name}{Character. Column name in DEmat for average log fold change. Default is "avg_logFC".}
+
+\item{p_val_adj_name}{Character. Column name in DEmat for adjusted p-value. Default is "p_val_adj".}
+
+\item{legend_logFC_name}{Character. Label to use for logFC in the legend. Default is "logFC".}
+
+\item{legend_p_value_name}{Character. Label to use for p-value in the legend. Default is "FDR".}
+
+\item{feature_name}{Character. Column name in DEmat for gene names. Default is "gene".}
+
+\item{do.expm1}{Logical. If TRUE, apply expm1 transformation to expression data. Default is FALSE.}
+
+\item{color.use}{Character vector. Colors for significant and non-significant points. Default is c("red", "grey").}
+
+\item{p_threshold}{Numeric. Adjusted p-value threshold for significance. Default is 0.05.}
+
+\item{FC_threshold}{Numeric. Absolute log2 fold change threshold for significance. Default is 0.25.}
+
+\item{show.gene}{Logical. If TRUE, display gene labels on the plot. Default is FALSE.}
+
+\item{topn_p}{Integer. Number of top genes to label by lowest p-value.}
+
+\item{topn_FC}{Integer. Number of top genes to label by highest absolute fold change, per cluster.}
+
+\item{add.gene.list}{Character vector. Additional genes to label.}
+
+\item{add.gene.cover}{Integer. Number of random significant genes to add for labeling per cluster. Default is 5.}
+
+\item{add.gene.cover.seed}{Integer. Random seed for selecting additional genes. Default is 123.}
+
+\item{AI.friendly}{Logical. If TRUE, apply AI-friendly formatting to the plot. Default is FALSE.}
+
+\item{text.size}{Numeric. Size of gene label text. Default is 3.}
+
+\item{pt.size}{Numeric. Size of points in the plot. Default is 1.}
+
+\item{legend.point.size}{Numeric. Size of legend points. Default is 3.}
+
+\item{repel.max.overlaps}{Numeric. Maximum number of overlaps for ggrepel labels. Default is Inf.}
+
+\item{min.segment.length}{Numeric. Minimum segment length for ggrepel labels. Default is 0.5.}
+
+\item{max.iter}{Numeric. Maximum iterations for ggrepel. Default is 10000.}
+
+\item{title}{Character. Plot title. Default is "".}
+
+\item{...}{Additional arguments passed to ggrepel::geom_text_repel.}
+}
+\value{
+A ggplot object showing a diagonal volcano plot comparing mean expression between two groups.
+}
 \description{
-Diagonal volcano plot
+Diagonal volcano plot (mean expression comparison between two groups)
 }

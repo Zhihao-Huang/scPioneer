@@ -50,6 +50,15 @@
 #' @param rastr A boolean value that indicates whether the plot should be rasterized using `ggrastr`. This does not rasterize
 #' lines and labels, just the internal portions of the plot.
 #' @param dpi The resolution in dots per inch to use for the plot.
+#'
+#' @return A ggplot object.
+#'
+#' @examples
+#'
+#' x <- rnorm(50)
+#' y <- x + rnorm(50, 0, 0.5)
+#' ggPoint(x, y)
+#'
 #' @export
 ggPoint <- function(
     x = NULL, 
@@ -354,6 +363,8 @@ ggPoint <- function(
 #' @param axisTickCm The length in centimeters to be used for the axis ticks.
 #' @param xText90 A boolean value indicating whether the x-axis text should be rotated 90 degrees counterclockwise.
 #' @param yText90 A boolean value indicating whether the y-axis text should be rotated 90 degrees counterclockwise.
+#'
+#' @return A ggplot2 theme object.
 #' @export
 theme_ArchR <- function(
     color = "black",
@@ -680,6 +691,13 @@ ArchRPalettes <- list(
 #' given a unique color from the designated palette set.
 #' @param set The name of a color palette provided in the `ArchRPalettes` list object.
 #' @param reverse A boolean variable that indicates whether to return the palette colors in reverse order.
+#'
+#' @return A named character vector of colors.
+#'
+#' @examples
+#'
+#' paletteDiscrete(values = c("Cluster1", "Cluster2", "Cluster3"))
+#'
 #' @export
 paletteDiscrete <- function(
     values = NULL,
@@ -716,6 +734,13 @@ paletteDiscrete <- function(
 #' @param set The name of a color palette provided in the `ArchRPalettes` list object.
 #' @param n The number of unique colors to generate as part of this continuous color palette.
 #' @param reverse A boolean variable that indicates whether to return the palette colors in reverse order.
+#'
+#' @return A character vector of colors.
+#'
+#' @examples
+#'
+#' paletteContinuous(set = "solarExtra", n = 10)
+#'
 #' @export
 paletteContinuous <- function(
     set = "solarExtra", 

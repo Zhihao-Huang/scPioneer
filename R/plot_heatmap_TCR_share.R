@@ -81,6 +81,13 @@ shareTCRdata_order_old <- function(mat) {
   return(list(data = data, legdata = legenddata))
 }
 #' order heatmap data and get share number of TCR for length of annotation bar.
+#'
+#' @param mat A matrix of TCR counts with cell types as columns and clonotypes as rows.
+#' @return A list containing:
+#'   \itemize{
+#'     \item{data}{Ordered matrix of TCR counts.}
+#'     \item{legdata}{Data frame with annotations for legend bar.}
+#'   }
 shareTCRdata_order <- function(mat) {
   df <- as.data.frame.matrix(mat)
   # data
@@ -122,15 +129,38 @@ shareTCRdata_order <- function(mat) {
   return(list(data = orderdf, legdata = legenddata))
 }
 #' Heatmap of share TCR
-#' 
-#' @examples 
+#'
+#' @param meta Data frame containing TCR metadata.
+#' @param group Character. Column name in meta for group/tissue.
+#' @param annotation Character. Column name in meta for cell type annotation.
+#' @param clonotype_index Character. Column name in meta for clonotype identifiers.
+#' @param typemat Data frame with two columns (Tissue and celltype) specifying groups to compare.
+#' @param cell.order Character vector. Order of cell types on x-axis. Default is NULL.
+#' @param keep.group Character vector. Groups to keep for analysis (removes others). Default is NULL.
+#' @param show.unique.TCR.group Character vector. Groups for which to also show unique (non-shared) TCRs. Default is NULL.
+#' @param legend.ncol Integer. Number of columns in annotation legend. Default is NULL.
+#' @param xlabel Character. Label for x-axis. Default is NULL.
+#' @param ylabel Character. Label for y-axis. Default is NULL.
+#' @param widths Numeric vector of length 3. Widths for annotation bar, heatmap, and legend. Default is c(1,8,6).
+#' @param x.size Numeric. X-axis text size. Default is 15.
+#' @param angle Numeric. Angle of x-axis text. Default is 0.
+#' @param vjust Numeric. Vertical justification of x-axis text. Default is 0.5.
+#' @param hjust Numeric. Horizontal justification of x-axis text. Default is 0.5.
+#' @param legend.heatmap.size Numeric. Heatmap legend text size. Default is 10.
+#' @param legend.anno.size Numeric. Annotation legend text size. Default is 10.
+#' @param legend.heatmap.title.size Numeric. Heatmap legend title size. Default is 15.
+#' @param legend.anno.title.size Numeric. Annotation legend title size. Default is 15.
+#' @param add.annolegend Logical. If TRUE, add annotation legend to the plot. Default is TRUE.
+#' @param only.heatmap Logical. If TRUE, return only the heatmap without annotation bar. Default is FALSE.
+#' @param return.data Logical. If TRUE, return a list with stat and plot objects. Default is FALSE.
+#' @return A ggplot object showing the TCR sharing heatmap, or a list with stat and plot if return.data is TRUE.
+#' @examples
 #' T_hgsoc <- meta200
 #' typemat1 <- data.frame(Tissue = c('PT','PT'),
 #' celltype = c('T08','T10'))
 #' list1 <- shareTCR_heatmap(meta = T_hgsoc, group = 'Group_abb', annotation = 'Annotation_abb',
 #' clonotype_index = 'clonotype_index', typemat = typemat1, return.data = T)
 #' list1$plot
-#' 
 #' @export
 shareTCR_heatmap <- function(meta, group, annotation, clonotype_index, typemat,
                              cell.order = NULL,
@@ -291,7 +321,19 @@ shareTCR_heatmap <- function(meta, group, annotation, clonotype_index, typemat,
   }
 }
 #' plot TCR heatmap from pre-processed data
-#' 
+#'
+#' @param data A matrix of pre-processed TCR sharing data (clonotypes x cell types).
+#' @param cell.order Character vector. Order of cell types on x-axis. Default is NULL.
+#' @param widths Numeric vector of length 3. Widths for annotation bar, heatmap, and legend. Default is c(1,8,6).
+#' @param x.size Numeric. X-axis text size. Default is 15.
+#' @param legend.heatmap.size Numeric. Heatmap legend text size. Default is 10.
+#' @param legend.heatmap.title.size Numeric. Heatmap legend title size. Default is 15.
+#' @param add.legend.anno Logical. If TRUE, include annotation legend. Default is TRUE.
+#' @param only.legend.anno Logical. If TRUE, return only the annotation legend. Default is FALSE.
+#' @param legend.ncol Integer. Number of columns in annotation legend. Default is NULL.
+#' @param legend.anno.size Numeric. Annotation legend text size. Default is 10.
+#' @param legend.anno.title.size Numeric. Annotation legend title size. Default is 15.
+#' @return A ggplot object of the TCR sharing heatmap.
 #' @export
 plot_TCR_heatmap_archive <- function(data,
                              cell.order = NULL,

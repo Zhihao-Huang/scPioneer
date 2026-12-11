@@ -2,7 +2,7 @@
 % Please edit documentation in R/DEG_FRperturb.R
 \name{DEG_FRperturb}
 \alias{DEG_FRperturb}
-\title{DEG using FR-perturb}
+\title{DEG using FR-Perturb}
 \usage{
 DEG_FRperturb(
   object,
@@ -16,10 +16,27 @@ DEG_FRperturb(
 )
 }
 \arguments{
-\item{num.perms}{specifies the number of permutations to perform for permutation testing. Default 1000.}
+\item{object}{A Seurat object with RNA and CRISPR assays.}
+
+\item{assay_crispr}{Character, name of the CRISPR assay (default "crispr_thred").}
+
+\item{workdir}{Character, working directory for temporary output files (default "./").}
+
+\item{run_FR_Perturb_script}{Path to the FR-Perturb Python script (default "/media/london_B/huangzh/software/FR-Perturb/run_FR_Perturb.py").}
+
+\item{python2use}{Path to the Python binary with FR-Perturb installed.}
+
+\item{num.perms}{Integer, number of permutations for permutation testing (default NULL, uses FR-Perturb default).}
+
+\item{covariates}{Character vector of column names in meta.data for confounding effect correction.}
+
+\item{control.prefix}{Character, prefix identifying control perturbations (e.g. "NTC") (default NULL).}
+}
+\value{
+No return value. FR-Perturb results are written to the specified workdir.
 }
 \description{
-DEG using FR-perturb
+DEG using FR-Perturb
 }
 \examples{
 hmoi <- readRDS('../data/obj_pct01_logfc01.rds')

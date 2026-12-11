@@ -17,13 +17,31 @@ scale_color_heatmap(
 )
 }
 \arguments{
-\item{OR}{matrix of value. The format is features x samples}
+\item{OR}{matrix of value. The format is features x samples.}
 
-\item{mid.point.positive}{Value to indicate the middle point of legend. 
-And all the value in matrix are positive (>0).}
+\item{colors}{Custom color palette for the heatmap. If NULL, a
+default red-white-blue palette is used.}
 
-\item{mid.point.negative}{Value to indicate the middle point of legend. 
-And the minimum value in matrix is negative (<0).}
+\item{mid.point.positive}{Value to indicate the middle point of legend.
+Used when all values in matrix are positive (>0). Default is 1.}
+
+\item{mid.point.negative}{Value to indicate the middle point of legend.
+Used when the minimum value in matrix is negative (<0). Default is 0.}
+
+\item{length.node.num}{Number of break nodes for legend. Default is 7
+for negative-inclusive ranges and 6 for positive-only ranges.}
+
+\item{legend.breaks}{Custom legend break points. If provided, overrides
+auto-calculated breaks.}
+
+\item{cut.off}{Optional numeric vector of length 2 for value truncation.}
+
+\item{legend.title}{Title for the legend.}
+
+\item{paletteLength}{Number of colors in the palette. Default is 100.}
+}
+\value{
+A list with components: color, breaks, legend_breaks, legend_labels.
 }
 \description{
 Scale color of heatmap for pheatmap.

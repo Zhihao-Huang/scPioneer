@@ -23,6 +23,45 @@ anno_ellmer(
   seed = 1234
 )
 }
+\arguments{
+\item{deg}{A data frame from FindAllMarkers containing DEGs per cluster.}
+
+\item{genelist}{Alternative to deg. A named list of gene vectors per cluster.}
+
+\item{tissuename}{Optional tissue name for context in the prompt.}
+
+\item{base_url}{Base URL for the API.
+Default is "http://chatapi.littlewheat.com/v1".}
+
+\item{api_key}{API key for the service.}
+
+\item{model}{Model name to use. Default is "gpt-3.5-turbo".}
+
+\item{llm_function}{LLM backend to use. Options are 'openai', 'deepseek', 'ollama'.}
+
+\item{ollama_model}{Ollama model name. Default is 'llama3.2'.}
+
+\item{prompts}{Optional list of prompt strings. If NULL, uses default prompts.}
+
+\item{prompts.add}{Additional prompts to append to the default prompts.}
+
+\item{rm_str}{Character string(s) to remove from the LLM response.
+Default is c('\\\\*').}
+
+\item{sep}{Separator(s) used to split raw cluster names from predictions.
+Default is c('\\\\: ', '- ', '\\\\* ', '\\\\. ').}
+
+\item{as.order}{Logical. If TRUE, use the order of genelist names as raw cluster IDs.}
+
+\item{return.prompt}{Logical. If TRUE, return the prompt instead of sending it to the LLM.}
+
+\item{return.answer}{Logical. If TRUE, return the raw answer from the LLM.}
+
+\item{seed}{Random seed for reproducibility. Default is 1234.}
+}
+\value{
+A data frame with columns Orig_Idents and Celltype_predicted.
+}
 \description{
 Annotate cell types using an AI wrapper embedded in the ellmer R package.
 }

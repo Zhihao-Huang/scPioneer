@@ -1,8 +1,24 @@
-#' Function of pre-processing data for inferCNV
+#' Pre-process Seurat object for inferCNV analysis
 #'
-#' @param annotation Column of meta.data for distinguishing malignant and reference.
-#' @param malignant_prefix Prefix of malignant names.
-#' @param group Column of meta.data for annotation bar on the left side of CNV heatmap.
+#' Extracts raw counts, creates sample annotation files, and prepares gene position
+#' files for input into inferCNV. Supports subsetting malignant and reference cells
+#' by proportion or count.
+#'
+#' @param object A Seurat object containing scRNA-seq data.
+#' @param annotation Column name in meta.data distinguishing malignant vs reference cells.
+#' @param group Column name in meta.data for annotation bar in the CNV heatmap.
+#' @param gene.anno.gtf Path to GTF gene annotation file.
+#' @param outdir Output directory for temporary files.
+#' @param malignant_prefix Regex prefix for identifying malignant cell types.
+#' @param ref_prefix Regex prefix for identifying reference (normal) cell types.
+#' @param min.cell.per.group Minimum cells per group. Default 30.
+#' @param subset.malig Logical. Subset malignant cells. Default TRUE.
+#' @param subset.malig.num Maximum number of malignant cells. Default 10000.
+#' @param subset.ref Logical. Subset reference cells. Default TRUE.
+#' @param subset.ref.prop Proportion of reference cells to keep. Default 0.5.
+#' @param seed Random seed for reproducibility. Default 123.
+#' @return A list with components: raw_counts_matrix (path), annotations_file (path),
+#'   gene_order_file (path), ref_group_names (character vector of reference group names).
 #' @examples 
 #' datalist <- inferCNV_preprocess(scPioneer::pbmc, annotation = 'Annotation', group = 'Annotation', malignant_prefix = '^B', ref_prefix = 'Immune|T cell|Mono|Macro|DC',
 #' gene.anno.gtf = '../../../../database/STAR_ref/GRCh38/Homo_sapiens.GRCh38.112.gtf.gz',outdir = './result/')

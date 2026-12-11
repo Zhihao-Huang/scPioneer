@@ -2,7 +2,7 @@
 % Please edit documentation in R/random_forest.R
 \name{predict_cell}
 \alias{predict_cell}
-\title{Predict cell types by random forest models or logistic regression}
+\title{Predict cell types by random forest models or logistic regression.}
 \usage{
 predict_cell(
   train_data,
@@ -13,17 +13,19 @@ predict_cell(
 )
 }
 \arguments{
-\item{train_data}{a cell x gene dataframe used for training, must have the same genes as test_data.}
+\item{train_data}{A data.frame (cell x gene) used for training, must have the same genes as test_data.}
 
-\item{test_data}{a new cell x gene dataframe that user wants to predict cell types.}
+\item{test_data}{A data.frame (cell x gene) to predict cell types for.}
 
-\item{label.name}{the colname with labels in train_data}
+\item{label.name}{Character. Column name containing labels in train_data.}
 
-\item{method}{Methods of prediction. Can be clm, rf_ranger, rf_rpart. Default is clm.}
+\item{method}{Character. Prediction method: "clm" (ordinal logistic regression), "rf_ranger" (random forest with ranger), or "rf_rpart" (decision tree with rpart). Default is "clm".}
+
+\item{return.model}{Logical. If TRUE, return the trained model instead of predictions. Default is FALSE.}
 }
 \value{
-A object result from stat::predict
+A prediction result object from the respective model (predict class).
 }
 \description{
-Predict cell types by random forest models or logistic regression
+Predict cell types by random forest models or logistic regression.
 }

@@ -32,17 +32,52 @@ DEG_DESeq2(
 )
 }
 \arguments{
-\item{fitType}{Parameter in function DESeq(). Either "parametric", "local", "mean", or "glmGamPoi" for the type of fitting of dispersions to the mean intensity. See estimateDispersions for description.}
+\item{object}{A Seurat object.}
 
-\item{useT}{Parameter in function DESeq(). Logical, passed to nbinomWaldTest, default is FALSE, where Wald statistics are assumed to follow a standard Normal.}
+\item{groupname}{Column name in meta.data containing two groups for DEG analysis.}
 
-\item{minReplicatesForReplace}{Parameter in function DESeq(). The minimum number of replicates required in order to use replaceOutliers on a sample. If there are samples with so many replicates, the model will be refit after these replacing outliers, flagged by Cook's distance. Set to Inf in order to never replace outliers. It set to Inf for fitType="glmGamPoi".}
+\item{ident.1}{One cluster/group in groupname.}
 
-\item{minmu}{Lower bound on the estimated count for fitting gene-wise dispersion and for usage with nbinomWaldTest and nbinomLRT. If fitType="glmGamPoi", then 1e-6 will be used (as this fitType is optimized for single cell data, where a lower minmu is recommended), otherwise the default value as evaluated on bulk datasets is 0.5.}
+\item{ident.2}{Another cluster/group in groupname.}
 
-\item{...}{Parameter to GetAssayData.}
+\item{batchname}{Character vector of column names in meta.data to include as batch/covariate effects (default NULL).}
 
-\item{test}{Likelihood ratio test (LRT) or Wald test.}
+\item{assay}{Assay to pull count data from (default "RNA").}
+
+\item{min.pct}{Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).}
+
+\item{logfc.threshold}{Minimum absolute log2 fold-change value for filtering (default 0).}
+
+\item{filtergene.rowSums}{Minimum row sum of counts for filtering genes (default 0).}
+
+\item{test.method}{Testing method: "LRT" (likelihood ratio test) or "Wald" (Wald test).}
+
+\item{fitType}{Type of fitting of dispersions to the mean intensity. One of "parametric", "local", "mean", or "glmGamPoi". Default "glmGamPoi".}
+
+\item{useT}{Logical, passed to \code{nbinomWaldTest}. If FALSE (default), Wald statistics follow a standard Normal.}
+
+\item{minReplicatesForReplace}{Minimum number of replicates required to use replaceOutliers. Set to Inf (default) to never replace outliers.}
+
+\item{calucateSumFactors}{Logical, whether to calculate size factors using \code{scran::computeSumFactors} (default FALSE).}
+
+\item{minmu}{Lower bound on estimated count for dispersion fitting. Default 1e-6 for "glmGamPoi", 0.5 otherwise.}
+
+\item{adjust.method}{Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none". Default "BH".}
+
+\item{parallel}{Logical, whether to use parallel processing (default FALSE).}
+
+\item{n.cores}{Integer, number of cores for parallel processing (default 4).}
+
+\item{alpha}{Significance threshold for independent filtering (default 0.9999).}
+
+\item{cooksCutoff}{Cutoff for Cook's distance outlier replacement. Inf (default) means no outlier replacement.}
+
+\item{independentFiltering}{Logical, whether to perform independent filtering (default FALSE).}
+
+\item{...}{Parameters passed to \code{GetAssayData}.}
+}
+\value{
+A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
 }
 \description{
 Pairwise DEG using DEseq2 adjusted for single-cell data.

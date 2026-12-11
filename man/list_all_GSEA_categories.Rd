@@ -2,10 +2,14 @@
 % Please edit documentation in R/pathway_enrichment.R
 \name{list_all_GSEA_categories}
 \alias{list_all_GSEA_categories}
-\title{List of all category in MsigDB.}
+\title{List all categories available in MSigDB.}
 \usage{
 list_all_GSEA_categories()
 }
+\value{
+A data.frame with columns: category (MSigDB category code),
+  sub_category (sub-class abbreviations), and genesets (description of each category).
+}
 \description{
-List of all category in MsigDB.
+List all categories available in MSigDB.
 }

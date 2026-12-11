@@ -2,7 +2,7 @@
 % Please edit documentation in R/tissue_similar.R
 \name{permutation_test_tissue}
 \alias{permutation_test_tissue}
-\title{Permutation test by shuffling tissue labels.}
+\title{Permutation test for tissue assignment significance.}
 \usage{
 permutation_test_tissue(
   object,
@@ -17,6 +17,32 @@ permutation_test_tissue(
   n.core = 4
 )
 }
+\arguments{
+\item{object}{A Seurat object with meta.data.}
+
+\item{tissue_colnames}{Character. Column name for tissue labels.}
+
+\item{query_group}{Character. Query tissue label.}
+
+\item{pcamat}{Matrix. PCA embeddings of all cells.}
+
+\item{k.out}{List. KNN output from \code{run_queryknn}.}
+
+\item{k}{Integer. Number of nearest neighbors. Default is 30.}
+
+\item{seed}{Integer. Random seed. Default is 123.}
+
+\item{n.perm}{Integer. Number of permutations. Default is 1000.}
+
+\item{pval.cutoff}{Numeric. Significance threshold. Default is 0.05.}
+
+\item{n.core}{Integer. Number of cores for parallel processing. Default is 4.}
+}
+\value{
+A list with \code{net_pos} (binary matrix of significant connections)
+  and \code{pvalmat} (matrix of permutation p-values).
+}
 \description{
-Permutation test by shuffling tissue labels.
+Shuffles tissue labels and recomputes nearest-neighbor assignments to
+assess the statistical significance of observed tissue-cell connections.
 }

@@ -4,8 +4,20 @@ pos_pct <- function(x) {
 fold_change <- function(x, y, epsilon = 0.001){
   (mean(x) + epsilon) / (mean(y) + epsilon)
 }
-#' Find pair DEG.
-#'@export
+#' Find pairwise differentially expressed genes between two groups
+#'
+#' Performs pairwise differential expression testing between two groups of cells
+#' using t-test or Wilcoxon rank-sum test. Returns a tidy data.frame with gene-level statistics.
+#'
+#' @param seurat A Seurat object.
+#' @param ident.1 First identity class (the "positive" group).
+#' @param ident.2 Second identity class. If NULL, all other cells are used as comparison.
+#' @param group.by Column name in meta.data specifying grouping variable. Default NULL (uses Idents).
+#' @param slot.use Slot to extract expression data from. Default "data".
+#' @param assay Assay to use. Default "RNA".
+#' @param test.use Statistical test: "t" (t-test) or "wilcox" (Wilcoxon rank-sum). Default "t".
+#' @return A data.frame with columns: gene, pct.1, pct.2, avg_logFC, p_val, p_val_adj.
+#' @export
 pairwisede <- function(seurat, ident.1=NULL, ident.2=NULL, group.by=NULL, slot.use = "data", assay = "RNA",
                        test.use="t"){
   if (is.null(group.by)) {
@@ -37,12 +49,18 @@ pairwisede <- function(seurat, ident.1=NULL, ident.2=NULL, group.by=NULL, slot.u
     p_val_adj = p.adjust(p_val, method = "fdr")
   )
 }
-#' Find different expression genes.
+#' Find differentially expressed genes for all clusters
 #'
-#' @return A dataframe of markers list.
+#' Iterates through all identity classes and performs pairwise DE testing for each
+#' cluster vs all other cells. Wraps \code{pairwisede} with parallel execution.
+#'
+#' @param seurat A Seurat object.
+#' @param group.by Column name in meta.data for grouping. Default NULL (uses Idents).
+#' @param BPPARAM A BiocParallelParam object for parallel execution. Default SerialParam().
+#' @param ... Additional arguments passed to \code{pairwisede}.
+#' @return A named list of data.frames, one per cluster, with columns: gene, pct.1, pct.2, avg_logFC, p_val, p_val_adj.
 #' @examples
 #' data('pbmc')
-#' pbmc@@meta.data$Group <- Idents(pbmc)
 #' markers <- allde(seurat=pbmc, group.by="Annotation", BPPARAM=MulticoreParam(12))
 #' @export
 allde <- function(seurat, group.by=NULL, BPPARAM=SerialParam(), ...){
@@ -87,163 +105,26 @@ signDE <- function(seurat, group.by=NULL, BPPARAM=SerialParam(), min.pct = 0.25,
 
 
 
-#' Check whether there is special symbol in names of cell barcode or annotation to avoid error.
+#' Running DEG of all clusters using limma
 #'
-#' @param celltype A vector, can be barcode or annotation.
+#' For each cluster, cells are compared with cells from all other clusters using
+#' linear modeling with limma. Supports batch effect correction and parallel execution.
 #'
-#' @export
-check_replace_name <- function(celltype, pattern = NULL, replacement = NULL, fixed = F) {
-  # user pattern
-  if (!is.null(pattern) & !is.null(replacement)) {
-    if (any(grepl(pattern = pattern, x = celltype, fixed = fixed))) {
-      warning(paste0("Feature names cannot have characters (",pattern,"), replacing with ampersand (",replacement,")"),
-              call. = FALSE, immediate. = TRUE)
-      celltype <- gsub(pattern = pattern, replacement = replacement,
-                       x = celltype, fixed = fixed)
-      
-    }
-  }
-  return(celltype)
-}
-
-#' Pairwise DEG using limma-trend
-#' # citation: https://ucdavis-bioinformatics-training.github.io/2019-single-cell-RNA-sequencing-Workshop-UCD_UCSF/scrnaseq_analysis/scRNA_Workshop-PART6.html
-#' 
-#' @param ... Parameter to GetAssayData.
-#' @examples
-#' DEG <- DEG_limma_trend(pbmc, 'Annotation', ident.1 = 'Memory CD4 T', ident.2 = 'Naive CD4 T')
-#' # includes random effects
-#' pbmc$batch <- c(rep('sample1',1000), rep('sample2',1000),rep('sample3',638))
-#' DEG <- DEG_limma_trend(pbmc, 'Annotation', ident.1 = 'Memory CD4 T', ident.2 = 'Naive CD4 T', batch.colname = 'batch')
-#' @export
-DEG_limma_trend <- function(object, group.colname, ident.1, ident.2,  
-                      batch.colname = NULL, min.cell = 1,
-                      calcNormFactors = F, max.cpm.cut.off = 1, 
-                      prior.count = 2,
-                      duplicateCorrelation.name = NULL, 
-                      trend = F,
-                      sort.by = "P",...) {
-  if (calcNormFactors) {
-    counts <- as.matrix(GetAssayData(object, slot = 'counts', assay = 'RNA'))
-    #Create DGEList object
-    d0 <- DGEList(counts)
-    #2. Preprocessing Calculate normalization factors
-    d0 <- calcNormFactors(d0)
-    #Filter low-expressed genes
-    drop <- apply(cpm(d0), 1, max) < max.cpm.cut.off
-    d <- d0[!drop,] 
-    expr <- cpm(d, log=TRUE, prior.count = prior.count)
-  }else{
-    # Filter out genes that are less than min.cell for every cell in the object.
-    expr <- as.matrix(GetAssayData(object,...))
-    bad <- rowSums(expr) < min.cell
-    expr <- expr[!bad,]
-  }
-  object$group.colname <- object@meta.data[,group.colname]
-  object$group.colname <- as.vector(object$group.colname)
-  object$group.colname <- check_replace_name(object$group.colname,
-                                               '\\+| ',  '.', fixed = F)
-  ident.1.adj <- check_replace_name(ident.1, '\\+| ',  '.', fixed = F)
-  ident.2.adj <- check_replace_name(ident.2, '\\+| ',  '.', fixed = F)
-  if (is.null(batch.colname)) {
-    mm <- model.matrix(~0 + group.colname, data = object@meta.data)
-  }else{
-    object$batch.colname <- object@meta.data[,batch.colname]
-    object$batch.colname <- as.vector(object$batch.colname)
-    object$batch.colname <- check_replace_name(object$batch.colname,
-                                                 '\\+| ',  '.', fixed = F)
-    mm <- model.matrix(~0 + group.colname + batch.colname, data = object@meta.data)
-  }
-  if (!is.null(duplicateCorrelation.name)) {
-    object$dupC.name <- object@meta.data[,duplicateCorrelation.name]
-    object$dupC.name <- as.vector(object$dupC.name)
-    object$dupC.name <- check_replace_name(object$dupC.name,
-                                               '\\+| ',  '.', fixed = F)
-    corfit <- duplicateCorrelation(expr, mm, block=object$dupC.name)
-    fit <- lmFit(expr, mm, block=object$dupC.name, correlation=corfit$consensus)
-  }else{
-    fit <- lmFit(expr, mm)
-  }
-  x <- paste0('group.colname', ident.1.adj,' - ', 'group.colname', ident.2.adj)
-  contr <- makeContrasts(contrasts = x, levels = colnames(coef(fit)))
-  DEG <- contrasts.fit(fit, contrasts = contr)
-  DEG <- eBayes(DEG, trend=trend)
-  top.table <- topTable(DEG, sort.by = sort.by, n = Inf)
-  top.table$gene <- rownames(top.table)
-  top.table$cluster <- ident.1
-  top.table$cluster[top.table$logFC < 0] <- ident.2
-  return(top.table)
-}
-#' Pairwise DEG using limma-voom
-#' 
-#' @param ... Parameter to GetAssayData.
-#' @examples
-#' DEG <- DEG_limma_voom(pbmc, 'Annotation', ident.1 = 'Memory CD4 T', ident.2 = 'Naive CD4 T')
-#' # includes random effects
-#' pbmc$batch <- c(rep('sample1',1000), rep('sample2',1000),rep('sample3',638))
-#' DEG <- DEG_limma_voom(pbmc, 'Annotation', ident.1 = 'Memory CD4 T', ident.2 = 'Naive CD4 T', batch.colname = 'batch')
-#' @export
-DEG_limma_voom <- function(object, group.colname, ident.1, ident.2,  
-                      batch.colname = NULL, max.cpm.cut.off = 1,
-                      duplicateCorrelation.name = NULL, 
-                      ...) {
-  counts <- as.matrix(GetAssayData(object, slot = 'counts', assay = 'RNA'))
-  #Create DGEList object
-  d0 <- DGEList(counts)
-  #2. Preprocessing Calculate normalization factors
-  d0 <- calcNormFactors(d0)
-  #Filter low-expressed genes
-  drop <- apply(cpm(d0), 1, max) < max.cpm.cut.off
-  DEGobject <- d0[!drop,] 
-  
-  object$group.colname <- object@meta.data[,group.colname]
-  object$group.colname <- as.vector(object$group.colname)
-  object$group.colname <- check_replace_name(object$group.colname,
-                                             '\\+| ',  '.', fixed = F)
-  ident.1.adj <- check_replace_name(ident.1, '\\+| ',  '.', fixed = F)
-  ident.2.adj <- check_replace_name(ident.2, '\\+| ',  '.', fixed = F)
-  if (is.null(batch.colname)) {
-    mm <- model.matrix(~0 + group.colname, data = object@meta.data)
-  }else{
-    object$batch.colname <- object@meta.data[,batch.colname]
-    object$batch.colname <- as.vector(object$batch.colname)
-    object$batch.colname <- check_replace_name(object$batch.colname,
-                                               '\\+| ',  '.', fixed = F)
-    mm <- model.matrix(~0 + group.colname + batch.colname, data = object@meta.data)
-  }
-  if (!is.null(duplicateCorrelation.name)) {
-    object$dupC.name <- object@meta.data[,duplicateCorrelation.name]
-    object$dupC.name <- as.vector(object$dupC.name)
-    object$dupC.name <- check_replace_name(object$dupC.name,
-                                           '\\+| ',  '.', fixed = F)
-    corfit <- duplicateCorrelation(expr, mm, block=object$dupC.name)
-    y <- voom(DEGobject, mm, plot = T)
-    fit <- lmFit(y, mm, block=object$dupC.name, correlation=corfit$consensus)
-  }else{
-    y <- voom(DEGobject, mm, plot = T)
-    fit <- lmFit(y, mm) 
-  }
-   
-  x <- paste0('group.colname', ident.1.adj,' - ', 'group.colname', ident.2.adj)
-  contr <- makeContrasts(contrasts = x, levels = colnames(coef(fit)))
-  DEG <- contrasts.fit(fit, contrasts = contr)
-  DEG <- eBayes(DEG)
-  top.table <- topTable(DEG, sort.by = "P", n = Inf)
-  top.table$gene <- rownames(top.table)
-  top.table$cluster <- ident.1
-  top.table$cluster[top.table$logFC < 0] <- ident.2
-  return(top.table)
-}
-#' Running DEG of all clusters using limma. For each cluster, 
-#' cells are compared with cells from all other clusters.
-#' 
-#' @param ... Parameter to GetAssayData.
+#' @param object A Seurat object.
+#' @param group.colname Column name in meta.data specifying grouping variable.
+#' @param only.pos Logical. If TRUE, only return genes with positive logFC. Default TRUE.
+#' @param logFC.threhold Minimum absolute log2 fold change threshold. Default 0.25.
+#' @param adj.P.Val Adjusted p-value cutoff. Default 1 (no filtering).
+#' @param batch.colname Column name for batch covariate. Default NULL.
+#' @param n.cores Number of cores for parallel processing. Default 4.
+#' @param ... Additional arguments passed to GetAssayData.
+#' @return A data.frame with DEG results including gene, logFC, adj.P.Val, and cluster columns.
 #' @examples
 #' # includes random effects
 #' pbmc$batch <- c(rep('sample1',1000), rep('sample2',1000),rep('sample3',638))
 #' DEG <- DEG_All_limma(pbmc, 'Annotation', batch.colname = 'batch', n.cores = 8)
 #' @export
-DEG_All_limma <- function(object, group.colname, only.pos = T, 
+DEG_All_limma <- function(object, group.colname, only.pos = T,
                           logFC.threhold = 0.25, adj.P.Val = 1,
                           batch.colname = NULL, n.cores = 4, ...) {
   expr <- GetAssayData(object,...)
@@ -305,6 +186,14 @@ DEG_All_limma <- function(object, group.colname, only.pos = T,
 #' MASTdf <- DEG_MAST_RE(subs4, 'Annotation', ident.1 = 'CD14+ Mono', ident.2 = 'FCGR3A+ Mono', batch.colname = 'batch',freq_expressed = 0.2)
 #' MASTdf <- MASTdf[MASTdf$FDR < 0.05 & MASTdf$avg_logFC > 0.15,]
 #' @export
+#' @param object A Seurat object.
+#' @param group.colname Character. Column name in meta.data defining groups.
+#' @param ident.1 Character. First group identity to compare.
+#' @param ident.2 Character. Second group identity to compare.
+#' @param batch.colname Character. Column name in meta.data with batch labels.
+#' @param freq_expressed Parameter passed to the underlying implementation.
+#' @param adjust.p.method Parameter passed to the underlying implementation.
+#' @param Adaptive_thres Parameter passed to the underlying implementation.
 DEG_MAST_RE <- function(object, group.colname, ident.1, ident.2,  
                         batch.colname = NULL, freq_expressed = 0.1,
                         adjust.p.method = 'fdr',
@@ -390,6 +279,13 @@ DEG_MAST_RE <- function(object, group.colname, ident.1, ident.2,
 #' MASTdf <- DEG_MAST_RE(subs4, 'Annotation', ident.1 = 'CD14+ Mono', ident.2 = 'FCGR3A+ Mono', batch.colname = 'batch',freq_expressed = 0.2)
 #' MASTdf <- MASTdf[MASTdf$FDR < 0.05 & MASTdf$avg_logFC > 0.15,]
 #' @export
+#' @param object A Seurat object.
+#' @param group.colname Character. Column name in meta.data defining groups.
+#' @param ident.1 Character. First group identity to compare.
+#' @param ident.2 Character. Second group identity to compare.
+#' @param batch.colname Character. Column name in meta.data with batch labels.
+#' @param min.ave.counts Numeric. Threshold passed to the underlying function.
+#' @param adjust.p.method Parameter passed to the underlying implementation.
 DEG_glmmTMB <- function(object, group.colname, ident.1, ident.2,  
                      batch.colname = NULL, min.ave.counts = 3,
                      adjust.p.method = 'fdr') {
@@ -436,6 +332,16 @@ DEG_glmmTMB <- function(object, group.colname, ident.1, ident.2,
 #' DEGlist <- DEG_group(subs4, groupname = 'Annotation',test.use = 'limma-trend')
 #' DEGlist <- DEG_group(subs4, groupname = 'Annotation',test.use = 'limma-trend',batch.colname = 'batch')
 #' @export
+#' @param object A Seurat object.
+#' @param groupname Character. Column name in meta.data defining groups.
+#' @param test.use Parameter passed to the underlying implementation.
+#' @param min.pct Numeric. Minimum fraction of cells expressing a gene.
+#' @param logfc.threshold Numeric. Minimum absolute log2 fold change.
+#' @param batch.colname Character. Column name in meta.data with batch labels (used by limma).
+#' @param min.cell.num Integer. Minimum number of cells per group.
+#' @param g.cores Parameter passed to the underlying implementation.
+#' @param save.path Character. Path to a file or directory.
+#' @param annotation Character. Column name in meta.data with cell-type labels.
 DEG_group <- function (object, groupname,test.use = c("wilcox","t","MAST","DESeq2",
                                                       "limma-trend","limma-voom",
                                                       "MAST_RE","glmmTMB"),
@@ -605,6 +511,15 @@ DEG_group <- function (object, groupname,test.use = c("wilcox","t","MAST","DESeq
 #' openxlsx::write.xlsx(DEGlist, file = './DEG_groups_per_celltype.xlsx')
 #' 
 #' @export
+#' @param object A Seurat object.
+#' @param celltype Character. Cell type name to analyse.
+#' @param group Character. Column name in meta.data defining groups.
+#' @param test.use Parameter passed to the underlying implementation.
+#' @param min.pct Numeric. Minimum fraction of cells expressing a gene.
+#' @param logfc.threshold Numeric. Minimum absolute log2 fold change.
+#' @param adj.P.Val Parameter passed to the underlying implementation.
+#' @param batch.colname Character. Column name in meta.data with batch labels.
+#' @param mc.cores Integer. Number of cores for parallel processing.
 DEG_group_per_celltype <- function (object, celltype, group, test.use = "wilcox", 
                                     min.pct = 0.25, logfc.threshold = 0.2, 
                                     adj.P.Val = 1,
@@ -648,6 +563,17 @@ DEG_group_per_celltype <- function (object, celltype, group, test.use = "wilcox"
 #' MASTdf <- DEG_MAST(subs4, 'Annotation', ident.1 = 'CD14+ Mono', ident.2 = 'FCGR3A+ Mono', covariates = 'batch',freq_expressed = 0.2)
 #' MASTdf <- MASTdf[MASTdf$FDR < 0.05 & MASTdf$avg_logFC > 0.15,]
 #' @export
+#' @param object A Seurat object.
+#' @param group.colname Character. Column name in meta.data defining groups.
+#' @param ident.1 Character. First group identity to compare.
+#' @param ident.2 Character. Second group identity to compare.
+#' @param assay Character. Name of the Seurat assay to use.
+#' @param covariates Parameter passed to the underlying implementation.
+#' @param freq_expressed Parameter passed to the underlying implementation.
+#' @param method Parameter passed to the underlying implementation.
+#' @param ebayes Parameter passed to the underlying implementation.
+#' @param adjust.p.method Parameter passed to the underlying implementation.
+#' @param Adaptive_thres Parameter passed to the underlying implementation.
 DEG_MAST_RE2 <- function(object, group.colname, ident.1, ident.2,  
                      assay = 'RNA',
                      covariates = NULL, freq_expressed = 0.1,

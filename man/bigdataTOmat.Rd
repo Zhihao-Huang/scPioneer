@@ -2,7 +2,7 @@
 % Please edit documentation in R/others.R
 \name{bigdataTOmat}
 \alias{bigdataTOmat}
-\title{In order to avoid memory problem, Convert large dgCMatrix to Matrix by separation.}
+\title{Convert large dgCMatrix to Matrix by separation to avoid memory problems.}
 \usage{
 bigdataTOmat(
   bigdata,
@@ -11,6 +11,18 @@ bigdataTOmat(
   as.type = c("matrix", "TsparseMatrix", "dgCMatrix")
 )
 }
+\arguments{
+\item{bigdata}{A large matrix (dgCMatrix or Matrix) to convert.}
+
+\item{min_num}{Integer. Minimum number of columns per chunk for matrix conversion. Default is 10000.}
+
+\item{transpose}{Logical. If TRUE, transpose the matrix before conversion. Default is FALSE.}
+
+\item{as.type}{Character. Target matrix type: "matrix", "TsparseMatrix", or "dgCMatrix". Default is "matrix".}
+}
+\value{
+A matrix of the specified type.
+}
 \description{
-In order to avoid memory problem, Convert large dgCMatrix to Matrix by separation.
+Convert large dgCMatrix to Matrix by separation to avoid memory problems.
 }

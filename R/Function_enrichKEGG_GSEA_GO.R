@@ -1,126 +1,30 @@
-# clusterProfiler in R 4.3.1 
-# source activate easylook
+# clusterProfiler-based Gene Set Enrichment Analysis
+# These functions provide GSEA and KEGG pathway analysis using clusterProfiler and fgsea.
+# Functions prefixed with 'cluster' use clusterProfiler; run_GSEA uses fgsea.
 
-library(clusterProfiler)
-library(dplyr)
-# over-representation analysis (ORA)
-
-#' GO over-representation analysis
-#' 
-#' @export
-clusterGO <- function (markerlist, 
-                       gene_colname = 'gene', cluster_colname = 'cluster',
-                       log2FC_colname = 'avg_log2FC',
-                       use.top.marker = 100, filter.gene.pattern = NULL, 
-                       ont = "BP", pAdjustMethod = "BH", pvalueCutoff = 0.05, qvalueCutoff = 0.2, 
-                       geneType = "SYMBOL", OrgDb = "org.Hs.eg.db", n.cores = 1, 
-                       ...) 
-{
-  markerlist <- markerlist[,c(gene_colname, cluster_colname, log2FC_colname)]
-  colnames(markerlist) <- c('gene','cluster','avg_log2FC')
-  if (!is.null(filter.gene.pattern)) {
-    topn <- markerlist %>% filter(!grepl(filter.gene.pattern, 
-                                         markerlist$gene)) %>% group_by(cluster) %>% top_n(n = use.top.marker, 
-                                                                                           wt = avg_log2FC)
-  }
-  else {
-    topn <- markerlist %>% group_by(cluster) %>% top_n(n = use.top.marker, 
-                                                       wt = avg_log2FC)
-  }
-  GOlist <- parallel::mclapply(unique(topn$cluster), function(t) {
-    markers <- topn$gene[topn$cluster == t]
-    eg <- clusterProfiler::bitr(markers, fromType = "SYMBOL", 
-                                toType = c("ENTREZID", "ENSEMBL",'SYMBOL'), OrgDb = OrgDb)
-    #genelist <- unique(eg[, geneType])
-    genelist <- markers
-    cluster0_markers_go <- clusterProfiler::enrichGO(genelist, 
-                                                     OrgDb = OrgDb, ont = ont, pAdjustMethod = pAdjustMethod, 
-                                                     pvalueCutoff = pvalueCutoff, qvalueCutoff = qvalueCutoff, 
-                                                     keyType = geneType,...)
-    df <- as.data.frame(cluster0_markers_go)
-    if (nrow(df) == 0) {
-      message(paste0("Warning: NO significant GO term found for cluster: ", 
-                     t))
-      df <- as.data.frame(matrix(nrow = nrow(df), ncol = ncol(df) + 
-                                   1, dimnames = list(NULL, c(colnames(df), "celltype"))))
-    }
-    else {
-      df$celltype <- t
-    }
-    #for (i in 1:nrow(df)) {
-    #  geneset <- strsplit(df$geneID[i],'/')[[1]]
-    #  df$geneID[i] <- paste(eg[eg$ENTREZID %in% geneset, 'SYMBOL'], collapse = '/')
-    #}
-    df
-  }, mc.cores = n.cores)
-  names(GOlist) <- unique(topn$cluster)
-  GOmat <- do.call(rbind, GOlist)
-  return(GOmat)
-}
-
-#' KEGG pathway over-representation analysis
-#' 
-#' @export
-clusterKEGG <- function (markerlist, 
-                       gene_colname = 'gene', 
-                       log2FC_colname = 'avg_log2FC', cluster_colname = 'cluster',
-                       use.top.marker = 100,
-                       log2FC_cutoff = 0.2,
-                       filter.gene.pattern = NULL, 
-                       geneType = "SYMBOL", OrgDb = "org.Hs.eg.db", 
-                       organism = "hsa", keyType = "kegg", 
-                       pvalueCutoff = 0.05,pAdjustMethod = "BH", minGSSize = 10, maxGSSize = 500,
-                       qvalueCutoff = 0.2, use_internal_data = FALSE,
-                       n.cores = 1,
-                       ...) 
-{
-  markerlist <- markerlist[,c(gene_colname, log2FC_colname,cluster_colname)]
-  colnames(markerlist) <- c('gene','avg_log2FC','cluster')
-  if (!is.null(filter.gene.pattern)) {
-    topn <- markerlist %>% group_by(cluster) %>% filter(!grepl(filter.gene.pattern, 
-                                         markerlist$gene)) %>% filter(abs(avg_log2FC) > log2FC_cutoff) %>% 
-      top_n(n = use.top.marker, wt = avg_log2FC)
-  }else{
-    topn <- markerlist %>% group_by(cluster) %>% filter(abs(avg_log2FC) > log2FC_cutoff) %>% 
-      top_n(n = use.top.marker, wt = avg_log2FC)
-  }
-  print(head(topn))
-  KEGGlist <- parallel::mclapply(unique(topn$cluster), function(t) {
-    markers <- topn$gene[topn$cluster == t]
-    eg <- clusterProfiler::bitr(markers, fromType = "SYMBOL", 
-                                toType = c("ENTREZID", "ENSEMBL",'SYMBOL'), OrgDb = OrgDb)
-    genelist <- as.vector(eg[, 'ENTREZID'])
-    cluster0_markers_kegg <- clusterProfiler::enrichKEGG(genelist, pAdjustMethod = pAdjustMethod, 
-                                                       pvalueCutoff = pvalueCutoff, qvalueCutoff = qvalueCutoff, 
-                                                       keyType = keyType,organism = organism,
-                                                       minGSSize = minGSSize, maxGSSize = maxGSSize,
-                                                       use_internal_data = use_internal_data, ...)
-    df <- as.data.frame(cluster0_markers_kegg)
-    if (nrow(df) == 0) {
-      message(paste0("Warning: NO significant KEGG pathway found for cluster: ", 
-                     t))
-      df <- as.data.frame(matrix(nrow = nrow(df), ncol = ncol(df) + 
-                                   1, dimnames = list(NULL, c(colnames(df), "celltype"))))
-    }
-    else {
-      df$celltype <- t
-    }
-    df
-  }, mc.cores = n.cores)
-  names(KEGGlist) <- unique(topn$cluster)
-  KEGGmat <- do.call(rbind, KEGGlist)
- 
-  for (i in 1:nrow(KEGGmat)) {
-    geneset <- strsplit(KEGGmat$geneID[i],'/')[[1]]
-    eg <- clusterProfiler::bitr(geneset, fromType = "ENTREZID", 
-                                toType = c("ENTREZID", "ENSEMBL",'SYMBOL'), OrgDb = OrgDb)
-    KEGGmat$geneID[i] <- paste(eg[eg$ENTREZID %in% geneset, 'SYMBOL'], collapse = '/')
-  }
-  return(KEGGmat)
-}
-
-#'  Gene set enrichment analysis
-#' 
+#' Gene set enrichment analysis using clusterProfiler::gseKEGG
+#'
+#' Runs KEGG gene set enrichment analysis (GSEA) on marker lists using clusterProfiler.
+#' Converts gene symbols to ENTREZ IDs, performs GSEA, and maps results back to symbols.
+#'
+#' @param markerlist Data frame with gene symbols and log2 fold changes.
+#' @param gene_colname Column name for gene symbols in markerlist. Default "gene".
+#' @param log2FC_colname Column name for log2 fold changes. Default "avg_log2FC".
+#' @param filter.gene.pattern Regex pattern to filter genes. Default NULL.
+#' @param geneType Gene type for bitr conversion. Default "SYMBOL".
+#' @param OrgDb Organism database. Default "org.Hs.eg.db".
+#' @param organism KEGG organism code. Default "hsa".
+#' @param minGSSize Minimum gene set size. Default 10.
+#' @param maxGSSize Maximum gene set size. Default 500.
+#' @param pvalueCutoff P-value cutoff. Default 0.05.
+#' @param pAdjustMethod P-value adjustment method. Default "BH".
+#' @param verbose Print progress messages. Default TRUE.
+#' @param seed Random seed for reproducibility. Default FALSE.
+#' @param return.gsea_obj Return gseaResult object instead of data.frame. Default FALSE.
+#' @param by GSEA method, "fgsea" or "DOSE". Default "fgsea".
+#' @param ... Additional parameters passed to clusterProfiler::gseKEGG.
+#'
+#' @return Data frame with KEGG GSEA results, or gseaResult object if return.gsea_obj=TRUE.
 #' @export
 clusterGseKEGG <- function (markerlist, 
                          gene_colname = 'gene', 
@@ -183,8 +87,31 @@ clusterGseKEGG <- function (markerlist,
   return(df)
 }
 
-#'  Gene set enrichment analysis
-#' 
+#' Gene-Disease GSEA using DOSE::gseDO
+#'
+#' Runs Disease Ontology GSEA (HDO/HPO/MPO) on marker lists using DOSE.
+#' Converts gene symbols to ENTREZ IDs and runs over-representation test.
+#'
+#' @param markerlist Data frame with gene symbols and log2 fold changes.
+#' @param gene_colname Column name for gene symbols. Default "gene".
+#' @param log2FC_colname Column name for log2 fold changes. Default "avg_log2FC".
+#' @param filter.gene.pattern Regex pattern to filter genes. Default NULL.
+#' @param geneType Gene type for bitr conversion. Default "SYMBOL".
+#' @param OrgDb Organism database. Default "org.Hs.eg.db".
+#' @param ont Disease ontology: "HDO", "HPO", or "MPO". Default "HDO".
+#' @param organism Species: "hsa" or "mmu". Default "hsa".
+#' @param exponent Weight exponent. Default 1.
+#' @param minGSSize Minimum gene set size. Default 10.
+#' @param maxGSSize Maximum gene set size. Default 500.
+#' @param pvalueCutoff P-value cutoff. Default 0.05.
+#' @param pAdjustMethod P-value adjustment method. Default "BH".
+#' @param verbose Print progress messages. Default TRUE.
+#' @param seed Random seed. Default FALSE.
+#' @param return.gsea_obj Return gseaResult object. Default FALSE.
+#' @param by GSEA method. Default "fgsea".
+#' @param ... Additional parameters to DOSE::gseDO.
+#'
+#' @return Data frame with disease ontology enrichment results.
 #' @export
 clusterGSEA <- function (markerlist, 
                          gene_colname = 'gene', 
@@ -254,8 +181,28 @@ clusterGSEA <- function (markerlist,
   return(df)
 }
 
-#'  Gene set enrichment analysis
-#' 
+#' Reactome pathway GSEA using fgsea
+#'
+#' Runs Reactome pathway enrichment analysis using the fgsea algorithm.
+#' Converts gene symbols to ENTREZ IDs, runs fgsea against Reactome pathways,
+#' and optionally collapses redundant pathways and converts leading edge genes to symbols.
+#'
+#' @param markerlist Data frame with gene symbols and log2 fold changes.
+#' @param gene_colname Column name for gene symbols. Default "gene".
+#' @param log2FC_colname Column name for log2 fold changes. Default "avg_log2FC".
+#' @param filter.gene.pattern Regex pattern to filter genes. Default NULL.
+#' @param geneType Gene type for bitr conversion. Default "SYMBOL".
+#' @param OrgDb Organism database. Default "org.Hs.eg.db".
+#' @param eps Boundary for p-value calculation. Default 1e-10.
+#' @param minSize Minimum pathway size. Default 15.
+#' @param maxSize Maximum pathway size. Default 500.
+#' @param return.gsea_obj Return data.table instead of data.frame. Default TRUE.
+#' @param return.symbol Convert leading edge ENTREZ IDs to symbols. Default TRUE.
+#' @param reduce.pathways Collapse redundant pathways. Default FALSE.
+#' @param padj.cutoff Adjusted p-value cutoff for filtering results. Default 0.05.
+#' @param ... Additional parameters passed to fgsea::fgsea.
+#'
+#' @return Data frame or data.table with Reactome pathway enrichment results.
 #' @export
 run_GSEA <- function (markerlist, 
                      gene_colname = 'gene', 

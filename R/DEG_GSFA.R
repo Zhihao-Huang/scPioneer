@@ -1,19 +1,27 @@
-#' DEG using GSFA
-#' 
-#' @param K Number of factors to use in the model
-#' @param prior_type Type of sparse prior used on gene weights, 
-#' can be "mixture_normal" or "spike_slab", "mixture_normal" sometimes works better in inducing sparsity.
-#' @param init.method Method to initialize the factors, can be one of "svd" (truncated SVD on ‘Y’) or "random"; description
-#' @param ... Parameter to GetAssayData.
-#' @param G_mat A binary matrix assigning sgRNA for each cell. Each cell contains a unique gRNA. 1 or 0. Column is cell.
+#' DEG using GSFA (Group Factor Analysis for Single-cell Data)
+#'
+#' @param object A Seurat object.
+#' @param G_mat A binary matrix assigning sgRNA for each cell. Rows are cells, columns are gRNAs. Each cell contains a unique gRNA (0/1 values).
+#' @param covariates Character vector of column names in meta.data for covariate correction.
+#' @param num_top_genes Integer, number of top highly variable genes to retain before fitting (default 6000).
+#' @param K Integer, number of factors to use in the model (default 20).
+#' @param prior_type Type of sparse prior used on gene weights. One of "mixture_normal" or "spike_slab" (default "mixture_normal").
+#' @param init.method Method to initialize the factors. One of "svd" (truncated SVD) or "random" (default "svd").
+#' @param niter Integer, total number of MCMC iterations (default 3000).
+#' @param used_niter Integer, number of MCMC iterations to use for inference (default 1000).
+#' @param seed Integer, random seed for reproducibility (default 14314).
+#' @param ... Parameters passed to \code{GetAssayData}.
+#'
+#' @return An object returned by \code{fit_gsfa_multivar} containing the GSFA model fit results.
+#'
 #' @examples
 #' ## source conda environment GSFA
-#' # source activate GSFA 
+#' # source activate GSFA
 #' obj <- readRDS('../data/obj_pct01_logfc01.rds')
 #' G_mat <- t(as.matrix(obj@@assays$crispr_thred@@counts))
 #' obj$Sample <- factor(obj$Sample, levels = unique(obj$Sample))
-#' fitdata <- DEG_GSFA(obj, gmat, batchname = 'Sample')
-#' 
+#' fitdata <- DEG_GSFA(obj, G_mat, covariates = 'Sample')
+#'
 #' @export
 DEG_GSFA <- function(object, G_mat, covariates, 
                      num_top_genes = 6000, 

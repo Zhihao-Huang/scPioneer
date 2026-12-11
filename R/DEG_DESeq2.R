@@ -1,13 +1,31 @@
 #' Pairwise DEG using DEseq2 adjusted for single-cell data.
 #' Refer to https://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html#recommendations-for-single-cell-analysis. https://hbctraining.github.io/DGE_workshop_salmon_online/lessons/05b_wald_test_results.html
-#' 
-#' @param test Likelihood ratio test (LRT) or Wald test.
-#' @param fitType Parameter in function DESeq(). Either "parametric", "local", "mean", or "glmGamPoi" for the type of fitting of dispersions to the mean intensity. See estimateDispersions for description.
-#' @param useT Parameter in function DESeq(). Logical, passed to nbinomWaldTest, default is FALSE, where Wald statistics are assumed to follow a standard Normal.
-#' @param minReplicatesForReplace Parameter in function DESeq(). The minimum number of replicates required in order to use replaceOutliers on a sample. If there are samples with so many replicates, the model will be refit after these replacing outliers, flagged by Cook's distance. Set to Inf in order to never replace outliers. It set to Inf for fitType="glmGamPoi".
-#' @param minmu Lower bound on the estimated count for fitting gene-wise dispersion and for usage with nbinomWaldTest and nbinomLRT. If fitType="glmGamPoi", then 1e-6 will be used (as this fitType is optimized for single cell data, where a lower minmu is recommended), otherwise the default value as evaluated on bulk datasets is 0.5.
-#' @param ... Parameter to GetAssayData.
-#' 
+#'
+#' @param object A Seurat object.
+#' @param groupname Column name in meta.data containing two groups for DEG analysis.
+#' @param ident.1 One cluster/group in groupname.
+#' @param ident.2 Another cluster/group in groupname.
+#' @param batchname Character vector of column names in meta.data to include as batch/covariate effects (default NULL).
+#' @param assay Assay to pull count data from (default "RNA").
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).
+#' @param logfc.threshold Minimum absolute log2 fold-change value for filtering (default 0).
+#' @param filtergene.rowSums Minimum row sum of counts for filtering genes (default 0).
+#' @param test.method Testing method: "LRT" (likelihood ratio test) or "Wald" (Wald test).
+#' @param fitType Type of fitting of dispersions to the mean intensity. One of "parametric", "local", "mean", or "glmGamPoi". Default "glmGamPoi".
+#' @param useT Logical, passed to \code{nbinomWaldTest}. If FALSE (default), Wald statistics follow a standard Normal.
+#' @param minReplicatesForReplace Minimum number of replicates required to use replaceOutliers. Set to Inf (default) to never replace outliers.
+#' @param calucateSumFactors Logical, whether to calculate size factors using \code{scran::computeSumFactors} (default FALSE).
+#' @param minmu Lower bound on estimated count for dispersion fitting. Default 1e-6 for "glmGamPoi", 0.5 otherwise.
+#' @param adjust.method Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none". Default "BH".
+#' @param parallel Logical, whether to use parallel processing (default FALSE).
+#' @param n.cores Integer, number of cores for parallel processing (default 4).
+#' @param alpha Significance threshold for independent filtering (default 0.9999).
+#' @param cooksCutoff Cutoff for Cook's distance outlier replacement. Inf (default) means no outlier replacement.
+#' @param independentFiltering Logical, whether to perform independent filtering (default FALSE).
+#' @param ... Parameters passed to \code{GetAssayData}.
+#'
+#' @return A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
+#'
 #' @examples
 #' pbmc <- readRDS('../data/pbmc_v4.rds')
 #' pbmc <- subset(pbmc, Annotation %in% c('B','NK'))
@@ -16,7 +34,7 @@
 #' pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 #' DEG_LRT <- DEG_DESeq2(pbmc, groupname = 'Annotation', useT = T, test.method = 'LRT', batchname  = 'batch')
 #' DEG_Wald <- DEG_DESeq2(pbmc, groupname = 'Annotation', test.method = 'Wald', parallel = T, fitType = 'parametric', batchname  = 'batch')
-#' 
+#'
 #' @export
 DEG_DESeq2 <- function(object, groupname, ident.1, ident.2,
                        batchname = NULL, assay = 'RNA',

@@ -6,6 +6,11 @@
 \usage{
 QC_MAD(SeuratS4, param)
 }
+\arguments{
+\item{SeuratS4}{A Seurat object.}
+\item{param}{List. Named list of parameters for the pipeline step.}
+}
+
 \description{
 filter cells by MAD method
 }

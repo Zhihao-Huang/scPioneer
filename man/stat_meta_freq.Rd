@@ -2,10 +2,20 @@
 % Please edit documentation in R/tissue_similar.R
 \name{stat_meta_freq}
 \alias{stat_meta_freq}
-\title{statistics of meta data. return frequency.}
+\title{Compute frequency statistics of connectivity meta data.}
 \usage{
 stat_meta_freq(df)
 }
+\arguments{
+\item{df}{A data.frame from \code{preprocess_netdata} with columns Group,
+Annotation, and Sample.}
+}
+\value{
+A data.frame with additional columns: count_g (count per
+  Group-Annotation-Sample), count_anno (count per Annotation-Sample),
+  frac (proportion), and ave (mean fraction per Annotation-Group).
+}
 \description{
-statistics of meta data. return frequency.
+Groups connected cell data by Sample, Annotation, and Group, then computes
+within-annotation fractions and averages across groups.
 }

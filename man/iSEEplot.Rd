@@ -2,15 +2,18 @@
 % Please edit documentation in R/process_data_for_shiny.R
 \name{iSEEplot}
 \alias{iSEEplot}
-\title{Visualize single cell RNA-Seq data in HTML format.}
+\title{Visualize single cell RNA-Seq data in HTML format using iSEE.}
 \usage{
 iSEEplot(data)
 }
 \arguments{
 \item{data}{A SingleCellExperiment object.}
 }
+\value{
+Opens an interactive iSEE application in the browser. No return value.
+}
 \description{
-Visualize single cell RNA-Seq data in HTML format.
+Visualize single cell RNA-Seq data in HTML format using iSEE.
 }
 \examples{
 data('pbmc')

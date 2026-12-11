@@ -2,10 +2,16 @@
 % Please edit documentation in R/PHASE1_run_Seurat_v3_QC_clustering.R
 \name{PHASE1_run_Seurat_v3_QC_clustering_param_template}
 \alias{PHASE1_run_Seurat_v3_QC_clustering_param_template}
-\title{Parameter template for PHASE1_run_Seurat_v3_QC_clustering.}
+\title{Generate default parameter template for PHASE1 QC and clustering pipeline.}
 \usage{
 PHASE1_run_Seurat_v3_QC_clustering_param_template()
 }
+\value{
+A named list with default parameter values for the Seurat v3 QC and
+  clustering pipeline.
+}
 \description{
-Parameter template for PHASE1_run_Seurat_v3_QC_clustering.
+Returns a named list of default parameters for
+\code{PHASE1_run_Seurat_v3_QC_clustering}. Users can modify entries before
+passing the list to the main function.
 }

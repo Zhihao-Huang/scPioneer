@@ -46,6 +46,10 @@ plot_count(
 \item{savedata}{path to save data.}
 
 \item{printdata}{print data.}
+
+\item{order.x.by.size}{Logical. Order x categories by group size.}
+\item{order.x.reverse}{Logical. Reverse the order of x categories.}
+\item{fill.bar.order}{Character vector. Order of the fill categories.}
 }
 \value{
 A ggplot objects (and data).

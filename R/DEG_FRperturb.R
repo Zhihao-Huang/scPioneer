@@ -1,10 +1,20 @@
-#' DEG using FR-perturb
-#' 
-#' @param num.perms specifies the number of permutations to perform for permutation testing. Default 1000. 
+#' DEG using FR-Perturb
+#'
+#' @param object A Seurat object with RNA and CRISPR assays.
+#' @param assay_crispr Character, name of the CRISPR assay (default "crispr_thred").
+#' @param workdir Character, working directory for temporary output files (default "./").
+#' @param run_FR_Perturb_script Path to the FR-Perturb Python script (default "/media/london_B/huangzh/software/FR-Perturb/run_FR_Perturb.py").
+#' @param python2use Path to the Python binary with FR-Perturb installed.
+#' @param num.perms Integer, number of permutations for permutation testing (default NULL, uses FR-Perturb default).
+#' @param covariates Character vector of column names in meta.data for confounding effect correction.
+#' @param control.prefix Character, prefix identifying control perturbations (e.g. "NTC") (default NULL).
+#'
+#' @return No return value. FR-Perturb results are written to the specified workdir.
+#'
 #' @examples
 #' hmoi <- readRDS('../data/obj_pct01_logfc01.rds')
 #' DEG_FRperturb(hmoi, assay_crispr = 'crispr_thred', workdir = "/media/london_B/huangzh/project/benchmark_perturb/TEMP/", control.prefix = 'NTC', covariates = c('percent.mt', 'Sample', 'number_positive_sgRNA'))
-#' 
+#'
 #' @export
 DEG_FRperturb <- function(object, assay_crispr = 'crispr_thred', workdir = './',
                           run_FR_Perturb_script = '/media/london_B/huangzh/software/FR-Perturb/run_FR_Perturb.py',

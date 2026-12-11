@@ -7,13 +7,16 @@
 uploaddb(cellname, markers = "_", Definite_markers = "_", author = "User")
 }
 \arguments{
-\item{cellname}{cell type name}
+\item{cellname}{Character. Name of the cell type to add.}
 
-\item{markers}{general expressing genes.}
+\item{markers}{Character vector of marker gene symbols for this cell type.}
 
-\item{Definite_markers}{specific markers of this cell type.}
+\item{Definite_markers}{Character vector of high-confidence/definitive marker genes.}
 
-\item{author}{user who uploads this data.}
+\item{author}{Character. Name of the contributor. Default "User".}
+}
+\value{
+Called for side effect (appends to database file). Prints confirmation message.
 }
 \description{
 upload marker
@@ -21,5 +24,4 @@ upload marker
 \examples{
 uploaddb('CD4+ naive T cell', markers = c('CD4','LEF1','TCF7','CCR7','SELL'),
 Definite_markers = c('CD4','CCR7'), author = 'Zhihao Huang')
-
 }

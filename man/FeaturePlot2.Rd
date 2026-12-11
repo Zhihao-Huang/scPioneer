@@ -23,14 +23,46 @@ FeaturePlot2(
 )
 }
 \arguments{
-\item{legend.position}{Vector with 2 elements. Adjust position of legend by location of x/y axis.}
+\item{object}{A Seurat object.}
+
+\item{features}{Character vector. Features/genes to plot.}
+
+\item{color}{Character vector. Custom color palette. Default is NULL (uses YlOrRd with grey).}
+
+\item{pt.size}{Numeric. Point size. Default is 1.}
+
+\item{legend.position}{Numeric vector of length 2. Position of legend by x/y coordinates. Default is c(1, 0.2).}
+
+\item{legend.key.size}{Numeric. Legend key size. Default is 0.3.}
+
+\item{legend.text.size}{Numeric. Legend text size. Default is 6.}
+
+\item{ncols}{Integer. Number of columns for wrapping plots. Default is NULL.}
+
+\item{split.by}{Character. Variable to split the plot by. Default is NULL.}
+
+\item{plot.margin}{Numeric vector of length 4. Plot margins. Default is c(0, 1, 0, 0).}
+
+\item{AI.friendly}{Logical. If TRUE, apply AI-friendly formatting. Default is FALSE.}
+
+\item{dpi}{Numeric. DPI for AI-friendly output. Default is 300.}
+
+\item{AI.script}{Character. Path to AI plotting script. Default is internal path.}
+
+\item{...}{Further arguments passed on to \code{Seurat::FeaturePlot}, e.g. \code{slot = 'scale.data'}, \code{order = TRUE}, \code{min.cutoff}, \code{max.cutoff}, \code{cols}, \code{reduction}, \code{assay}. These are forwarded for every feature, with or without \code{split.by}. \code{combine = FALSE} is accepted: the panel belonging to the feature being drawn is kept, so a single combined plot is still returned.}
+}
+\value{
+A ggplot object or patchwork of ggplot objects.
 }
 \description{
 Modified FeaturePlot, to reduce legend size, and add more colors.
+}
+\details{
+\code{slot = 'scale.data'} only holds the features that were scaled, i.e. the variable features unless \code{ScaleData()} was called with \code{features = }. If any requested gene is missing from that layer, all the requested genes are re-scaled with \code{Seurat::ScaleData()} defaults on a local copy of \code{object}, so the call still works and the supplied object is never modified. A message is emitted when this happens -- if your \code{scale.data} was built with non-default options (for example \code{vars.to.regress}), run \code{ScaleData()} yourself for those genes so the values stay comparable with the rest of the layer.
 }
 \examples{
 FeaturePlot2(object = pbmc, features = c('CD3D','CD79A','CD14','FCGR3A'))
 FeaturePlot2(object = pbmc, features = c('CD3D','CD79A','CD14','FCGR3A'),
 legend.position = c(0.9,0.2))
-
+FeaturePlot2(object = pbmc, features = 'CD3D', slot = 'scale.data')
 }

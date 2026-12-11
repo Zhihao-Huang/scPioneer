@@ -12,6 +12,9 @@ plot_pvalue(objs4, reduction = "umap")
 \item{N}{Number of cells.}
 
 \item{db}{Marker genes database for usage.}
+
+\item{objs4}{Parameter passed to the underlying implementation.}
+\item{reduction}{Character. Name of the dimensionality reduction to use.}
 }
 \value{
 ggplot object.

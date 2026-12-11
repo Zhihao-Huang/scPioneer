@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_dot.R
 \name{interaction_dotplot2}
 \alias{interaction_dotplot2}
-\title{dotplot}
+\title{Dotplot of cell-cell interaction pairs (simplified, single output)}
 \usage{
 interaction_dotplot2(
   file_m,
@@ -29,10 +29,92 @@ interaction_dotplot2(
   ...
 )
 }
+\arguments{
+\item{file_m}{A data frame from the cellphoneDB \code{means.txt} file containing mean
+expression values for each interacting pair across cell type combinations. Must include
+an \code{interacting_pair} column.}
+
+\item{file_p}{A data frame from the cellphoneDB \code{pvalues.txt} file containing
+p-values for each interacting pair across cell type combinations. Must include an
+\code{interacting_pair} column.}
+
+\item{ligandcell}{Character, ligand cell type(s) to include in the plot. If \code{NULL}
+(default), all ligand cell types in the data are used.}
+
+\item{receptorcell}{Character, receptor cell type(s) to include in the plot. If
+\code{NULL} (default) and \code{receptorcell.prefix} is also \code{NULL}, all receptor
+cell types in the data are used.}
+
+\item{receptorcell.prefix}{Character, prefix to filter receptor cell types by name.
+If provided, receptor cells matching this prefix are included. Default is \code{NULL}.}
+
+\item{only.significant}{Logical, whether to display only significant interaction pairs
+(p-value < \code{min.p.value}). Default is \code{TRUE}.}
+
+\item{min.p.value}{Numeric, p-value threshold for significance filtering when
+\code{only.significant = TRUE}. Default is 0.05.}
+
+\item{order.cells}{Character vector, custom order of cell pair labels on the x-axis.
+If \code{NULL} (default), the order in the data is used.}
+
+\item{sort.receptorcell}{Logical, whether to sort receptor cell types alphabetically.
+Default is \code{FALSE}.}
+
+\item{order.genepair.auto}{Logical, whether to automatically order gene pairs by
+receptor gene expression similarity (via \code{\link{order_receptorgene}}).
+Default is \code{FALSE}.}
+
+\item{object}{A Seurat object, required when \code{order.genepair.auto = TRUE}, for
+computing receptor gene expression ordering. Default is \code{NULL}.}
+
+\item{annotation}{Character, name of the metadata column in \code{object} containing
+cell type annotations, used when \code{order.genepair.auto = TRUE}. Default is
+\code{NULL}.}
+
+\item{order.genepair}{Character vector, custom order of interacting pairs on the
+y-axis. If \code{NULL} (default), the order in the data is used.}
+
+\item{max.cell}{Integer, maximum number of cell type pairs before the plot is split
+into two panels. Default is \code{Inf} (no splitting).}
+
+\item{return.data}{Logical, whether to return the processed data frame instead of the
+plot. Default is \code{FALSE}.}
+
+\item{save.pdf}{Character or \code{NULL}, file path to save the PDF. If \code{NULL}
+(default), no PDF is saved.}
+
+\item{scale.pt.size}{A numeric vector of three values specifying point sizes for each
+p-value significance group. Default is \code{c(0, 3, 6)}.}
+
+\item{size.axis.text}{Numeric, font size for axis tick labels. Default is 20.}
+
+\item{size.axis.text.x}{Numeric, font size for x-axis tick labels. Default is 13.}
+
+\item{size.legend.title}{Numeric, font size for legend title text. Default is 20.}
+
+\item{size.legend.text}{Numeric, font size for legend item text. Default is 20.}
+
+\item{...}{Additional arguments passed to \code{\link{order_receptorgene}} when
+\code{order.genepair.auto = TRUE}.}
+}
+\value{
+If \code{return.data = TRUE}, a data frame of processed interaction data.
+  Otherwise, a single \code{ggplot} object representing the combined dotplot.
+}
 \description{
-dotplot
+Generates a dotplot visualization of cell-cell communication from cellphoneDB results.
+Unlike \code{\link{interaction_dotplot}}, this simplified version does not iterate over
+individual ligand cells. Instead it processes all specified ligand and receptor cells
+at once and produces a single combined plot. Supports automatic gene pair ordering
+and optional PDF saving.
 }
 \examples{
-datalist <- RunCellphoneDB(object = ov_obj,annotation = 'celltype',outdir = './test')
-plist <- interaction_dotplot(datalist$mean, datalist$pval, ligandcell = 'DC',receptorcell.prefix = 'CD')
+datalist <- RunCellphoneDB(object = ov_obj, annotation = 'celltype', outdir = './test')
+p <- interaction_dotplot2(
+  datalist$mean, datalist$pval,
+  ligandcell = 'DC',
+  receptorcell.prefix = 'CD'
+)
+print(p)
+
 }

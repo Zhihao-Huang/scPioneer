@@ -2,7 +2,7 @@
 % Please edit documentation in R/seurat_process.R
 \name{stat_num}
 \alias{stat_num}
-\title{Comparing number of cell before and after filtering.}
+\title{Compare cell number and QC metrics before and after filtering.}
 \usage{
 stat_num(
   meta,
@@ -14,13 +14,40 @@ stat_num(
   str.param.list = NULL
 )
 }
+\arguments{
+\item{meta}{A data.frame of cell metadata containing at minimum columns
+\code{Sample}, \code{percent.mt}, \code{percent.ribo}, \code{nFeature_RNA},
+\code{nCount_RNA}.}
+
+\item{min_nFeature_RNA}{Integer. Minimum number of features per cell
+for filtering. Default is 200.}
+
+\item{max_nFeature_RNA}{Integer. Maximum number of features per cell.
+Default is Inf.}
+
+\item{percent.mt}{Numeric. Maximum percentage of mitochondrial reads.
+Default is 10.}
+
+\item{min.param.list}{Named list. Additional minimum thresholds for filtering
+(e.g., \code{list(nCount_RNA = 500)}).}
+
+\item{max.param.list}{Named list. Additional maximum thresholds for filtering
+(e.g., \code{list(percent.mt = 10, percent.ribo = 70)}).}
+
+\item{str.param.list}{Named list. String matching filters
+(e.g., \code{list(doublet = 'singlet')}).}
+}
+\value{
+A data.frame with per-sample raw and filtered QC statistics,
+  including cell counts and mean metric values.
+}
 \description{
-Comparing number of cell before and after filtering.
+Computes mean QC metrics (percent.mt, percent.ribo, nFeature_RNA, nCount_RNA)
+and cell counts per sample, both before and after applying filtering criteria.
 }
 \examples{
 meta <- scPioneer::meta200[,c("Sample","percent.mt", "percent.ribo","nFeature_RNA","nCount_RNA")]
 statmat <- stat_num(meta)
-statmat <- stat_num(meta, min.param.list = list(nFeature_RNA = 200,nCount_RNA = 500),
-max.param.list = list(percent.mt = 10, percent.ribo = 70))
-
+statmat <- stat_num(meta, min.param.list = list(nFeature_RNA = 200, nCount_RNA = 500),
+  max.param.list = list(percent.mt = 10, percent.ribo = 70))
 }

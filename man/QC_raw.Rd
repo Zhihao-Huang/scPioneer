@@ -24,6 +24,12 @@ QC_raw(
 \item{species}{Species of the sample. Only Human and Mouse are permitted.}
 
 \item{multi.samples}{If TRUE, data contains samples from different individual.}
+
+\item{do_cellcycle}{Logical. Option passed to the underlying implementation.}
+\item{plot.raw}{Logical. Whether to draw the corresponding plot.}
+\item{max.mt}{Numeric. Threshold passed to the underlying function.}
+\item{min.features}{Numeric. Threshold passed to the underlying function.}
+\item{max.features}{Numeric. Threshold passed to the underlying function.}
 }
 \value{
 A Seurat object.

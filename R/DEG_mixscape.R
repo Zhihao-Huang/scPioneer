@@ -1,9 +1,29 @@
-#' DEG using mixscape
-#' 
+#' DEG using mixscape (Seurat's perturbation analysis framework)
+#'
+#' @param object A Seurat object with RNA assay.
+#' @param groupname Column name in meta.data identifying perturbation groups.
+#' @param target_gene Character, name of the target gene for perturbation analysis.
+#' @param nt.cell.class Character, name of the non-targeting cell class in the groupname column (default "NT").
+#' @param covariates Character vector of column names in meta.data for confounding effect correction.
+#' @param ndims Integer, number of dimensions to use for PCA (default NULL, auto-detected).
+#' @param num.neighbors Integer, number of neighbors for perturbation signature calculation (default 20).
+#' @param assay Character, assay to use for analysis (default "RNA").
+#' @param new.assay.name Character, name for the perturbation signature assay (default "PRTB").
+#' @param split.by Character, column name to split the object by before calculating perturbation signature (default NULL).
+#' @param nt.class.name Character, name of the non-targeting class (default "NT").
+#' @param min.de.genes Integer, minimum number of DE genes required for mixscape (default 5).
+#' @param iter.num Integer, number of iterations for mixscape (default 10).
+#' @param de.assay Character, assay to use for DE analysis (default "RNA").
+#' @param test.use Character, test to use for FindAllMarkers (e.g. "wilcox", default "wilcox").
+#' @param min.pct Minimum fraction of cells expressing a gene for DE testing (default 0.1).
+#' @param logfc.threshold Minimum log2 fold-change threshold for DE testing (default 0.01).
+#'
+#' @return A data frame of differential expression results from \code{FindAllMarkers}, comparing mixscape classes (NT, NP, KO).
+#'
 #' @examples
 #' eccite <- LoadData(ds = "thp1.eccite")
-#' DEG <- DEG_mixscape(eccite, groupname = 'gene', nt.class.name = 'NT',target_gene = 'STAT2' )
-#' 
+#' DEG <- DEG_mixscape(eccite, groupname = 'gene', nt.class.name = 'NT', target_gene = 'STAT2')
+#'
 #' @export
 DEG_mixscape <- function(object, groupname, target_gene, nt.cell.class = "NT", 
                          covariates = NULL, ndims = NULL, num.neighbors = 20,

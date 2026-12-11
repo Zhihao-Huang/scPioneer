@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_merge.R
 \name{mergeplot2}
 \alias{mergeplot2}
-\title{3 color plot of two co-expression genes.}
+\title{3-color plot of two co-expression genes with expression cut-off.}
 \usage{
 mergeplot2(
   SeuratS4,
@@ -13,14 +13,21 @@ mergeplot2(
 )
 }
 \arguments{
-\item{SeuratS4}{a Seurat object.}
+\item{SeuratS4}{A Seurat object.}
 
-\item{marker_to_plot}{two Genes to plot.}
+\item{marker_to_plot}{Character vector of two gene names to plot.}
 
-\item{expr.cut.off}{Expression below Cut off will be assigned to 0.}
+\item{active.assay}{Character. Assay to use for expression data. Default is "RNA".}
+
+\item{reduction}{Character. Dimensional reduction method for cell coordinates. Default is "umap".}
+
+\item{expr.cut.off}{Numeric. Expression values below this threshold are set to 0. Default is NULL (no cut-off).}
+}
+\value{
+Generates a 3-color scatter plot with optional expression cut-off. Returns invisible NULL.
 }
 \description{
-3 color plot of two co-expression genes.
+3-color plot of two co-expression genes with expression cut-off.
 }
 \examples{
 data('pbmc')

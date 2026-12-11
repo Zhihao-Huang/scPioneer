@@ -2,7 +2,7 @@
 % Please edit documentation in R/inferCNV_score.R
 \name{cal_cnvScore}
 \alias{cal_cnvScore}
-\title{Calculate CNV score}
+\title{Calculate CNV score from inferCNV results}
 \usage{
 cal_cnvScore(
   infercnv_obj = NULL,
@@ -20,6 +20,53 @@ cal_cnvScore(
   return.cordata = T
 )
 }
+\arguments{
+\item{infercnv_obj}{Path to an inferCNV RDS object file, or the inferCNV
+object itself.}
+
+\item{genefile.path}{Path to a gene position file (tab-separated, columns:
+gene_id, chr, start, end). If NULL, uses a default mm10 gene file.}
+
+\item{do.kmeans}{Logical; if TRUE, perform k-means clustering on CNV
+profiles. Default is FALSE.}
+
+\item{k}{Number of k-means clusters. Default is 7.}
+
+\item{do.correlation}{Logical; if TRUE, compute correlation of each cell's
+CNV profile to the average of the top \code{percent_top}\% highest-scoring
+cells. Default is FALSE.}
+
+\item{percent_top}{Percentage of top CNV-score cells to use as reference
+for correlation. Default is 5.}
+
+\item{out.dir}{Output directory for results. Default is '.'.}
+
+\item{out.prefix}{Prefix for output file names. Default is 'cnvScore'.}
+
+\item{save.heatmap}{Logical; if TRUE, save the CNV heatmap to a PDF.
+Default is FALSE.}
+
+\item{min.cnv}{Minimum modified expression value for heatmap color scaling.
+Default is 0.4.}
+
+\item{max.cnv}{Maximum modified expression value for heatmap color scaling.
+Default is 1.2.}
+
+\item{plot}{Logical; if TRUE, generate violin and correlation plots and
+save as PDF. Default is FALSE.}
+
+\item{return.cordata}{Logical; if TRUE, return the k-means CNV correlation
+data.frame when clustering is performed. Default is TRUE.}
+}
+\value{
+If \code{do.kmeans = FALSE}, returns \code{NULL} (writes table).
+  If \code{do.kmeans = TRUE} and \code{return.cordata = TRUE}, returns a
+  data.frame with CNV scores, k-means cluster assignments, and optional
+  correlation values. Otherwise returns \code{NULL}.
+}
 \description{
-Calculate CNV score
+Compute CNV scores from inferCNV output by averaging squared deviations
+from expression baseline (expr - 1)^2 per cell. Optionally performs
+k-means clustering on CNV profiles, correlation analysis with top-scoring
+cells, and generates heatmap and violin plots.
 }

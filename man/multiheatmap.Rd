@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_heatmap.R
 \name{multiheatmap}
 \alias{multiheatmap}
-\title{multiheatmap function for showing heatmap of DEG}
+\title{Multi-heatmap function for showing a heatmap of DEGs.}
 \usage{
 multiheatmap(
   object = NULL,
@@ -35,8 +35,73 @@ multiheatmap(
   ...
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{assay}{Assay to use. Default is "RNA".}
+
+\item{DEGlist}{A data frame of DEGs, typically from FindAllMarkers.}
+
+\item{annotation}{Meta data column name for cell type annotations.}
+
+\item{group}{Meta data column name for grouping annotations.}
+
+\item{average.df}{Optional pre-computed average expression matrix.}
+
+\item{cell_order}{Order of cells/columns in the heatmap.}
+
+\item{group_order}{Order of groups in row splitting.}
+
+\item{gene.order}{Custom order of genes/rows in the heatmap.}
+
+\item{slot}{Slot to use for expression data. Default is "scale.data".}
+
+\item{labelgene}{Data frame with gene labels for block annotation.}
+
+\item{labelgene_length}{Number of genes per block annotation line.
+Default is 2.}
+
+\item{block_text_size}{Font size for block text labels. Default is 10.}
+
+\item{mark_gene}{Logical. If TRUE, mark specific genes with labels.
+Default is FALSE.}
+
+\item{mark_gene.fontsize}{Font size for marked gene labels. Default is 10.}
+
+\item{mark_genelist}{Character vector of genes to mark.}
+
+\item{cut.off}{Numeric vector of length 2 for value truncation (min, max).}
+
+\item{block_gene}{Logical. If TRUE, show block annotations for gene groups.
+Default is TRUE.}
+
+\item{block_alpha}{Alpha transparency for block colors. Default is 1.}
+
+\item{annotation_legend_name}{Name for the annotation legend.
+Default is "Maintypes".}
+
+\item{show_annotation_name}{Logical. If TRUE, show annotation names.
+Default is TRUE.}
+
+\item{annocolor}{Colors for annotations.}
+
+\item{blockcolor}{Colors for block annotations.}
+
+\item{barcolor}{Colors for the heatmap color bar.}
+
+\item{legend.break}{Custom break points for the heatmap legend.}
+
+\item{column_names_rot}{Rotation angle for column names. Default is 90.}
+
+\item{simple_anno_size}{Size of simple annotations. Default is unit(0.5, "cm").}
+
+\item{...}{Additional arguments passed to ComplexHeatmap::Heatmap.}
+}
+\value{
+A Heatmap object from ComplexHeatmap.
+}
 \description{
-multiheatmap function for showing heatmap of DEG
+Multi-heatmap function for showing a heatmap of DEGs.
 }
 \examples{
 diffg <- FindAllMarkers(pbmc, only.pos = T)

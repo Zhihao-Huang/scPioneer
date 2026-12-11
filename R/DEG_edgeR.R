@@ -1,10 +1,20 @@
-#' Pairwise DEG using edegeR. 
+#' Pairwise DEG using edgeR.
 #' QLF: Conduct genewise quasi F-tests for a given coefficient or coefficient contrast.
 #' LRT: conduct likelihood ratio tests for a given coefficient or coefficient contrast.
-#' 
-#' @param ... Parameter to GetAssayData.
-#' @param test likelihood ratio test (LRT) or quasi-likelihood F-test (QLF)
-#' @param min.cells the minimum number of expressed cells for each genes.
+#'
+#' @param object A Seurat object.
+#' @param groupname Column name in meta.data containing two groups for DEG analysis.
+#' @param ident.1 One cluster/group in groupname.
+#' @param ident.2 Another cluster/group in groupname.
+#' @param batchname Character vector of column names in meta.data to include as batch/covariate effects (default NULL).
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).
+#' @param logfc.threshold Minimum absolute log2 fold-change value for filtering (default 0).
+#' @param test Testing method: "LRT" (likelihood ratio test) or "QLF" (quasi-likelihood F-test).
+#' @param adjust.method Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none".
+#' @param ... Parameters passed to \code{GetAssayData}.
+#'
+#' @return A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
+#'
 #' @examples
 #' pbmc <- readRDS('../data/pbmc_v4.rds')
 #' pbmc <- subset(pbmc, Annotation %in% c('B','NK'))
@@ -13,6 +23,7 @@
 #' pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 #' DEG <- DEG_edgeR(pbmc, groupname = 'Annotation', ident.1 = 'B', ident.2 = 'NK', batchname  = c('batch','percent.mt'))
 #' DEG <- DEG_edgeR(pbmc, groupname = 'Annotation', ident.1 = 'B', ident.2 = 'NK', batchname  = c('batch','percent.mt'), test = 'QLF')
+#'
 #' @export
 DEG_edgeR <- function(object, groupname, ident.1, ident.2, batchname = NULL,
                       min.pct = 0.2, logfc.threshold = 0,

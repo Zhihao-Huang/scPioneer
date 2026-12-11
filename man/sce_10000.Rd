@@ -2,7 +2,7 @@
 % Please edit documentation in R/process_data_for_shiny.R
 \name{sce_10000}
 \alias{sce_10000}
-\title{Shuffle cells for iSEE}
+\title{Shuffle cells for iSEE.}
 \usage{
 sce_10000(
   SeuratS4 = SeuratS4,
@@ -15,15 +15,19 @@ sce_10000(
 \arguments{
 \item{SeuratS4}{A Seurat object.}
 
-\item{num}{Shuffle cell number.}
+\item{num}{Integer. Target number of cells to subset. Default is 1000.}
 
-\item{select.meta}{metadata reserved.}
+\item{select.meta}{Character vector. Metadata columns to retain. Default is c("nFeature_RNA","nCount_RNA").}
+
+\item{Assay_used}{Character. Assay to use. Default is "RNA".}
+
+\item{reduction}{Character. Reduction method to keep ("tsne" or "umap"). The other is removed. Default is "tsne".}
 }
 \value{
-A SingleCellExperiment object.
+A SingleCellExperiment object with subsetted cells.
 }
 \description{
-Shuffle cells for iSEE
+Shuffle cells for iSEE.
 }
 \examples{
 data('pbmc')

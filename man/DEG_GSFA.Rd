@@ -2,7 +2,7 @@
 % Please edit documentation in R/DEG_GSFA.R
 \name{DEG_GSFA}
 \alias{DEG_GSFA}
-\title{DEG using GSFA}
+\title{DEG using GSFA (Group Factor Analysis for Single-cell Data)}
 \usage{
 DEG_GSFA(
   object,
@@ -19,26 +19,40 @@ DEG_GSFA(
 )
 }
 \arguments{
-\item{G_mat}{A binary matrix assigning sgRNA for each cell. Each cell contains a unique gRNA. 1 or 0. Column is cell.}
+\item{object}{A Seurat object.}
 
-\item{K}{Number of factors to use in the model}
+\item{G_mat}{Binary matrix assigning one sgRNA per cell. Rows are cells, columns are gRNAs (0/1 values).}
 
-\item{prior_type}{Type of sparse prior used on gene weights, 
-can be "mixture_normal" or "spike_slab", "mixture_normal" sometimes works better in inducing sparsity.}
+\item{covariates}{Character vector of column names in \code{meta.data} used for covariate correction.}
 
-\item{init.method}{Method to initialize the factors, can be one of "svd" (truncated SVD on ‘Y’) or "random"; description}
+\item{num_top_genes}{Integer. Number of top highly variable genes retained before fitting.}
 
-\item{...}{Parameter to GetAssayData.}
+\item{K}{Integer. Number of factors in the model.}
+
+\item{prior_type}{Sparse prior on gene weights: \code{"mixture_normal"} or \code{"spike_slab"}.}
+
+\item{init.method}{Factor initialization: \code{"svd"} or \code{"random"}.}
+
+\item{niter}{Integer. Total number of MCMC iterations.}
+
+\item{used_niter}{Integer. Number of MCMC iterations used for inference.}
+
+\item{seed}{Integer. Random seed for reproducibility.}
+
+\item{...}{Parameters passed to \code{GetAssayData}.}
+}
+\value{
+The object returned by \code{fit_gsfa_multivar}, containing the GSFA model fit results.
 }
 \description{
-DEG using GSFA
+Runs group factor analysis for CRISPR screening data with GSFA.
+The GSFA conda environment must be active before calling this function.
 }
 \examples{
-## source conda environment GSFA
-# source activate GSFA 
+\dontrun{
 obj <- readRDS('../data/obj_pct01_logfc01.rds')
 G_mat <- t(as.matrix(obj@assays$crispr_thred@counts))
 obj$Sample <- factor(obj$Sample, levels = unique(obj$Sample))
-fitdata <- DEG_GSFA(obj, gmat, batchname = 'Sample')
-
+fitdata <- DEG_GSFA(obj, G_mat, covariates = 'Sample')
+}
 }

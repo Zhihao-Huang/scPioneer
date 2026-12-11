@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_gene_scatter.R
 \name{fplot2}
 \alias{fplot2}
-\title{Scater plot of gene expression.}
+\title{Scater plot of gene expression from a Seurat object.}
 \usage{
 fplot2(
   object,
@@ -22,14 +22,42 @@ fplot2(
   order.expression = NULL
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{features}{Character vector. Genes to plot.}
+
+\item{reduction}{Character. Dimensional reduction method. Default is "umap".}
+
+\item{ncol}{Integer. Number of columns for facet wrap. Default is NULL.}
+
+\item{assay}{Character. Assay to use. Default is "RNA".}
+
+\item{label.cluster}{Character or vector. If character, column name in meta.data for cluster labels. If vector, cluster labels for each cell. Default is NULL.}
+
+\item{label.size}{Numeric. Label text size. Default is 4.}
+
+\item{fontface}{Character. Font face for labels. Default is "plain".}
+
+\item{AI.friendly}{Logical. If TRUE, apply AI-friendly formatting. Default is FALSE.}
+
+\item{AI.script}{Character. Path to AI script.}
+
+\item{legend.title}{Character. Legend title. Default is "auto".}
+
+\item{pt.size}{Numeric. Point size. Default is 0.1.}
+
+\item{color.use}{Character vector. Expression color gradient. Default is c("grey", "yellow", "red").}
+
+\item{order.expression}{Character. Point ordering. Default is NULL.}
+}
 \value{
 A ggplot object.
 }
 \description{
-Scater plot of gene expression.
+Scater plot of gene expression from a Seurat object.
 }
 \examples{
 marker_to_plot <- c("MS4A1", "GNLY", "CD3E", "CD14", "FCER1A", "FCGR3A", "LYZ", "PPBP", "CD8A")
 fplot2(pbmc,marker_to_plot)
-
 }

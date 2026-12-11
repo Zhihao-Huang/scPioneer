@@ -2,14 +2,30 @@
 % Please edit documentation in R/ggAIplot.R
 \name{ggAIplot}
 \alias{ggAIplot}
-\title{Raster points in UMAP in order to make umap pdf easily be loaded by AI.
-This function is suitable for plot with single coordinates.}
+\title{Raster points in UMAP for AI-compatible PDF output}
 \usage{
 ggAIplot(plot, calibration = c(0, 0, 0, 0), width = 10, height = 10, dpi = 300)
 }
+\arguments{
+\item{plot}{A ggplot object, typically a UMAP/tSNE scatter plot.}
+
+\item{calibration}{Numeric vector of length 4 specifying offsets for the
+raster image placement: c(xmin, xmax, ymin, ymax). Default is c(0,0,0,0).}
+
+\item{width}{Width of the temporary PNG raster in inches. Default is 10.}
+
+\item{height}{Height of the temporary PNG raster in inches. Default is 10.}
+
+\item{dpi}{Resolution of the temporary PNG raster. Default is 300.}
+}
+\value{
+A ggplot object with point layer replaced by a rasterized image.
+}
 \description{
-Raster points in UMAP in order to make umap pdf easily be loaded by AI.
-This function is suitable for plot with single coordinates.
+Convert the point layer of a ggplot to a raster image and annotate it back,
+producing PDF files that are small and easily loaded by AI / vector graphics
+software. This function is suitable for plots with a single coordinate system
+(no facets).
 }
 \author{
 Li Ziyi

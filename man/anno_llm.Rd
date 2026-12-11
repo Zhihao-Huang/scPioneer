@@ -2,7 +2,7 @@
 % Please edit documentation in R/annotation.R
 \name{anno_llm}
 \alias{anno_llm}
-\title{Annotate cell types using LLM model and DEGs}
+\title{Annotate cell types using LLM model and DEGs.}
 \usage{
 anno_llm(
   object,
@@ -15,6 +15,27 @@ anno_llm(
   ...
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{deg}{A data frame from FindAllMarkers containing DEGs per cluster.}
+
+\item{raw_cluster}{Meta data column name defining the raw clusters.}
+
+\item{label_raw_cluster_colname}{Column name in meta data for the
+cluster-level LLM labels.}
+
+\item{llm_function}{LLM backend to use. Options are 'openai', 'deepseek', 'ollama'.}
+
+\item{base_url}{Base URL for the API.}
+
+\item{api_key}{API key for the service.}
+
+\item{...}{Additional arguments passed to anno_ellmer.}
+}
+\value{
+A Seurat object with LLM-based annotations set as Idents.
+}
 \description{
-Annotate cell types using LLM model and DEGs
+Annotate cell types using LLM model and DEGs.
 }

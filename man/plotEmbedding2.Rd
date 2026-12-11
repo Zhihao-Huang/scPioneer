@@ -2,7 +2,7 @@
 % Please edit documentation in R/ArchR_plot_highlight.R
 \name{plotEmbedding2}
 \alias{plotEmbedding2}
-\title{plot embedding}
+\title{Plot embedding (custom wrapper)}
 \usage{
 plotEmbedding2(
   ArchRProj = NULL,
@@ -22,6 +22,47 @@ plotEmbedding2(
   legend.nrow = 3
 )
 }
+\arguments{
+\item{ArchRProj}{An \code{ArchRProject} object.}
+
+\item{embedding}{Name of the embedding to use. Default is 'UMAP'.}
+
+\item{name}{Name of the column in \code{cellColData} to color points by.
+Default is 'Sample'.}
+
+\item{AI.friendly}{Logical; if TRUE, source the AI script and apply
+\code{ggAIplot} for AI-compatible rasterization. Default is FALSE.}
+
+\item{AI.script}{Path to the R script containing the \code{ggAIplot}
+function. Used when \code{AI.friendly = TRUE}.}
+
+\item{label.name}{Optional column name in \code{cellColData} to use for
+cluster labels overlaid on the plot.}
+
+\item{label.size}{Font size for cluster labels. Default is 4.}
+
+\item{color}{Optional named vector of colors for the groups. If NULL,
+colors are generated automatically via
+\code{\link[ArchR]{paletteDiscrete}}.}
+
+\item{cell.order}{Optional character vector specifying the order of cell
+groups in the plot.}
+
+\item{pt.size}{Point size. Default is 0.1.}
+
+\item{legend.position}{Position of the legend. Default is 'bottom'.}
+
+\item{legend.text.size}{Font size for legend text. Default is 10.}
+
+\item{legend.point.size}{Size of legend point symbols. Default is 4.}
+
+\item{legend.nrow}{Number of rows in the legend. Default is 3.}
+}
+\value{
+A ggplot object of the embedding plot.
+}
 \description{
-plot embedding
+A customizable wrapper around ArchR embedding data for generating UMAP
+scatter plots with optional labels, AI-friendly rasterization, and
+flexible color/legend settings.
 }

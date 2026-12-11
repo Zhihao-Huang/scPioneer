@@ -24,6 +24,10 @@ highcl(
 
 \item{reduction}{Select the reduction method.}
 
+\item{color.1}{Color for the highlighted cluster. Default is "red".}
+
+\item{color.2}{Color for the other clusters. Default is "grey".}
+
 \item{top.layer}{If TRUE, put the cluster points on the top layer of plot.}
 
 \item{label}{Parameter in Dimplot.}

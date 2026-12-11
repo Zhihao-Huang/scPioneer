@@ -19,13 +19,39 @@
 #message('Version of monocle3: ')
 #message(packageVersion('monocle3'))
 
-#' Run monocle 3
-#' 
-#' @param umap.min_dist Numeric indicating the minimum distance to be passed to
-#'  UMAP function. Default is 0.1.See uwot package's umap for details. 
-#'  umap.min_dist is smaller, points on UMAP are closer.
+#' Run monocle 3 trajectory analysis.
 #'
-#' @examples 
+#' @param object A Seurat object.
+#' @param annotation Character. Column name in meta.data for cell type annotation used for root cell identification.
+#' @param initial.celltype Character. Cell type to use as root for pseudotime. Default is NULL (uses first cell type).
+#' @param batch.effect Character. Column name for batch effect correction. Default is NULL.
+#' @param batch.effect.continuous Character. Formula string for continuous batch effect variables. Default is NULL.
+#' @param max_components Integer. Maximum number of UMAP components. Default is 2.
+#' @param use.seurat.preprocess Logical. If TRUE, use Seurat preprocessing embeddings. Default is FALSE.
+#' @param seurat.preprocess.method Character. Seurat reduction method for preprocessing. Default is NULL.
+#' @param use.seurat.reduction Logical. If TRUE, use Seurat reduction embeddings for UMAP. Default is FALSE.
+#' @param seurat.embeddings.method Character. Seurat reduction method for embeddings. Default is NULL.
+#' @param num_dim Integer. Number of dimensions for preprocessing. Default is 50.
+#' @param preprocess_method Character. Preprocessing method ("PCA" or "Aligned"). Default is "PCA".
+#' @param reduction_method Character. Dimensional reduction method for visualization. Default is "UMAP".
+#' @param cluster_method Character. Clustering method. Default is "leiden".
+#' @param k Integer. Number of nearest neighbors for clustering. Default is 20.
+#' @param umap.metric Character. Distance metric for UMAP. Default is "cosine".
+#' @param umap.min_dist Numeric. Minimum distance for UMAP (smaller = tighter clusters). Default is 0.1.
+#' @param umap.n_neighbors Integer. Number of neighbors for UMAP. Default is 15L.
+#' @param umap.fast_sgd Logical. Use fast SGD for UMAP. Default is FALSE.
+#' @param umap.nn_method Character. Nearest neighbor method for UMAP. Default is "annoy".
+#' @param n.cores Integer. Number of cores to use. Default is 16.
+#' @param use_partition Logical. If TRUE, use partition-based clustering. Default is TRUE.
+#' @param close_loop Logical. If TRUE, close loops in trajectory graph. Default is TRUE.
+#' @param learn_graph_control List. Additional parameters for learn_graph. Default is NULL.
+#' @param save.files Logical. If TRUE, save plots and model to outdir. Default is FALSE.
+#' @param outdir Character. Output directory for saved files. Default is NULL.
+#' @param pt.size Numeric. Point size in saved plots. Default is 0.5.
+#' @param return.obj Logical. If TRUE, return the monocle3 CellDataSet object. Default is TRUE.
+#' @return A Monocle3 \code{cell_data_set} object if \code{return.obj = TRUE};
+#'   otherwise, saves results to files and returns nothing.
+#' @examples
 #' ## Don't run
 #' run_monocle3(object = pbmc, annotation = 'Annotation',
 #'  initial.celltype = 'NK',
@@ -35,9 +61,8 @@
 #' mono3 <- readRDS('./mono3.rds')
 #' plot_cells(mono3,color_cells_by = 'Annotation',
 #' label_groups_by_cluster=FALSE, label_leaves=FALSE, label_branch_points=FALSE)
-#' 
 #' @export
-run_monocle3 <- function(object, 
+run_monocle3 <- function(object,
                          annotation,
                          initial.celltype = NULL,
                          batch.effect = NULL,

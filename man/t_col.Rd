@@ -7,6 +7,16 @@ Inspired by Mark Gardener 2015, www.dataanalytics.org.uk}
 \usage{
 t_col(color, percent = 50, name = NULL)
 }
+\arguments{
+\item{color}{Character. Color name(s) to make transparent.}
+
+\item{percent}{Numeric. Percentage of transparency (0-100). Default is 50.}
+
+\item{name}{Character. Optional name for the color. Default is NULL.}
+}
+\value{
+A vector of transparent RGB colors.
+}
 \description{
 Transparent colors
 Inspired by Mark Gardener 2015, www.dataanalytics.org.uk

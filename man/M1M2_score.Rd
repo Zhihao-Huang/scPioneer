@@ -35,14 +35,54 @@ M1M2_score(
 \arguments{
 \item{object}{A Seurat object}
 
-\item{Macrophage.names}{A vector of all the Macrophage sub-type names.}
+\item{Macrophage.names}{A character vector of all the Macrophage sub-type names (identities) to include.}
 
-\item{return.data}{Return statistic data.}
+\item{return.data}{Logical. If TRUE, returns the underlying statistic data frame instead of a plot.}
 
-\item{plot.type}{The type of plot. Only 'violin', 'violin merge','box' or 'correlation' is provided.}
+\item{M1M2list}{Named list of two character vectors (M1 and M2 gene signatures). If NULL, default M1/M2 gene lists from Cell 2020 will be used.}
+
+\item{M1M2list_Cell2018}{Logical. If TRUE, use M1/M2 gene signatures from DOI: 10.1016/j.cell.2018.03.034 (Table 4) instead of the default Cell 2020 list. Ignored when \code{M1M2list} is provided.}
+
+\item{AddModuleScore}{Logical. If TRUE, use \code{Seurat::AddModuleScore} to calculate signature scores; otherwise use mean expression.}
+
+\item{plot.type}{Character. The type of plot. One of 'violin', 'violin merge', 'box', or 'correlation'.}
+
+\item{celltype.order}{Character vector. Optional custom ordering of cell types along the x-axis.}
+
+\item{order.by.M1M2}{Character. How to order cell types when \code{plot.type = 'violin merge'}. One of 'none', 'M1' (by M1 score descending), 'M2' (by M2 score descending), or 'diff' (by M1 minus M2 score difference descending).}
+
+\item{correlation_centre}{Logical. When \code{plot.type = 'correlation'}, passed as \code{scatter_average} to \code{score_correlation} to overlay average points per cell type.}
+
+\item{remove.axis.x}{Logical. If TRUE, removes the x-axis title, text, and ticks.}
+
+\item{legend.title}{Character. Title for the fill color legend.}
+
+\item{legend.position}{Character. Position of the legend (e.g., 'right', 'bottom', 'none').}
+
+\item{legend.title.size}{Numeric. Font size of the legend title.}
+
+\item{strip.position}{Character. Position of facet strip labels, passed to \code{ggplot2::facet_wrap}.}
+
+\item{nrow}{Integer. Number of rows in \code{ggplot2::facet_wrap}.}
+
+\item{strip.text.size}{Numeric. Font size of facet strip text.}
+
+\item{strip.text.angle}{Numeric. Rotation angle of facet strip text.}
+
+\item{strip.text.hjust}{Numeric. Horizontal justification of facet strip text.}
+
+\item{strip.text.vjust}{Numeric. Vertical justification of facet strip text.}
+
+\item{panel.spacing}{Numeric. Spacing between facet panels (in lines).}
+
+\item{clip}{Character. One of 'on' or 'off'. If 'off', strip grobs are not clipped, allowing text to extend beyond panel boundaries.}
+
+\item{border.color}{Character. Color of geom borders (violin, boxplot).}
+
+\item{border.size}{Numeric. Line width of geom borders.}
 }
 \value{
-A ggplot object of violin, box or heatmap.
+A ggplot object or a list of ggplot objects depending on \code{plot.type}. When \code{return.data = TRUE}, returns a data frame.
 }
 \description{
 Define M1/M2 phenotypes of Myeloid cells as mean expression of gene signatures, and plot data.

@@ -1,5 +1,27 @@
-#' Merge pseudo paths on one plot
-#' 
+#' Merge pseudo-trajectory paths on one UMAP plot
+#'
+#' Combine multiple ArchR trajectory paths onto a single UMAP embedding plot,
+#' showing the trajectory lines, start/end points, and point labels.
+#'
+#' @param object An \code{ArchRProject} object.
+#' @param traj_namelist Character vector of trajectory names to plot. Each
+#'   trajectory is retrieved via \code{\link[ArchR]{plotTrajectory}}.
+#' @param point.name Character vector of display labels for the trajectory
+#'   start/end points (same length as \code{traj_namelist}).
+#' @param color.line Optional vector of colors for the trajectory lines. If
+#'   NULL, colors are generated via \code{scPalette2}.
+#' @param color.point Optional vector of colors for the trajectory points. If
+#'   NULL, colors are generated via \code{scPalette2}.
+#'
+#' @return A ggplot object showing all pseudo-trajectory paths overlaid on a
+#'   UMAP embedding, with arrowheads indicating direction and labels for
+#'   endpoints.
+#'
+#' @importFrom ArchR plotTrajectory getEmbedding
+#' @importFrom ggplot2 ggplot aes geom_point geom_path theme_bw theme
+#'   element_blank xlab ylab scale_color_manual scale_fill_manual arrow unit
+#' @importFrom ggrepel geom_text_repel
+#'
 #' @export
 ArchR_merge_pseudo <- function(object, traj_namelist, point.name,
                                color.line = NULL, color.point = NULL) {

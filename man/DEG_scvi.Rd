@@ -2,7 +2,7 @@
 % Please edit documentation in R/DEG_scvi.R
 \name{DEG_scvi}
 \alias{DEG_scvi}
-\title{Pairwise DEG using scvi}
+\title{Pairwise DEG using scVI}
 \usage{
 DEG_scvi(
   object,
@@ -20,18 +20,31 @@ DEG_scvi(
 )
 }
 \arguments{
-\item{on_disk}{Whether to save temporary results on disk.}
+\item{object}{A Seurat object.}
 
-\item{test.Seurat}{Employ DE methods built in Seurat.}
+\item{groupname}{Column name in meta.data containing two groups for DEG analysis.}
 
-\item{test.meld}{Employ DE methods built in Meld.}
+\item{ident.1}{One cluster/group in groupname.}
 
-\item{return.classes}{whether to return clusters of cells.}
+\item{ident.2}{Another cluster/group in groupname.}
 
-\item{...}{Parameter to GetAssayData.}
+\item{covariates}{Column names in meta.data for confounding effect correction.}
+
+\item{n.cores}{Integer, number of cores for parallel processing (default 8).}
+
+\item{min.pct}{Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).}
+
+\item{logfc.threshold}{Minimum absolute log2 fold-change value for filtering (default 0).}
+
+\item{python2use}{Path to the Python binary with scvi-tools installed.}
+
+\item{scvi_script_path}{Path to the Python script implementing scVI DEG analysis.}
+}
+\value{
+Differential expression results returned from the scVI Python analysis.
 }
 \description{
-Pairwise DEG using scvi
+Pairwise DEG using scVI
 }
 \examples{
 pbmc <- readRDS('/media/london_B/huangzh/project/benchmark_perturb/data/pbmc_v4.rds')

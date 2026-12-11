@@ -2,10 +2,18 @@
 % Please edit documentation in R/others.R
 \name{adj_string_len}
 \alias{adj_string_len}
-\title{adjust length of annotation text in heatmap.}
+\title{Adjust length of annotation text in heatmap by inserting newlines.}
 \usage{
 adj_string_len(x, num)
 }
+\arguments{
+\item{x}{Character vector. Text strings to adjust.}
+
+\item{num}{Integer. Maximum number of characters per line before inserting a newline.}
+}
+\value{
+Character vector with newlines inserted for long strings.
+}
 \description{
-adjust length of annotation text in heatmap.
+Adjust length of annotation text in heatmap by inserting newlines.
 }

@@ -25,23 +25,36 @@ DEG_MAST(
 \arguments{
 \item{object}{A Seurat object.}
 
+\item{group.colname}{Column name of meta.data including 2 groups for performing differential expression.}
+
 \item{ident.1}{One cluster in groupname.}
 
 \item{ident.2}{Another cluster in groupname.}
 
 \item{covariates}{Column names in meta.data for confounding effect correction.}
 
-\item{random_effect.vars}{Covariates accounted for random effect.}
+\item{random_effect.vars}{Covariates accounted for as random effects in mixed model.}
 
-\item{method}{Argument to zlm. Character vector, either 'glm', 'glmer' or 'bayesglm'.}
+\item{min.pct}{Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).}
 
-\item{ebayes}{Argument to zlm. If TRUE, regularize variance using empirical bayes method.}
+\item{logfc.threshold}{Minimum absolute log2 fold-change value for filtering (default 0).}
 
-\item{n.cores}{How many cores to use.}
+\item{method}{Character vector, either 'glm', 'glmer' or 'bayesglm'. Passed to \code{zlm}.}
 
-\item{groupname}{Column name of meta.data including 2 groups to performing differential expression.}
+\item{ebayes}{Logical. If TRUE, regularize variance using empirical Bayes method.}
 
-\item{min.cell}{The minimum number of cells in each group.}
+\item{pseudo_count}{Pseudo count added to expression values before log2 transformation (default 1).}
+
+\item{parallel}{Logical, whether to use parallel processing (default TRUE).}
+
+\item{n.cores}{Integer, number of cores for parallel processing (default 4).}
+
+\item{p.adjust.method}{Method for multiple testing correction (default "fdr").}
+
+\item{...}{Additional parameters passed to \code{zlm}.}
+}
+\value{
+A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
 }
 \description{
 Differential expression using MAST
@@ -56,7 +69,7 @@ MASTdf <- DEG_MAST(subs4, 'Annotation', ident.1 = 'CD14+ Mono', ident.2 = 'FCGR3
 
 }
 \references{
-Seurat::MASTDETest; Andrew McDavid, Greg Finak and Masanao Yajima (2017). 
-MAST: Model-based Analysis of Single Cell Transcriptomics. R package version 1.26.0. 
+Seurat::MASTDETest; Andrew McDavid, Greg Finak and Masanao Yajima (2017).
+MAST: Model-based Analysis of Single Cell Transcriptomics. R package version 1.26.0.
 https://github.com/RGLab/MAST/. https://github.com/satijalab/seurat/issues/3712
 }

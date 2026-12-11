@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_heatmap.R
 \name{aveheatmap}
 \alias{aveheatmap}
-\title{heatmap of average expression}
+\title{Heatmap of average expression across groups.}
 \usage{
 aveheatmap(
   object,
@@ -13,6 +13,22 @@ aveheatmap(
   anno_row = NULL
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{paths}{Character vector of gene names or features to plot.}
+
+\item{ident}{Identity classes for grouping cells. Default is Idents(object).}
+
+\item{assay}{Assay to use. Default is 'RNA'.}
+
+\item{anno_col}{Optional data frame for column annotations in pheatmap.}
+
+\item{anno_row}{Optional data frame for row annotations in pheatmap.}
+}
+\value{
+A pheatmap object displaying the average expression heatmap.
+}
 \description{
-heatmap of average expression
+Heatmap of average expression across groups.
 }

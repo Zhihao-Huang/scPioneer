@@ -20,6 +20,41 @@ volcanoplot(
   title = ""
 )
 }
+\arguments{
+\item{DEmat}{A data frame containing differential expression results with columns for log fold change, adjusted p-value, and gene names.}
+
+\item{avg_logFC}{Character. Column name in DEmat for average log fold change. Default is "avg_logFC".}
+
+\item{p_val_adj}{Character. Column name in DEmat for adjusted p-value. Default is "p_val_adj".}
+
+\item{feature}{Character. Column name in DEmat for gene/feature names. Default is "gene".}
+
+\item{color.use}{Character vector. Colors for significant and non-significant points. Default is c("red", "grey").}
+
+\item{p_threshold}{Numeric. Adjusted p-value threshold for significance. Default is 0.05.}
+
+\item{FC_threshold}{Numeric. Absolute log2 fold change threshold for significance. Default is 0.25.}
+
+\item{topn}{Integer. Number of top genes to label by lowest p-value per direction. Set to 0 to disable. Default is 5.}
+
+\item{show_gene}{Character vector. Additional genes to label on the plot.}
+
+\item{only.show.sign.text}{Logical. If TRUE, only label genes that pass significance thresholds. Default is TRUE.}
+
+\item{text.size}{Numeric. Size of gene label text. Default is 5.}
+
+\item{pt.size}{Numeric. Size of points in the plot. Default is 1.}
+
+\item{title}{Character. Plot title. Default is "".}
+}
+\value{
+A ggplot object showing a volcano plot (log2FC vs -log10 adjusted p-value) with highlighted significant genes.
+}
 \description{
 Volcano plot
+}
+\examples{
+data('pbmc')
+# DEmat <- FindMarkers(pbmc, ident.1 = 'Naive CD4 T', ident.2 = 'Memory CD4 T')
+# volcanoplot(DEmat)
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_gene_score.R
 \name{violin_score2}
 \alias{violin_score2}
-\title{Violin plot of gene score.}
+\title{Violin plot of gene score with extended customization and statistical testing.}
 \usage{
 violin_score2(
   object,
@@ -11,7 +11,7 @@ violin_score2(
   group.by = NULL,
   cell.order = NULL,
   assay = "RNA",
-  slot = "data",
+  layer = "data",
   scale = F,
   Add.boxplot = T,
   AddModuleScore = F,
@@ -35,8 +35,66 @@ violin_score2(
   ...
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{geneset}{A character vector of gene names used to calculate the signature score.}
+
+\item{genesetname}{Character. Name of the gene set (used as axis label).}
+
+\item{group.by}{Character. Name of the metadata column to use for grouping along the x-axis. If NULL, uses active identities.}
+
+\item{cell.order}{Character vector. Optional custom ordering of groups on the x-axis.}
+
+\item{assay}{Character. Assay to pull expression data from (e.g., 'RNA').}
+
+\item{layer}{Character. Data layer to pull from the assay (e.g., 'data', 'counts').}
+
+\item{scale}{Logical. If TRUE, z-score scale the expression matrix before averaging.}
+
+\item{Add.boxplot}{Logical. If TRUE, add a boxplot layer on top of the violin plot.}
+
+\item{AddModuleScore}{Logical. If TRUE, uses \code{Seurat::AddModuleScore} to calculate the score; otherwise uses mean expression.}
+
+\item{test.use}{Character. Statistical test for pairwise comparisons. One of 'none', 't', or 'wilcox'.}
+
+\item{adjust.p}{Logical. If TRUE, adjust p-values for multiple testing (passed to \code{rstatix} functions).}
+
+\item{plabel}{Character. Label type to display on significance brackets. One of 'p.adj.signif', 'p.adj', or 'p'.}
+
+\item{adjust.method}{Character. Multiple testing correction method. One of 'holm', 'hochberg', 'hommel', 'bonferroni', 'BH', 'BY', 'fdr', or 'none'.}
+
+\item{ref.group}{Character. Reference group for pairwise comparisons. If NULL, all pairwise comparisons are performed.}
+
+\item{remove.bracket}{Logical. If TRUE, removes the bracket lines from significance annotations.}
+
+\item{text.pval.size}{Numeric. Font size of p-value labels on significance brackets.}
+
+\item{y.position.adjust}{Numeric. Vertical adjustment added to the auto-calculated y-position of significance brackets.}
+
+\item{color.use}{Character vector. Custom color palette for the fill gradient. If NULL, uses RColorBrewer 'RdYlBu'.}
+
+\item{midpoint}{Numeric. Midpoint of the fill gradient. If NULL, automatically calculated as 2/3 of the range.}
+
+\item{outlier.size}{Numeric. Size of outlier points in the boxplot.}
+
+\item{violin.border.color}{Character. Color of violin plot borders.}
+
+\item{box.border.color}{Character. Color of boxplot borders.}
+
+\item{box.border.size}{Numeric. Line width of boxplot borders.}
+
+\item{return.stat}{Logical. If TRUE, returns the pairwise test results data frame instead of the plot.}
+
+\item{legend.name}{Character. Title for the fill color legend. If NULL, no title is shown.}
+
+\item{...}{Additional arguments passed to \code{ggpubr::stat_pvalue_manual}.}
+}
+\value{
+A ggplot object. If \code{return.stat = TRUE}, returns a data frame of pairwise test results.
+}
 \description{
-Violin plot of gene score.
+Violin plot of gene score with extended customization and statistical testing.
 }
 \examples{
 cellpos <- pbmc$Annotation \%in\% c('Naive CD4 T', 'Memory CD4 T','CD8 T','NK')

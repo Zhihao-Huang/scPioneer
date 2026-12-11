@@ -3,9 +3,13 @@
 \docType{data}
 \name{MSigDBlist}
 \alias{MSigDBlist}
-\title{To list all pathways in MsigDB v7.1.}
+\title{MSigDB pathway list (MSigDBlist)}
 \format{
-An object of class \code{list} of length 18.
+A named list where each element corresponds to a pathway and
+  contains a character vector of gene symbols.
+}
+\source{
+MSigDB v7.1 (\url{https://www.gsea-msigdb.org/gsea/msigdb})
 }
 \usage{
 MSigDBlist
@@ -14,7 +18,8 @@ MSigDBlist
 List of all pathways.
 }
 \description{
-To list all pathways in MsigDB v7.1.
+A list object containing all pathways from the Molecular Signatures
+Database (MSigDB) v7.1. Useful for gene set enrichment analysis.
 }
 \examples{
 MSigDBlist <- data('MSigDBlist')

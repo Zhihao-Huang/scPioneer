@@ -1,18 +1,23 @@
-#' Implement t-test using linear model. Adding covariates to a linear model. 
-#' 
+#' Implement t-test using linear model. Adding covariates to a linear model.
+#'
 #' @param object A Seurat object.
-#' @param groupname Column name of meta.data including 2 groups to performing differential expression.
+#' @param groupname Column name in meta.data including 2 groups for performing differential expression.
 #' @param ident.1 One cluster in groupname.
 #' @param ident.2 Another cluster in groupname.
-#' @param min.cell The minimum number of cells in each group.
+#' @param p.adjust.method Method for multiple testing correction (default "fdr").
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).
+#' @param logfc.threshold Minimum absolute log2 fold-change value for filtering (default 0).
 #' @param covariates Column names in meta.data for confounding effect correction.
-#' 
+#' @param n.cores Integer, number of cores for parallel processing (default 4).
+#'
+#' @return A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
+#'
 #' @examples
 #' pbmc <- scPioneer::pbmc
 #' pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 #' coefdf <- DEG_lm(pbmc, 'Annotation', 'B','NK', n.cores = 8)
 #' coefdf <- DEG_lm(pbmc, 'Annotation', 'B','NK', covariates = c('batch','percent.mt'), n.cores = 8)
-#' 
+#'
 #' @references https://www.middleprofessor.com/files/applied-biostatistics_bookdown/_book/adding-covariates-to-a-linear-model; https://stackoverflow.com/questions/68269729/reversed-signs-of-test-statistic-using-lm-vs-t-test
 #' @export
 DEG_lm <- function(object, groupname, ident.1, ident.2, p.adjust.method = 'fdr',

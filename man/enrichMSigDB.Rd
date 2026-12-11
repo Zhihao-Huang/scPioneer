@@ -2,7 +2,7 @@
 % Please edit documentation in R/pathway_enrichment.R
 \name{enrichMSigDB}
 \alias{enrichMSigDB}
-\title{Function for enrichment of MSigDB}
+\title{Enrichment analysis using MSigDB gene sets.}
 \usage{
 enrichMSigDB(
   markerlist = NULL,
@@ -18,26 +18,39 @@ enrichMSigDB(
 )
 }
 \arguments{
-\item{markerlist}{Vector. Candidate different expression gene set for enrichment.}
+\item{markerlist}{Character vector. Candidate differentially expressed genes
+for enrichment. If provided, \code{DEGfile} is ignored.}
 
-\item{DEGfile}{Dataframe. DEG file result from FindAllMarker function in Seurat.}
+\item{DEGfile}{Data.frame. DEG result from Seurat's \code{FindAllMarkers}.
+Must contain columns \code{gene}, \code{cluster}, and \code{avg_logFC}.}
 
-\item{N}{number of set with all the genes to consider in the analysis.}
+\item{N}{Integer. Total number of background genes.}
 
-\item{species}{Select one species, Homosapiens or mm10.}
+\item{species}{Character. Either \code{"Homosapiens"} or \code{"mm10"}.}
 
-\item{keyType}{gene ID format.}
+\item{keyType}{Character. Gene ID type in input. One of \code{"SYMBOL"},
+\code{"ENTREZID"}, or \code{"ENSEMBL"}.}
 
-\item{use.top.marker}{Select top n marker genes for each cluster in DEG file.}
+\item{use.top.marker}{Integer. Number of top marker genes per cluster to use
+when \code{DEGfile} is provided. Default is 100.}
 
-\item{filter.gene.pattern}{Filtering genes with some pattern, such as 'MT-'.}
+\item{filter.gene.pattern}{Character. Regex pattern to filter out genes
+(e.g., \code{"^MT-"} to remove mitochondrial genes).}
 
-\item{ont}{Select a database. Using listMSigDBnames() to list all databases' names.}
+\item{ont}{Character. MSigDB database name. Use \code{listMSigDBnames()}
+to list available names. Default is \code{"c2.cgp.v7.1"}.}
 
-\item{pvalueCutoff}{P value cut-off.}
+\item{pvalueCutoff}{Numeric. P-value cutoff for significance. Default is 0.05.}
 
-\item{qvalueCutoff}{Adjust P value. Only BH method in this version.}
+\item{qvalueCutoff}{Numeric. Adjusted p-value (BH) cutoff. Default is 0.2.}
+}
+\value{
+A data.frame of enriched terms with columns: Database, Description,
+  Term.p.value, p.adjust, Gene_in_Term, GeneRatio, All_Term_Genes, and
+  (if \code{DEGfile} is used) celltype.
 }
 \description{
-Function for enrichment of MSigDB
+Performs hypergeometric enrichment of candidate gene sets against MSigDB
+databases. Accepts either a vector of marker genes or a DEG data.frame from
+Seurat's \code{FindAllMarkers}.
 }

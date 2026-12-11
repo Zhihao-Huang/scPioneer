@@ -2,7 +2,7 @@
 % Please edit documentation in R/Get_symbol_ensembl_ID.R
 \name{Get_symbol_ensembl_ID}
 \alias{Get_symbol_ensembl_ID}
-\title{Get genelist with symbol and ensembl ID.}
+\title{Retrieve gene symbol and Ensembl ID mapping.}
 \usage{
 Get_symbol_ensembl_ID(
   version = 98,
@@ -15,21 +15,34 @@ Get_symbol_ensembl_ID(
 )
 }
 \arguments{
-\item{version}{Version of ensembl.}
+\item{version}{Integer. Ensembl version (e.g., 98, 104).}
 
-\item{using.local.file}{Whether to use annotation file from local directory instead of connecting to internet.}
+\item{species}{Character. Species: \code{"Human"} or \code{"Mouse"}.}
 
-\item{file.dir}{Directory for annotation file.}
+\item{using.local.file}{Logical. If TRUE, read annotation from a local file
+instead of querying biomaRt online.}
 
-\item{remove.duplicated}{Whether to remove duplicated gene symbol.}
+\item{file.dir}{Character. Directory where the local annotation file is stored.}
 
-\item{only.one.to.one}{Whether to keep rows in which both gene symbol and ensembl ID are unique.}
+\item{using.local.data}{Logical. If TRUE, use pre-loaded annotation data
+from the package environment instead of querying biomaRt.}
+
+\item{remove.duplicated}{Logical. If TRUE, remove rows with empty symbols
+and duplicated Ensembl IDs or symbols. Default is TRUE.}
+
+\item{only.one.to.one}{Logical. If TRUE, keep only rows where both the
+gene symbol and Ensembl ID are unique (one-to-one mapping). Default is FALSE.}
+}
+\value{
+A data.frame with columns: ensembl_gene_id, symbol, chromosome_name,
+  start_position, end_position.
 }
 \description{
-Get genelist with symbol and ensembl ID.
+Uses biomaRt to fetch gene annotation (Ensembl gene ID, symbol, chromosome,
+start/end positions) for human or mouse. Supports local cached files as an
+alternative to online queries.
 }
 \examples{
 df <- Get_symbol_ensembl_ID(version = 98)
-df <- Get_orthologs_mouse_human(version = 98, using.local.data = T) # if cannot access biomaRt.
-
+df <- Get_orthologs_mouse_human(version = 98, using.local.data = T)
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/scDVA_DoHeatmapPlot.R
 \name{DoHeatmapPlot}
 \alias{DoHeatmapPlot}
-\title{Do the geneset heatmap plot.}
+\title{Do the geneset heatmap plot with optional boxplot annotation.}
 \usage{
 DoHeatmapPlot(
   plot.data,
@@ -23,17 +23,33 @@ DoHeatmapPlot(
 \arguments{
 \item{plot.data}{The plot data created from getPlotData function.}
 
-\item{genes}{The genes used in the plot.}
+\item{genes}{Character vector. Genes used in the plot.}
 
-\item{group.by}{The cells should be ordered by or grouped by.}
+\item{group.by}{Character. Column name in plot.data for grouping/ordering cells.}
 
-\item{color.panel}{The color palette used when color by genes expression.}
+\item{color.panel}{Character. Color palette for heatmap (e.g., "RdYlBu", "RdYlGn", "Spectral", "RdBu", or any brewer palette name).}
 
-\item{font.size}{The size of text, default by 15.}
+\item{only.heatmap}{Logical. If TRUE, return only the heatmap without boxplot. Default is FALSE.}
+
+\item{coord.flip}{Logical. If TRUE, flip coordinates of the heatmap. Default is FALSE.}
+
+\item{return.obj}{Logical. If TRUE, return the heatmap ggplot object instead of drawing it. Default is FALSE.}
+
+\item{label.gene}{Character vector. Labels for genes on x-axis. Default is NULL (use gene names).}
+
+\item{break.gene}{Character vector. Break positions for gene labels. Default is NULL.}
+
+\item{font.size.x}{Numeric. X-axis text font size. Default is 15.}
+
+\item{font.size.y}{Numeric. Y-axis text font size. Default is 12.}
+
+\item{font.size.legend}{Numeric. Legend text font size. Default is 12.}
+
+\item{legend.name}{Character. Name for the legend. Default is "".}
 }
 \value{
-A heatmap plot.
+A heatmap plot (grid object) drawn to the graphics device, or a ggplot object if return.obj is TRUE.
 }
 \description{
-Do the geneset heatmap plot.
+Do the geneset heatmap plot with optional boxplot annotation.
 }

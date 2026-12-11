@@ -14,6 +14,16 @@ plotbox3(
   outlier.size = 0.1
 )
 }
+\arguments{
+\item{metaf}{A data.frame of cell metadata.}
+\item{color}{Character vector. Colors for plotting.}
+\item{scale.frac}{Parameter passed to the underlying implementation.}
+\item{ylabel}{Parameter passed to the underlying implementation.}
+\item{axis.line.size}{Parameter passed to the underlying implementation.}
+\item{box.line.size}{Parameter passed to the underlying implementation.}
+\item{outlier.size}{Parameter passed to the underlying implementation.}
+}
+
 \description{
 Boxplot of fraction of cell number. Scale fraction in each cell type.
 }

@@ -25,11 +25,42 @@ DEG_miloDE(
 )
 }
 \arguments{
-\item{k}{defines how many neighbours to use for the neighbourhood assignment. Default k = 25.}
+\item{object}{A Seurat object.}
 
-\item{order}{In c(1,2), defines which order of neighbours to use. Default order = 2.}
+\item{groupname}{Column name in meta.data containing two groups for DEG analysis.}
 
-\item{...}{Parameter to GetAssayData.}
+\item{ident.1}{One cluster/group in groupname.}
+
+\item{ident.2}{Another cluster/group in groupname.}
+
+\item{covariates}{Character vector of column names in meta.data to use in the model design (default NULL).}
+
+\item{samplename}{Column name in meta.data identifying samples/replicates (default NULL, uses "orig.ident").}
+
+\item{min.pct}{Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).}
+
+\item{logfc.threshold}{Minimum absolute log2 fold-change value for filtering (default 0).}
+
+\item{reducedDim_name}{Character, name of the reduced dimension slot to use for neighbourhood assignment (default "PCA").}
+
+\item{k}{Integer, number of neighbours to use for neighbourhood assignment (default 25).}
+
+\item{order}{Integer, order of neighbours to use (1 or 2, default 2).}
+
+\item{min_n_cells_per_sample}{Minimum number of cells per sample for neighbourhood testing (default 3).}
+
+\item{min_count}{Minimum count threshold for gene filtering (default 3).}
+
+\item{min.cell}{Minimum number of cells in each group for a neighbourhood to be retained (default 50).}
+
+\item{filtering}{Logical, whether to filter neighbourhoods (default TRUE).}
+
+\item{n.cores}{Integer, number of cores for parallel processing (default 1).}
+}
+\value{
+A list with two components:
+  \item{obj}{The Milo object (SingleCellExperiment with neighbourhoods).}
+  \item{de_results}{Data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.}
 }
 \description{
 Pairwise DEG using miloDE. Employ edgeR testing (using glmQLFit) within each neighbourhood.

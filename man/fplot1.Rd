@@ -18,9 +18,23 @@ fplot1(
 )
 }
 \arguments{
-\item{xy}{Cell location from seurat_object@reduction$tsne@cell.embeddings.}
+\item{xy}{Cell coordinates from dimensional reduction (e.g., UMAP or tSNE).}
 
-\item{exprmat}{A normalize selected genes expression dataframe(cell x gene).}
+\item{exprmat}{A normalized expression data.frame (cell x gene).}
+
+\item{ncol}{Integer. Number of columns for facet wrap. Default is NULL.}
+
+\item{legend.title}{Character. Legend title. Use "auto" for default. Default is "auto".}
+
+\item{pt.size}{Numeric. Point size. Default is 0.1.}
+
+\item{color.use}{Character vector of length 3. Colors for low/mid/high expression. Default is c("grey", "yellow", "red").}
+
+\item{order.expression}{Character. Order of points: "ascending", "descending", or NULL. Default is "ascending".}
+
+\item{AI.friendly}{Logical. If TRUE, apply AI-friendly formatting. Default is FALSE.}
+
+\item{AI.script}{Character. Path to AI plotting script. Default is internal path.}
 }
 \value{
 A ggplot object.
@@ -34,5 +48,4 @@ marker_to_plot <- c("MS4A1", "GNLY", "CD3E", "CD14", "FCER1A", "FCGR3A", "LYZ", 
 exp <- log2(as.data.frame(t(as.matrix(pbmc@assays$RNA@data[marker_to_plot,])))+1)
 xy <- pbmc@reductions$umap@cell.embeddings
 fplot1(xy,exp)
-
 }

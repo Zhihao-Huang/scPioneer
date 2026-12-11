@@ -14,6 +14,16 @@ DEG_glmmTMB(
   adjust.p.method = "fdr"
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+\item{group.colname}{Character. Column name in meta.data defining groups.}
+\item{ident.1}{Character. First group identity to compare.}
+\item{ident.2}{Character. Second group identity to compare.}
+\item{batch.colname}{Character. Column name in meta.data with batch labels.}
+\item{min.ave.counts}{Numeric. Threshold passed to the underlying function.}
+\item{adjust.p.method}{Parameter passed to the underlying implementation.}
+}
+
 \description{
 Refer to https://github.com/kdzimm/PseudoreplicationPaper/blob/master/Type_1_Error/Type%201%20-%20Tweedie%20GLMM.Rmd
 }

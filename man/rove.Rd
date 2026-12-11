@@ -2,7 +2,7 @@
 % Please edit documentation in R/proportion_statistics.R
 \name{rove}
 \alias{rove}
-\title{Statistic of Group-enrichment}
+\title{Compute group-enrichment statistics (observed/expected ratio).}
 \usage{
 rove(
   data = NULL,
@@ -15,16 +15,35 @@ rove(
 )
 }
 \arguments{
-\item{data}{data contain x and y. Default = NULL}
+\item{data}{Data.frame (optional). If provided, \code{x} and \code{y} are
+column names in this data.frame.}
 
-\item{x}{Cell clusters.}
+\item{x}{Factor or character vector (or column name if \code{data} is given).
+Cell clusters / annotations.}
 
-\item{y}{Cell groups.}
+\item{y}{Factor or character vector (or column name if \code{data} is given).
+Cell groups.}
+
+\item{plot}{Logical. If TRUE, display a heatmap of the enrichment matrix.
+Default is FALSE.}
+
+\item{normalize}{Logical. If TRUE, apply normalization to the enrichment
+scores. Default is FALSE.}
+
+\item{display_numbers}{Logical. If TRUE, display numeric values in the
+heatmap. Default is FALSE.}
+
+\item{...}{Additional arguments passed to \code{pheatmap::pheatmap}.}
+}
+\value{
+A matrix of observed/expected enrichment values.
 }
 \description{
-Statistic of Group-enrichment
+Calculates the ratio of observed counts to expected counts under the
+assumption of independence between two categorical variables, producing
+a measure of group enrichment.
 }
 \examples{
 data('meta200')
-rovemat <- rove(x=as.vector(meta200$Annotation),y=as.vector(meta200$Group),plot=TRUE)
+rovemat <- rove(x = as.vector(meta200$Annotation), y = as.vector(meta200$Group), plot = TRUE)
 }

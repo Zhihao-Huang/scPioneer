@@ -14,6 +14,16 @@ GO_all_plot(
   title = NULL
 )
 }
+\arguments{
+\item{GOmat}{A data.frame of GO enrichment results.}
+\item{color.use}{Character vector. Colors for plotting.}
+\item{show.num}{Integer. Number of top items to show.}
+\item{p.adjust.cutoff}{Numeric. Adjusted p-value cutoff.}
+\item{text.gap}{Parameter passed to the underlying implementation.}
+\item{top.p.adjust}{Parameter passed to the underlying implementation.}
+\item{title}{Character. Plot title.}
+}
+
 \description{
 GO bar plot
 }

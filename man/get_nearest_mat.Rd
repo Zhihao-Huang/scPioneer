@@ -2,10 +2,23 @@
 % Please edit documentation in R/tissue_similar.R
 \name{get_nearest_mat}
 \alias{get_nearest_mat}
-\title{knn network to matrix.}
+\title{Convert KNN indices to a binary nearest-tissue matrix.}
 \usage{
 get_nearest_mat(k.out, tissue_labels, unique_labels)
 }
+\arguments{
+\item{k.out}{A list from \code{run_queryknn} with \code{index} and
+\code{distance} matrices.}
+
+\item{tissue_labels}{Character vector. Tissue labels for all non-query cells.}
+
+\item{unique_labels}{Character vector. Unique tissue labels.}
+}
+\value{
+A binary matrix (cells x tissues) where 1 indicates the assigned
+  nearest-neighbor tissue for each query cell.
+}
 \description{
-knn network to matrix.
+For each query cell, determines the most frequent tissue among its KNNs.
+Ties are broken by choosing the tissue with the smallest total distance.
 }

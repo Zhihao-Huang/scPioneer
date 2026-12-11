@@ -2,7 +2,7 @@
 % Please edit documentation in R/inferCNV_preprocess.R
 \name{inferCNV_preprocess}
 \alias{inferCNV_preprocess}
-\title{Function of pre-processing data for inferCNV}
+\title{Pre-process Seurat object for inferCNV analysis}
 \usage{
 inferCNV_preprocess(
   object,
@@ -21,14 +21,40 @@ inferCNV_preprocess(
 )
 }
 \arguments{
-\item{annotation}{Column of meta.data for distinguishing malignant and reference.}
+\item{object}{A Seurat object containing scRNA-seq data.}
 
-\item{group}{Column of meta.data for annotation bar on the left side of CNV heatmap.}
+\item{annotation}{Column name in meta.data distinguishing malignant vs reference cells.}
 
-\item{malignant_prefix}{Prefix of malignant names.}
+\item{group}{Column name in meta.data for annotation bar in the CNV heatmap.}
+
+\item{gene.anno.gtf}{Path to GTF gene annotation file.}
+
+\item{outdir}{Output directory for temporary files.}
+
+\item{malignant_prefix}{Regex prefix for identifying malignant cell types.}
+
+\item{ref_prefix}{Regex prefix for identifying reference (normal) cell types.}
+
+\item{min.cell.per.group}{Minimum cells per group. Default 30.}
+
+\item{subset.malig}{Logical. Subset malignant cells. Default TRUE.}
+
+\item{subset.malig.num}{Maximum number of malignant cells. Default 10000.}
+
+\item{subset.ref}{Logical. Subset reference cells. Default TRUE.}
+
+\item{subset.ref.prop}{Proportion of reference cells to keep. Default 0.5.}
+
+\item{seed}{Random seed for reproducibility. Default 123.}
+}
+\value{
+A list with components: raw_counts_matrix (path), annotations_file (path),
+  gene_order_file (path), ref_group_names (character vector of reference group names).
 }
 \description{
-Function of pre-processing data for inferCNV
+Extracts raw counts, creates sample annotation files, and prepares gene position
+files for input into inferCNV. Supports subsetting malignant and reference cells
+by proportion or count.
 }
 \examples{
 datalist <- inferCNV_preprocess(scPioneer::pbmc, annotation = 'Annotation', group = 'Annotation', malignant_prefix = '^B', ref_prefix = 'Immune|T cell|Mono|Macro|DC',

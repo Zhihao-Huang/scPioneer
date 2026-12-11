@@ -91,6 +91,9 @@ intersection point in a minimum fraction of area.frac area under curve
 \item{HK.model.drop2}{Another available method for cadidate genes selection.
 The median value of the DropOutRate of house keep genes as cutoff value.}
 
+\item{return.genelist}{Logical. If TRUE, return the gene list for each cluster
+instead of performing enrichment analysis.}
+
 \item{use.definite.markers}{Use strong marker to identify cell types. Default is F.}
 
 \item{plot.result}{Plot predicted cell type and marker genes in GO terms.}

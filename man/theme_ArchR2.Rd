@@ -41,6 +41,9 @@ theme_ArchR2(
 
 \item{yText90}{A boolean value indicating whether the y-axis text should be rotated 90 degrees counterclockwise.}
 }
+\value{
+A ggplot2 theme object.
+}
 \description{
 This function returns a ggplot2 theme that is black borded with black font.
 }

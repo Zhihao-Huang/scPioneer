@@ -2,7 +2,7 @@
 % Please edit documentation in R/proportion_statistics.R
 \name{cell_test}
 \alias{cell_test}
-\title{Statistics of cell proportion}
+\title{Statistical tests for cell-type proportions.}
 \usage{
 cell_test(
   dataset,
@@ -16,17 +16,41 @@ cell_test(
     "none")
 )
 }
+\arguments{
+\item{dataset}{A data.frame with cell-level metadata.}
+
+\item{Group}{Character. Column name for group labels. Default is \code{"Group"}.}
+
+\item{Annotation}{Character. Column name for cell type annotation.
+Default is \code{"Annotation"}.}
+
+\item{Sample}{Character. Column name for sample IDs. Default is \code{"Sample"}.}
+
+\item{test}{Character. Test type: \code{"fisher"}, \code{"chisq"},
+\code{"t"}, or \code{"wilcox"}.}
+
+\item{model}{Character. Comparison model: \code{"2x2"} (each group vs rest)
+or \code{"pairs"} (all pairwise).}
+
+\item{alternative}{Character. Alternative hypothesis: \code{"two.sided"},
+\code{"greater"}, or \code{"less"}.}
+
+\item{adjust.method}{Character. P-value adjustment method.}
+}
+\value{
+A data.frame with odds ratios and p-values for each cell-type
+  and group (or pair of groups).
+}
 \description{
-Statistics of cell proportion
+Performs contingency-table tests (Fisher exact, chi-squared) or t-tests /
+Wilcoxon tests on cell-type proportions between groups, using either a
+"2x2" (each group vs rest) or "pairs" (all pairwise) comparison model.
 }
 \examples{
-# 2x2
-statdf <- cell_test(meta200, Group = 'Group',Annotation = 'Annotation',
-Sample = 'Sample', model = '2x2', test = 'fisher',alternative = 'two.sided',
-adjust.method = 'BH')
-# pairwise
-statdf <- cell_test(meta200, Group = 'Group',Annotation = 'Annotation',
-Sample = 'Sample', model = '2x2', test = 'fisher',alternative = 'two.sided',
-adjust.method = 'BH')
-
+statdf_2x2 <- cell_test(meta200, Group = 'Group', Annotation = 'Annotation',
+  Sample = 'Sample', model = '2x2', test = 'fisher', alternative = 'two.sided',
+  adjust.method = 'BH')
+statdf_pairs <- cell_test(meta200, Group = 'Group', Annotation = 'Annotation',
+  Sample = 'Sample', model = 'pairs', test = 'fisher', alternative = 'two.sided',
+  adjust.method = 'BH')
 }

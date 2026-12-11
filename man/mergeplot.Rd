@@ -7,9 +7,12 @@
 mergeplot(xy, exprmat)
 }
 \arguments{
-\item{xy}{cell location from seurat_object@reduction$tsne@cell.embeddings.}
+\item{xy}{Cell coordinates from dimensional reduction (e.g., tSNE or UMAP).}
 
-\item{exprmat}{a normalize 2 selected genes expression dataframe(cell x gene).}
+\item{exprmat}{A normalized 2-selected-genes expression data.frame (cell x gene).}
+}
+\value{
+Generates two ggplot objects: a scatter plot with gradual RGB colors and a color pattern plot. Returns invisible NULL.
 }
 \description{
 Gradual color plot of two co-expression genes.

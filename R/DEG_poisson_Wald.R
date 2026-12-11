@@ -1,27 +1,26 @@
-#' Fitting gene expression using Poisson Regression model. 
-#' To transform the non-linear relationship to linear form, a link function is used which is the log for Poisson Regression. 
+#' Fitting gene expression using Poisson Regression model.
+#' To transform the non-linear relationship to linear form, a link function is used which is the log for Poisson Regression.
 #' For that reason, a Poisson Regression model is also called log-linear model. The general mathematical form of Poisson Regression model is:
-#' log(y)=α+β1x1+β2x2+....+βnxn
-#' Where,
-#' y: Is the response variable
-#' α and β: are numeric coefficients, α being the intercept, sometimes α also is represented by β0, it's the same
-#' x is the predictor/explanatory variable.
-#' 
-#' @returns A coefficient data frame. The first column named Estimate is the coefficient values of α (intercept), β1 and so on.
-#' 
+#' log(y)=alpha+beta1*x1+beta2*x2+....+betan*xn
+#'
 #' @param object A Seurat object.
-#' @param groupname Column name of meta.data including 2 groups to performing differential expression.
+#' @param groupname Column name in meta.data including 2 groups for performing differential expression.
 #' @param ident.1 One cluster in groupname.
 #' @param ident.2 Another cluster in groupname.
-#' @param min.cell The minimum number of cells in each group.
+#' @param p.adjust.method Method for multiple testing correction (default "fdr").
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).
+#' @param logfc.threshold Minimum absolute log2 fold-change value for filtering (default 0).
 #' @param covariates Column names in meta.data for confounding effect correction.
-#' 
+#' @param n.cores Integer, number of cores for parallel processing (default 4).
+#'
+#' @return A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
+#'
 #' @examples
 #' pbmc <- scPioneer::pbmc
 #' pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 #' coefdf <- DEG_poisson_Wald(pbmc, 'Annotation', 'B','NK', n.cores = 8)
 #' coefdf <- DEG_poisson_Wald(pbmc, 'Annotation', 'B','NK', covariates = c('batch','percent.mt'), n.cores = 8)
-#' 
+#'
 #' @references https://www.bookdown.org/rwnahhas/RMPH/blr-likelihood.html;
 #'  https://bookdown.org/ltupper/340f21_notes/glm-inference-tests.html#wald-tests;
 #'  https://www.dataquest.io/blog/tutorial-poisson-regression-in-r/#:~:text=A%20Poisson%20Regression%20model%20is,form%20by%20some%20unknown%20parameters.

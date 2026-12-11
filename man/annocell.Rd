@@ -2,7 +2,7 @@
 % Please edit documentation in R/annotation.R
 \name{annocell}
 \alias{annocell}
-\title{Annotate Celltypes in one function}
+\title{Annotate Celltypes in one function.}
 \usage{
 annocell(
   object,
@@ -28,8 +28,58 @@ annocell(
   ...
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{species}{Species of the data, e.g. 'Human' or 'Mouse'.}
+
+\item{assay}{Assay to use. Default is 'RNA'.}
+
+\item{raw_cluster}{Optional. Meta data column name for raw clusters.}
+
+\item{method}{Annotation method to use. Options are 'SingleR', 'AUCell',
+'llm', 'topgene', 'angrycell'.}
+
+\item{llm_function}{LLM backend to use when method is 'llm'.
+Options are 'openai', 'deepseek', 'ollama'.}
+
+\item{ensembl_version}{Ensembl version for ortholog mapping. Default is 98.}
+
+\item{label_colname}{Column name in meta data for cell-level labels.
+If NULL, auto-generated from method name.}
+
+\item{label_raw_cluster_colname}{Column name in meta data for cluster-level labels.
+If NULL, auto-generated from method name.}
+
+\item{ref}{Reference dataset for SingleR. Passed to anno_SingleR.}
+
+\item{ref.label}{Label type to use from SingleR reference.
+Options are "label.main", "label.fine", "label.ont".}
+
+\item{scsig}{Gene sets for AUCell. Passed to anno_AUCell.}
+
+\item{scsig.subset}{Subset of scsig gene sets for AUCell.}
+
+\item{markerdf}{Data frame with 'celltypes' and 'markers' columns for topgene method.
+Passed to anno_top_gene.}
+
+\item{DE}{DEG data frame for angrycell or llm methods.}
+
+\item{min.pct}{Minimum fraction of cells expressing a gene for angrycell.
+Default is 0.3.}
+
+\item{db}{Database name for angrycell method.}
+
+\item{n.cores}{Number of cores for parallel processing. Default is 4.}
+
+\item{...}{Additional arguments passed to the selected annotation method.}
+}
+\value{
+A Seurat object with annotations set as Idents.
+}
 \description{
-Annotate Celltypes in one function
+Unified interface for cell type annotation supporting SingleR, AUCell,
+top gene, angrycell, and LLM-based methods.
 }
 \examples{
 ### SingleR

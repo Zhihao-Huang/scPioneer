@@ -17,6 +17,18 @@ DEG_group_per_celltype(
   ...
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+\item{celltype}{Character. Cell type name to analyse.}
+\item{group}{Character. Column name in meta.data defining groups.}
+\item{test.use}{Parameter passed to the underlying implementation.}
+\item{min.pct}{Numeric. Minimum fraction of cells expressing a gene.}
+\item{logfc.threshold}{Numeric. Minimum absolute log2 fold change.}
+\item{adj.P.Val}{Parameter passed to the underlying implementation.}
+\item{batch.colname}{Character. Column name in meta.data with batch labels.}
+\item{mc.cores}{Integer. Number of cores for parallel processing.}
+}
+
 \description{
 DEG of pairwise groups per cell type.
 }

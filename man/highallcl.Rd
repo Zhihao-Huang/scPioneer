@@ -14,7 +14,11 @@ highallcl(
 \arguments{
 \item{SeuratS4}{A Seurat object.}
 
-\item{reduction}{Celect the reduction method.}
+\item{reductions}{Select the reduction method.}
+
+\item{ncol}{Number of columns in the faceted plot.}
+
+\item{color}{Character vector of length 2. Colors for highlighted and other cells. Default is c("red", "grey").}
 }
 \value{
 A ggplot objects.

@@ -6,6 +6,11 @@
 \usage{
 run_doublet_and_filter(SeuratS4, param)
 }
+\arguments{
+\item{SeuratS4}{A Seurat object.}
+\item{param}{List. Named list of parameters for the pipeline step.}
+}
+
 \description{
 Detect doublet and filter low-quality cells
 }

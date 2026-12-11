@@ -24,19 +24,32 @@ pie_plot_group(
 \arguments{
 \item{meta}{Data frame including group and element scores.}
 
-\item{cellID}{Select rows by rownames}
+\item{cellID}{Select rows by rownames.}
 
-\item{sctypes}{colnames that are used for pie elements.}
+\item{sctypes}{Character vector. Column names that are used for pie elements.}
 
-\item{group.colname}{colname of group.}
+\item{group.colname}{Character. Column name of group.}
 
-\item{group.names}{2 group names included in group colname.}
+\item{group.names}{Character vector of length 2. Two group names included in group colname. Default is c('intact gut', 'leaky gut').}
 
-\item{min.pct}{minmum percentage that determine to change names of elements to 'Others'.}
+\item{min.pct}{Numeric. Minimum percentage to determine whether to rename elements to 'Others'. Default is 0.5.}
 
-\item{test.use}{Whether to assign asterisks to legend text.}
+\item{test.use}{Character. Statistical test to compare groups: "none", "t", or "wilcox". Default is "none".}
 
-\item{change.anno.df}{A data frame to adjust element names.}
+\item{adjust.method}{Character. Method for p-value adjustment. Options: "BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none". Default is "BH".}
+
+\item{plabel}{Character. Which p-value label to display: "p.adj.signif", "p.adj", or "p". Default is "p.adj.signif".}
+
+\item{colors}{Character vector. Colors for pie segments. If NULL, generates automatically. Default is NULL.}
+
+\item{legend.title}{Character. Title for the legend. Default is NULL.}
+
+\item{change.anno.df}{Data frame. A data frame to adjust element names. First column contains original names, second column contains new names. Default is NULL.}
+
+\item{cell.order}{Character vector. Order of cell types in the legend. Default is NULL.}
+}
+\value{
+A combined ggplot object with two paired pie charts showing composition of two groups.
 }
 \description{
 Function for paired pie plot

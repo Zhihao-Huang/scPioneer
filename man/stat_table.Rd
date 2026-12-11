@@ -2,7 +2,7 @@
 % Please edit documentation in R/seurat_process.R
 \name{stat_table}
 \alias{stat_table}
-\title{Statistc of cell number before and after cell filtering.}
+\title{Compute QC statistics table after filtering.}
 \usage{
 stat_table(
   filtered_obj,
@@ -14,11 +14,34 @@ stat_table(
   Sample = "Sample"
 )
 }
+\arguments{
+\item{filtered_obj}{A Seurat object after QC filtering.}
+
+\item{raw_sample}{A character vector of sample assignments for all cells
+before filtering (same order as original cell names).}
+
+\item{percent.mt}{Character. Column name for mitochondrial percentage.
+Default is \code{"percent.mt"}.}
+
+\item{percent.ribo}{Character. Column name for ribosomal percentage.
+Default is \code{"percent.ribo"}.}
+
+\item{nFeature_RNA}{Character. Column name for feature count.
+Default is \code{"nFeature_RNA"}.}
+
+\item{nCount_RNA}{Character. Column name for UMI count.
+Default is \code{"nCount_RNA"}.}
+
+\item{Sample}{Character. Column name for sample IDs.
+Default is \code{"Sample"}.}
+}
 \value{
-A dataframe of cell number and other QC message.
+A data.frame of per-sample QC statistics with raw and filtered
+  cell counts and mean metric values.
 }
 \description{
-Statistc of cell number before and after cell filtering.
+Calculates per-sample mean QC metrics and cell counts for a filtered Seurat
+object, compared to the raw cell counts.
 }
 \examples{
 samples <- c(rep(c('sample1','sample2','sample3'),(ncol(pbmc) -1)/3),'sample1')
@@ -27,5 +50,4 @@ pbmc[["percent.ribo"]] <- PercentageFeatureSet(pbmc, pattern = "^RP[SL]")
 raw_sample <- pbmc$Sample
 pbmc_filtered <- subset(pbmc, subset = nFeature_RNA > 800)
 QC_table <- stat_table(pbmc_filtered, raw_sample)
-
 }

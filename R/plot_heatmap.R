@@ -1,4 +1,13 @@
-#' heatmap of average expression
+#' Heatmap of average expression across groups.
+#'
+#' @param object A Seurat object.
+#' @param paths Character vector of gene names or features to plot.
+#' @param ident Identity classes for grouping cells. Default is Idents(object).
+#' @param assay Assay to use. Default is 'RNA'.
+#' @param anno_col Optional data frame for column annotations in pheatmap.
+#' @param anno_row Optional data frame for row annotations in pheatmap.
+#'
+#' @return A pheatmap object displaying the average expression heatmap.
 #' @export
 aveheatmap <- function(object, paths, ident = Idents(object),  assay = 'RNA',
                        anno_col = NULL, anno_row = NULL) {
@@ -33,8 +42,44 @@ aveheatmap <- function(object, paths, ident = Idents(object),  assay = 'RNA',
   pheatmap::pheatmap(ave, annotation_col = anno_col, annotation_row = anno_row, annotation_colors = anno_color)
 }
 
-#' multiheatmap function for showing heatmap of DEG
-#' 
+#' Multi-heatmap function for showing a heatmap of DEGs.
+#'
+#' @param object A Seurat object.
+#' @param assay Assay to use. Default is "RNA".
+#' @param DEGlist A data frame of DEGs, typically from FindAllMarkers.
+#' @param annotation Meta data column name for cell type annotations.
+#' @param group Meta data column name for grouping annotations.
+#' @param average.df Optional pre-computed average expression matrix.
+#' @param cell_order Order of cells/columns in the heatmap.
+#' @param group_order Order of groups in row splitting.
+#' @param gene.order Custom order of genes/rows in the heatmap.
+#' @param slot Slot to use for expression data. Default is "scale.data".
+#' @param labelgene Data frame with gene labels for block annotation.
+#' @param labelgene_length Number of genes per block annotation line.
+#'   Default is 2.
+#' @param block_text_size Font size for block text labels. Default is 10.
+#' @param mark_gene Logical. If TRUE, mark specific genes with labels.
+#'   Default is FALSE.
+#' @param mark_gene.fontsize Font size for marked gene labels. Default is 10.
+#' @param mark_genelist Character vector of genes to mark.
+#' @param cut.off Numeric vector of length 2 for value truncation (min, max).
+#' @param block_gene Logical. If TRUE, show block annotations for gene groups.
+#'   Default is TRUE.
+#' @param block_alpha Alpha transparency for block colors. Default is 1.
+#' @param annotation_legend_name Name for the annotation legend.
+#'   Default is "Maintypes".
+#' @param show_annotation_name Logical. If TRUE, show annotation names.
+#'   Default is TRUE.
+#' @param annocolor Colors for annotations.
+#' @param blockcolor Colors for block annotations.
+#' @param barcolor Colors for the heatmap color bar.
+#' @param legend.break Custom break points for the heatmap legend.
+#' @param column_names_rot Rotation angle for column names. Default is 90.
+#' @param simple_anno_size Size of simple annotations. Default is unit(0.5, "cm").
+#' @param ... Additional arguments passed to ComplexHeatmap::Heatmap.
+#'
+#' @return A Heatmap object from ComplexHeatmap.
+#'
 #' @examples 
 #' diffg <- FindAllMarkers(pbmc, only.pos = T)
 #' top20 <- diffg %>% group_by(cluster) %>% top_n(20, avg_logFC)
@@ -235,26 +280,52 @@ multiheatmap <- function (object = NULL, assay = "RNA", DEGlist = NULL, annotati
 
 
 
-#' Heatmap to show result of fish exact test of cell proportion.
-#' 
+#' Heatmap to show result of Fisher exact test of cell proportion.
+#'
 #' @param testresult A data frame from result of cell_test.
+#' @param OR Column name for odds ratio values. Default is 'OR'.
+#' @param Status Column name for group/status variable. Default is 'Group'.
+#' @param Celltype Column name for cell type variable. Default is 'Annotation'.
+#' @param Pvalue Column name for p-value. Default is 'adj.Pvalue'.
+#' @param display_numbers Logical. If TRUE, show numbers on the heatmap.
+#'   Default is TRUE.
 #' @param label What type of text filled in heatmap when display_numbers is TRUE.
 #' \itemize{
 #'  \item{Pstar}: display '*' to show significance;
 #'  \item{OR}: display values from 'OR' column.
 #' }
-#' 
-#' @examples 
+#' @param log2.transfer Logical. If TRUE, apply log2 transformation to OR values.
+#' @param negative.log10.transfer Logical. If TRUE, apply -log10 transformation
+#'   to OR values.
+#' @param rowname.order Optional character vector specifying row order.
+#' @param colname.order Optional character vector specifying column order.
+#' @param cut.off Optional numeric vector of length 2 for value truncation.
+#' @param breaks.hp Custom breaks for the heatmap color mapping.
+#' @param legend.breaks Custom legend break points.
+#' @param legend.breaks.raw Logical. If TRUE, use raw values for legend breaks.
+#' @param legend.labels.raw Logical. If TRUE, use raw values for legend labels.
+#' @param colors Custom color palette for the heatmap.
+#' @param color.ramp Alternative custom color ramp for the heatmap.
+#' @param mid.point.positive Midpoint for positive values in color scaling.
+#'   Default is 1.
+#' @param mid.point.negative Midpoint for negative values in color scaling.
+#'   Default is 0.
+#' @param legend.title Title for the legend.
+#' @param coord.flip Logical. If TRUE, flip coordinates (transpose the matrix).
+#' @param ... Additional arguments passed to pheatmap.
+#'
+#' @return A pheatmap object displaying the odds ratio heatmap.
+#'
+#' @examples
 #' # 2x2
 #' meta_epi <- meta200[meta200$maingroups == 'Epi_cells',]
 #' statdf <- cell_test(meta_epi, Group = 'Group',Annotation = 'Annotation',
 #' Sample = 'Sample', model = '2x2', test = 'fisher',alternative = 'two.sided',
 #' adjust.method = 'BH')
 #' # plot
-#' plotOR(statdf, OR = 'OR', Status = 'Group', Celltype = 'Annotation', 
+#' plotOR(statdf, OR = 'OR', Status = 'Group', Celltype = 'Annotation',
 #' Pvalue = 'adj.Pvalue', display_numbers = F, label = 'Pstar',
 #' log2.transfer = F, cut.off = c(-Inf,10), mid.point.positive = 1,coord.flip = F)
-
 #' @export
 plotOR <- function(testresult, OR = 'OR',
                    Status = 'Group', Celltype = 'Annotation', Pvalue = 'adj.Pvalue',
@@ -388,12 +459,24 @@ plotOR <- function(testresult, OR = 'OR',
                      legend_labels = legend_labels,...)
 }
 #' Heatmap of result from MASC.
-#' 
-#' @examples 
+#'
+#' @param all_result A data frame from MASC analysis containing Celltype,
+#'   Status, OR, and Pvalue columns.
+#' @param OR Column name for odds ratio values. Default is "OR".
+#' @param display_numbers Logical. If TRUE, show numbers on the heatmap.
+#'   Default is TRUE.
+#' @param label What type of text to display. Options are "Pvalue" or "OR".
+#'   Default is "Pvalue".
+#' @param log2.transfer Logical. If TRUE, apply log2 transformation to OR values.
+#' @param legend.title Title for the legend.
+#' @param coord.flip Logical. If TRUE, flip coordinates (transpose the matrix).
+#'
+#' @return A pheatmap object displaying the MASC result heatmap.
+#'
+#' @examples
 #' stat2x2 <- MASC_multi(meta200, cluster = 'maingroups', contrast = 'Group',
 #' random_effects = 'Sample',model = '2x2')
 #' plotMASC(stat2x2)
-#' 
 #' @export
 plotMASC <- function (all_result, OR = "OR", display_numbers = T, label = "Pvalue", 
                       log2.transfer = F, legend.title = NULL, coord.flip = F) 
@@ -459,15 +542,24 @@ plotMASC <- function (all_result, OR = "OR", display_numbers = T, label = "Pvalu
                      legend_labels = legend_labels, ...)
 }
 #' Scale color of heatmap for pheatmap.
-#' 
-#' @param OR matrix of value. The format is features x samples
-#' @param mid.point.positive Value to indicate the middle point of legend. 
-#' And all the value in matrix are positive (>0).
-#' @param mid.point.negative Value to indicate the middle point of legend. 
-#' And the minimum value in matrix is negative (<0).
-#' 
-#' @examples 
-#' 
+#'
+#' @param OR matrix of value. The format is features x samples.
+#' @param colors Custom color palette for the heatmap. If NULL, a
+#'   default red-white-blue palette is used.
+#' @param mid.point.positive Value to indicate the middle point of legend.
+#'   Used when all values in matrix are positive (>0). Default is 1.
+#' @param mid.point.negative Value to indicate the middle point of legend.
+#'   Used when the minimum value in matrix is negative (<0). Default is 0.
+#' @param length.node.num Number of break nodes for legend. Default is 7
+#'   for negative-inclusive ranges and 6 for positive-only ranges.
+#' @param legend.breaks Custom legend break points. If provided, overrides
+#'   auto-calculated breaks.
+#' @param cut.off Optional numeric vector of length 2 for value truncation.
+#' @param legend.title Title for the legend.
+#' @param paletteLength Number of colors in the palette. Default is 100.
+#'
+#' @return A list with components: color, breaks, legend_breaks, legend_labels.
+#'
 #' @export
 scale_color_heatmap <- function(OR, 
                                 colors = NULL, 

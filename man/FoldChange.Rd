@@ -2,10 +2,22 @@
 % Please edit documentation in R/others.R
 \name{FoldChange}
 \alias{FoldChange}
-\title{Unknown function}
+\title{Calculate fold change between two expression datasets.}
 \usage{
 FoldChange(data1, data2, pseudocount.use = 1, base = exp(1))
 }
+\arguments{
+\item{data1}{A matrix or data frame of expression values for group 1 (genes x cells).}
+
+\item{data2}{A matrix or data frame of expression values for group 2 (genes x cells).}
+
+\item{pseudocount.use}{Numeric. Pseudocount to avoid log(0). Default is 1.}
+
+\item{base}{Numeric. Logarithm base. Default is exp(1).}
+}
+\value{
+A numeric vector of fold change values (log-scale difference of means).
+}
 \description{
-Unknown function
+Calculate fold change between two expression datasets.
 }

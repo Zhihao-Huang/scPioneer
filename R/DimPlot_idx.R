@@ -4,13 +4,88 @@ gg_color_hue <- function(n) {
 }
 
 
-#' DimPlot with index prefix.
-#' 
-#' @examples 
-#' p1 <- DimPlot(pbmc)
-#' p2 <- DimPlot_idx(pbmc)
-#' p1 + p2
-#' 
+#' DimPlot with index prefix
+#'
+#' Generate a Seurat DimPlot with numeric index prefixes added to cluster
+#' labels. Supports outlier reordering, AI-friendly rasterization, shortened
+#' axes, legends with embedded index numbers, and various label customization
+#' options.
+#'
+#' @param object A Seurat object.
+#' @param group.by Name of metadata column to group cells by. If NULL, uses
+#'   the active identities.
+#' @param reduction Name of the dimensional reduction to use. Default is 'umap'.
+#' @param label.idx Logical; if TRUE, overlay numeric index labels on the
+#'   plot. Default is TRUE.
+#' @param label.idx.size Font size for the index labels. Default is 5.
+#' @param label.size.scale Scaling factor applied to the foreground index
+#'   labels. Default is 1.
+#' @param label.idx.color Color of the foreground index labels. Default is
+#'   'black'.
+#' @param label.idx.color.back Background (halo) color for index labels.
+#'   Default is 'white'.
+#' @param label.idx.fontface Font face for index labels (e.g. 'bold', 'plain').
+#'   Default is 'bold'.
+#' @param repel Logical; if TRUE, use \code{\link[Seurat]{LabelClusters}} with
+#'   repelling to avoid label overlap. Default is FALSE.
+#' @param idx.sep Separator string placed between the index number and the
+#'   cluster name (e.g. '1 - clusterA'). Default is ' - '.
+#' @param idx.in.key Logical; if TRUE, display a custom legend with the index
+#'   number overlaid on each color key. Default is FALSE.
+#' @param prefix.index Optional numeric vector of index prefixes, one per
+#'   cluster. If NULL (default), uses \code{1:numcl}.
+#' @param cover.outlier Logical; if TRUE, reorder points so that outliers
+#'   (cells of non-dominant annotation in each Seurat cluster) are drawn
+#'   on top. Default is FALSE.
+#' @param alter.group.for.outlier Name of the metadata column used as the
+#'   grouping variable for outlier detection. Default is 'seurat_clusters'.
+#' @param rev.outlier.order Logical; if TRUE, reverse the outlier point order.
+#'   Default is FALSE.
+#' @param legend.ncol Number of columns in the legend. Default is 2.
+#' @param legend.byrow Logical; if TRUE, fill the legend by row. Default is
+#'   FALSE.
+#' @param legend.title Optional character string for the legend title.
+#' @param legend.position Position of the legend ('right', 'left', 'top',
+#'   'bottom'). Default is 'right'.
+#' @param legend.key.size Size of legend key symbols. Default is 5.
+#' @param legend.text.size Font size for legend text. Default is 8.
+#' @param shorter.axis Logical; if TRUE, draw shortened axes with arrows
+#'   instead of full axis lines. Default is FALSE.
+#' @param axis.len Fraction of the axis range used for shortened axes.
+#'   Default is 0.2.
+#' @param axis.adj.x Horizontal adjustment offset for shortened axes. Default
+#'   is 0.
+#' @param axis.adj.y Vertical adjustment offset for shortened axes. Default
+#'   is 0.
+#' @param axis.title.size Font size for axis titles (used with shortened
+#'   axes). Default is 12.
+#' @param arrow.length Length of axis arrow segments. Specified via
+#'   \code{\link[grid]{unit}}. Default is \code{unit(.3, 'cm')}.
+#' @param arrow.type Type of arrow head ('open' or 'closed'). Default is
+#'   'closed'.
+#' @param arrow.size Size of arrow head. Default is 3.
+#' @param AI.friendly Logical; if TRUE, apply \code{\link{ggAIplot}} for
+#'   AI-compatible rasterization. Default is FALSE.
+#' @param return.obj Logical; if TRUE, return the modified Seurat object
+#'   (with metadata added) instead of the plot. Default is FALSE.
+#' @param combine Logical; currently unused, reserved for future use.
+#' @param cols Optional vector of colors for the clusters. If NULL, colors
+#'   are generated automatically.
+#' @param ... Additional arguments passed to \code{\link[Seurat]{DimPlot}}.
+#'
+#' @return Either a ggplot object of the DimPlot with index labels, or
+#'   (if \code{return.obj = TRUE}) the modified Seurat object with index
+#'   metadata appended.
+#'
+#' @importFrom Seurat DimPlot LabelClusters Idents
+#' @importFrom dplyr left_join
+#' @importFrom ggplot2 ggplot aes geom_point theme_bw scale_colour_manual
+#'   guides guide_legend element_text annotate theme_void labs
+#'   arrow unit
+#' @importFrom cowplot get_plot_component ggdraw
+#' @importFrom patchwork wrap_plots
+#' @importFrom grid unit
+#'
 #' @export
 DimPlot_idx <- function(object,
                         group.by = NULL,

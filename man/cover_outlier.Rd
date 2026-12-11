@@ -2,7 +2,7 @@
 % Please edit documentation in R/umap_cover_outlier.R
 \name{cover_outlier}
 \alias{cover_outlier}
-\title{Adjust layer of point to cover outliers.}
+\title{Adjust layer of points to cover outliers}
 \usage{
 cover_outlier(
   object,
@@ -11,9 +11,24 @@ cover_outlier(
   reduction = "umap"
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{annotation}{Name of the metadata column containing cell annotations
+(e.g. cell types or clusters).}
+
+\item{seurat_clusters}{Name of the metadata column containing Seurat
+cluster assignments. Default is 'seurat_clusters'.}
+
+\item{reduction}{Name of the dimensional reduction to use for extracting
+cell coordinates. Default is 'umap'.}
+}
 \value{
-Ordered point names.
+A character vector of cell names ordered so that the majority
+  annotation cells within each Seurat cluster come first, and outlier cells
+  (non-majority) are placed at the end.
 }
 \description{
-Adjust layer of point to cover outliers.
+Reorder cell names so that non-majority cells (outliers) are drawn last
+when plotting, ensuring they are visible on top of the dominant population.
 }

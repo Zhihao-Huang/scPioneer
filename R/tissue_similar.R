@@ -1,5 +1,20 @@
-#' Preprocess Seurat object. Running PCA based on tissue specific HVGs.
-#' 
+#' Preprocess a Seurat object by running PCA on tissue-specific highly variable genes.
+#'
+#' Identifies HVGs from each tissue group, merges them, scales the data, and
+#' runs PCA.
+#'
+#' @param object A Seurat object.
+#' @param tissue_colnames Character. Column name in meta.data storing tissue labels.
+#' @param query_group Character. The label of the query tissue of interest.
+#' @param assay Character. Assay to use. Default is \code{"RNA"}.
+#' @param npcs Integer. Number of principal components to compute. Default is 50.
+#' @param hvg.method Character. HVG selection method for
+#'   \code{Seurat::FindVariableFeatures}. Default is \code{"vst"}.
+#' @param hvg.nfeatures Integer. Number of HVGs to select per tissue.
+#'   Default is 2000.
+#' @param vars.to.regress Character vector. Variables to regress out in
+#'   \code{Seurat::ScaleData}. Default is NULL.
+#' @return A Seurat object with scaled data and PCA results added.
 #' @export
 preprocessing_obj <- function(object, tissue_colnames, query_group, 
                               assay = 'RNA', npcs = 50, 
@@ -34,8 +49,18 @@ preprocessing_obj <- function(object, tissue_colnames, query_group,
   return(object)
 }
 
-#' Find knn among cells of all other tissues.
-#' 
+#' Find k-nearest neighbors among cells from all other tissues.
+#'
+#' Uses \code{BiocNeighbors::queryKNN} to find the k-nearest neighbors of
+#' query cells in the PCA space of all other (non-query) tissues.
+#'
+#' @param pcamat A matrix of PCA embeddings (cells x PCs).
+#' @param group_pos Logical vector. TRUE for query tissue cells.
+#' @param other_pos Logical vector. TRUE for other tissue cells.
+#' @param k Integer. Number of nearest neighbors. Default is 30.
+#' @return A list with elements \code{index} (neighbor indices) and
+#'   \code{distance} (neighbor distances), as returned by
+#'   \code{BiocNeighbors::queryKNN}.
 #' @export
 run_queryknn <- function(pcamat, group_pos, other_pos, k = 30) {
   # split two groups in PCA space.
@@ -49,8 +74,17 @@ run_queryknn <- function(pcamat, group_pos, other_pos, k = 30) {
   message(paste0('Costing ',round(time1-time0,0),' seconds.'))
   return(k.out)
 }
-#' knn network to matrix.
-#' 
+#' Convert KNN indices to a binary nearest-tissue matrix.
+#'
+#' For each query cell, determines the most frequent tissue among its KNNs.
+#' Ties are broken by choosing the tissue with the smallest total distance.
+#'
+#' @param k.out A list from \code{run_queryknn} with \code{index} and
+#'   \code{distance} matrices.
+#' @param tissue_labels Character vector. Tissue labels for all non-query cells.
+#' @param unique_labels Character vector. Unique tissue labels.
+#' @return A binary matrix (cells x tissues) where 1 indicates the assigned
+#'   nearest-neighbor tissue for each query cell.
 #' @export
 get_nearest_mat <- function(k.out, tissue_labels, unique_labels) {
   # convert index to tissue labels.
@@ -81,8 +115,23 @@ get_nearest_mat <- function(k.out, tissue_labels, unique_labels) {
   nearest_mat <- do.call(rbind, nearest_list)
   return(nearest_mat)
 }
-#' Permutation test by shuffling tissue labels.
-#' 
+#' Permutation test for tissue assignment significance.
+#'
+#' Shuffles tissue labels and recomputes nearest-neighbor assignments to
+#' assess the statistical significance of observed tissue-cell connections.
+#'
+#' @param object A Seurat object with meta.data.
+#' @param tissue_colnames Character. Column name for tissue labels.
+#' @param query_group Character. Query tissue label.
+#' @param pcamat Matrix. PCA embeddings of all cells.
+#' @param k.out List. KNN output from \code{run_queryknn}.
+#' @param k Integer. Number of nearest neighbors. Default is 30.
+#' @param seed Integer. Random seed. Default is 123.
+#' @param n.perm Integer. Number of permutations. Default is 1000.
+#' @param pval.cutoff Numeric. Significance threshold. Default is 0.05.
+#' @param n.core Integer. Number of cores for parallel processing. Default is 4.
+#' @return A list with \code{net_pos} (binary matrix of significant connections)
+#'   and \code{pvalmat} (matrix of permutation p-values).
 #' @export
 permutation_test_tissue <- function(object, tissue_colnames, query_group, 
                                     pcamat, k.out,
@@ -137,34 +186,36 @@ permutation_test_tissue <- function(object, tissue_colnames, query_group,
   return(datalist)
 }
 
-#' To quantify the cell similarities among different tissues.
-#' 
-#' Query for each cell's nearest neighbor among cells of all other tissues 
-#' in the low-dimensional space. Inspired by Fig2A in 
-#' https://doi.org/10.1016/j.cell.2019.10.003.
-#' 
-#' @param object Seurat object.
-#' @param tissue_colnames The colnumn name of seurat meta data store tissue labels.
-#' @param query_group Which label is query tissue.
-#' @param assay Surat assays.
-#' @param npcs Parameter in Seurat::RunPCA.
-#' @param hvg.method Select method for Seurat::FindVariableFeatures.
-#' @param hvg.nfeatures Number of HVG.
-#' @param vars.to.regress parameter in Seurat::ScaleData
-#' @param k Number of nearest neighbor of each query cell.
-#' @param seed Random seed for permutation test.
-#' @param n.perm times of permutation test.
-#' @param pval.cutoff P value cut off.
-#' @param n.core Number of processes are applied when running permutation test.
-#' 
-#' @return A binary matrix. Columns is tissues, rows is query cells. 
-#' 1 indicate connected.
-#' 
-#' @examples 
+#' Quantify cell similarities among different tissues.
+#'
+#' For each cell in the query tissue, finds the nearest neighbors among all
+#' other tissues in low-dimensional PCA space and assesses significance via
+#' permutation testing. Inspired by Fig2A in
+#' \url{https://doi.org/10.1016/j.cell.2019.10.003}.
+#'
+#' @param object A Seurat object.
+#' @param tissue_colnames Character. Column name in meta.data storing tissue labels.
+#' @param query_group Character. The label of the query tissue.
+#' @param use.exist.reduction Character. If provided, use an existing reduction
+#'   (e.g., \code{"pca"}) instead of recomputing PCA. Default is NULL.
+#' @param assay Character. Assay to use. Default is \code{"RNA"}.
+#' @param npcs Integer. Number of PCs to compute/use. Default is 50.
+#' @param hvg.method Character. HVG selection method. Default is \code{"vst"}.
+#' @param hvg.nfeatures Integer. Number of HVGs per tissue. Default is 2000.
+#' @param vars.to.regress Character vector. Variables to regress out.
+#' @param k Integer. Number of nearest neighbors per query cell. Default is 30.
+#' @param seed Integer. Random seed for permutation test. Default is 123.
+#' @param n.perm Integer. Number of permutations. Default is 1000.
+#' @param pval.cutoff Numeric. P-value significance cutoff. Default is 0.05.
+#' @param n.core Integer. Number of CPU cores for parallel permutation testing.
+#'   Default is 4.
+#' @return A list with \code{net_pos} (binary matrix of significant
+#'   connections; columns = tissues, rows = query cells, 1 = connected)
+#'   and \code{pvalmat} (permutation p-value matrix).
+#' @examples
 #' main <- readRDS("/BGFS1/projectdata/project_xinhua_wangxipeng/result/rds_HGSOC/HGSOC_main_rm_cellcycle.rds")
-#' net_mat <- get_neareast_tissue(object = main,tissue_colnames = 'Group_abb',
-#' query_group = 'AS', vars.to.regress = 'percent.mt', n.core = 48)
-#' 
+#' net_mat <- get_neareast_tissue(object = main, tissue_colnames = 'Group_abb',
+#'   query_group = 'AS', vars.to.regress = 'percent.mt', n.core = 48)
 #' @export
 get_neareast_tissue <- function(object, 
                                 tissue_colnames, query_group, 
@@ -209,10 +260,48 @@ get_neareast_tissue <- function(object,
 }
 
 
-#' circle plot of network to show tissue origin.
-#' 
-#' @param margin.par Margin of plot. Order: bottom, left, top, right.
-#' 
+#' Circular plot of tissue-origin network.
+#'
+#' Creates a Circos plot showing the inferred tissue origin of each query
+#' cell, with links colored by cell type annotation.
+#'
+#' @param net_pos Binary matrix (cells x tissues) from \code{get_neareast_tissue}.
+#' @param meta Data.frame. Cell metadata containing group and annotation columns.
+#' @param group Character. Column name in meta for tissue groups.
+#' @param query.group.name Character. Name of the query tissue group.
+#' @param annotation Character. Column name in meta for cell type annotation.
+#' @param group.order Character vector. Order of tissue sectors in the circle.
+#' @param cell.order Character vector. Order of annotation levels.
+#' @param color.sector Character vector. Colors for tissue sectors.
+#' @param color.link Character vector. Colors for annotation links.
+#' @param rev_origin Logical. Reverse the origin of links. Default is FALSE.
+#' @param frac.cutoff Numeric. Minimum fraction threshold for displaying a link.
+#'   Default is 0.
+#' @param only.max.tissue Logical. If TRUE, only show links to the most frequent
+#'   target tissue per annotation. Default is FALSE.
+#' @param alpha.link Numeric. Transparency alpha for links (0-1). Default is 0.4.
+#' @param labels.y Numeric. Y-position of sector labels. Default is 1.5.
+#' @param legend.title Character. Legend title. Default is ''.
+#' @param legend.title.position Character. Position of legend title.
+#'   Default is \code{"topleft"}.
+#' @param legend.direction Character. Legend direction: \code{"horizontal"}
+#'   or \code{"vertical"}. Default is \code{"horizontal"}.
+#' @param legend.adjust.x Unit. X adjustment for legend position.
+#'   Default is \code{unit(4, "mm")}.
+#' @param legend.adjust.y Unit. Y adjustment for legend position.
+#'   Default is \code{unit(4, "mm")}.
+#' @param legend.adjust Character vector. Justification of legend.
+#'   Default is \code{c("left", "bottom")}.
+#' @param legend.nrow Integer. Number of rows in legend. Default is NULL.
+#' @param legend.lwd Numeric. Line width in legend. Default is 2.
+#' @param legend.fontsize Numeric. Font size in legend. Default is 10.
+#' @param margin.par Numeric vector. Plot margins (bottom, left, top, right).
+#'   Default is \code{c(1, 1, 1, 1)}.
+#' @param track.height Numeric. Height of Circos tracks. Default is 0.1.
+#' @param return.df Logical. If TRUE, return the processed data.frame instead
+#'   of plotting. Default is FALSE.
+#' @return If \code{return.df = TRUE}, a data.frame with link information.
+#'   Otherwise, a Circos plot is generated (invisible return of NULL).
 #' @export
 draw_circle <- function(net_pos,
                         meta,
@@ -367,8 +456,18 @@ draw_circle <- function(net_pos,
 }
 
 
-#' Preprocess net data, return all connect cells.
-#' 
+#' Preprocess network connectivity data.
+#'
+#' Converts the binary nearest-tissue matrix into a long-format data.frame
+#' of connected cells joined with metadata.
+#'
+#' @param net_pos Binary matrix (cells x tissues) from \code{get_neareast_tissue}.
+#' @param meta Data.frame. Cell metadata.
+#' @param group Character. Column name in meta for tissue group.
+#' @param annotation Character. Column name in meta for cell annotation.
+#' @param samples Character. Column name in meta for sample IDs.
+#' @return A data.frame with columns: Cellname, Group, value, Annotation, Sample,
+#'   containing only rows where value == 1 (connected cells).
 #' @export
 preprocess_netdata <- function(net_pos,
                                meta,
@@ -383,8 +482,16 @@ preprocess_netdata <- function(net_pos,
   return(df)
 }
 
-#' statistics of meta data. return frequency.
-#' 
+#' Compute frequency statistics of connectivity meta data.
+#'
+#' Groups connected cell data by Sample, Annotation, and Group, then computes
+#' within-annotation fractions and averages across groups.
+#'
+#' @param df A data.frame from \code{preprocess_netdata} with columns Group,
+#'   Annotation, and Sample.
+#' @return A data.frame with additional columns: count_g (count per
+#'   Group-Annotation-Sample), count_anno (count per Annotation-Sample),
+#'   frac (proportion), and ave (mean fraction per Annotation-Group).
 #' @export
 stat_meta_freq <- function(df) {
   df <- df[,c("Group", "Annotation", 'Sample')]
@@ -396,8 +503,26 @@ stat_meta_freq <- function(df) {
   return(df)
 }
 
-#' Barplot faceted in row. Plot data is from stat_meta_freq().
-#' 
+#' Barplot faceted by annotation with statistical comparisons.
+#'
+#' Creates a faceted barplot of fraction values from \code{stat_meta_freq()},
+#' optionally adding significance brackets from t-test or Wilcoxon test.
+#'
+#' @param df A data.frame from \code{stat_meta_freq()} containing columns
+#'   Sample, Annotation, Group, frac (fraction per sample), and ave (mean).
+#' @param color_palette Character vector. Colors for groups. If NULL,
+#'   auto-generated.
+#' @param test.method Character. Statistical test: \code{"t.test"} or
+#'   \code{"wilcox.test"}.
+#' @param adjust.method Character. P-value adjustment method. Default is
+#'   \code{"BH"}.
+#' @param p.label Character. Which p-value to display: \code{"p.adj.signif"},
+#'   \code{"p.adj"}, or \code{"p"}.
+#' @param add.signif Logical. If TRUE, add significance brackets. Default is TRUE.
+#' @param return.stat Logical. If TRUE, return the statistical test results
+#'   instead of the plot. Default is FALSE.
+#' @return A ggplot object, or a data.frame of statistical test results if
+#'   \code{return.stat = TRUE}.
 #' @export
 barplot_facetrow <- function(df,
                              color_palette = NULL,

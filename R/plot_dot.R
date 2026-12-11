@@ -1,25 +1,84 @@
-#' dotplot group
+#' Grouped dotplot for cell-cell interaction data
+#'
+#' Creates a grouped dotplot visualizing cell-cell interaction scores (mean expression and
+#' p-values) across different cell types or conditions. The plot uses faceting to display
+#' multiple gene pairs, with point color representing the average expression level and point
+#' size representing statistical significance.
+#'
+#' @param plotdata A data frame containing cell-cell interaction data with columns including
+#'   \code{Expression} (mean interaction score), \code{pvalue} (significance p-value),
+#'   \code{interacting_pair} (gene pair identifier), \code{variable} (cell type/group),
+#'   and \code{organ} (tissue or condition label for x-axis grouping).
+#' @param highlight Optionally, a data frame with a \code{variable} column used to join
+#'   highlighting information onto the plot data. When provided, red segments are drawn to
+#'   mark significant interactions.
+#' @param cell.order A character vector specifying the display order of cell types
+#'   (\code{variable} factor levels). If \code{NULL}, the order in the data is used.
+#' @param gene.order A character vector specifying the display order of interacting pairs
+#'   in the facets. If \code{NULL}, the order in the data is used.
+#' @param text.size Numeric, base font size for axis tick labels.
+#' @param text.x.size Numeric, font size for x-axis tick labels.
+#' @param text.y.size Numeric, font size for y-axis tick labels.
+#' @param legend.title.size Numeric, font size for legend title text.
+#' @param legend.text.size Numeric, font size for legend item text.
+#' @param color.use A character vector of colors for the expression value gradient fill.
+#'   Default is \code{rev(RColorBrewer::brewer.pal(11, "RdYlBu"))}.
+#' @param facet.toward Character, direction of faceting. Either \code{"col"} (facets arranged
+#'   as columns) or \code{"row"} (facets arranged as rows).
+#' @param scale.min Numeric, minimum value for expression scaling. Expression values below
+#'   this threshold are set to \code{scale.min}. If \code{NA} (default), no minimum scaling
+#'   is applied.
+#' @param scale.max Numeric, maximum value for expression scaling. Expression values above
+#'   this threshold are set to \code{scale.max}. If \code{NA} (default), no maximum scaling
+#'   is applied.
+#' @param scale.size A numeric vector of three values specifying the point sizes for each
+#'   significance level (non-significant, p < 0.05, p < 0.01). Default is \code{c(0, 1.5, 3)}.
+#' @param x_position Character, position of the x-axis labels. Either \code{"top"} or
+#'   \code{"bottom"}. Default is \code{"top"}.
+#' @param y_position Character, position of the y-axis labels. Either \code{"left"} or
+#'   \code{"right"}. Default is \code{"left"}.
+#' @param legend.position Character, position of the legend. One of \code{"right"},
+#'   \code{"left"}, \code{"top"}, \code{"bottom"}, or \code{"none"}. Default is \code{"right"}.
+#' @param strip.text.size Numeric, font size for facet strip label text. Default is 8.
+#' @param strip.angle Numeric, rotation angle (in degrees) for facet strip label text.
+#'   Default is 45.
+#' @param strip.vjust Numeric, vertical justification of facet strip label text. Default is 0.
+#' @param strip.hjust Numeric, horizontal justification of facet strip label text. Default is 0.
+#' @param axis.x.position Character, alternative x-axis position. If provided, overrides
+#'   \code{x_position} specifically for the axis position. Default is \code{NULL}.
+#' @param axis.y.position Character, alternative y-axis position. If provided, overrides
+#'   \code{y_position} specifically for the axis position. Default is \code{NULL}.
+#' @param strip.text.switch Character, controls switching of strip label positions in
+#'   faceting. Passed to \code{\link[ggplot2]{facet_grid}} as the \code{switch} argument.
+#'   Default is \code{NULL}.
+#' @param panel.spacing Numeric, spacing between facet panels, in lines. Default is 0.5.
+#' @param clip Character, either \code{"on"} (default) or \code{"off"}. When \code{"off"},
+#'   strip text and plot elements are not clipped, useful when facet strip labels are cut off.
+#' @param max.pair Integer, maximum number of unique interacting pairs allowed in the plot.
+#'   If the data contains more interacting pairs, execution stops with an error. Default is 50.
+#'
+#' @return A \code{ggplot} object if \code{clip = "on"}, or a \code{gtable} object (from
+#'   \code{\link[ggplot2]{ggplotGrob}}) if \code{clip = "off"} with modified clipping
+#'   enabled for strip text elements.
 #'
 #' @examples
+#' # Prepare cell-cell interaction data from cellphoneDB results
 #' ov_PT <- subset(ov_obj, Group_abb == 'PT')
 #' ov_MT <- subset(ov_obj, Group_abb == 'MT')
-#' datalist_PT <- RunCellphoneDB(object = ov_PT,annotation = 'celltype',outdir = './test/PT')
-#' datalist_MT <- RunCellphoneDB(object = ov_MT,annotation = 'celltype',outdir = './test/MT')
-#' #file_mean <- read.table(file='./test/PT/means.txt', header=T, sep='\t', check.names=F, as.is=T,stringsAsFactors = F)
-#' #file_pval <- read.table(file='./test/PT/pvalues.txt', header=T, sep='\t', check.names=F, as.is=T,stringsAsFactors = F)
-#' #datalist_PT <- list(mean = file_mean, pval = file_pval)
-#' #file_mean <- read.table(file='./test/MT/means.txt', header=T, sep='\t', check.names=F, as.is=T,stringsAsFactors = F)
-#' #file_pval <- read.table(file='./test/MT/pvalues.txt', header=T, sep='\t', check.names=F, as.is=T,stringsAsFactors = F)
-#' #datalist_MT <- list(mean = file_mean, pval = file_pval)
-#' df_PT <- interaction_data(datalist_PT$mean, datalist_PT$pval,cellchat.evidence = T)
-#' df_MT <- interaction_data(datalist_MT$mean, datalist_MT$pval,cellchat.evidence = T)
+#' datalist_PT <- RunCellphoneDB(object = ov_PT, annotation = 'celltype', outdir = './test/PT')
+#' datalist_MT <- RunCellphoneDB(object = ov_MT, annotation = 'celltype', outdir = './test/MT')
+#' df_PT <- interaction_data(datalist_PT$mean, datalist_PT$pval, cellchat.evidence = TRUE)
+#' df_MT <- interaction_data(datalist_MT$mean, datalist_MT$pval, cellchat.evidence = TRUE)
 #' df_PT$organ <- 'PT'
 #' df_MT$organ <- 'MT'
 #' df <- as.data.frame(rbind(df_PT, df_MT))
+#' # Filter for chemokine pathways from dendritic cells
 #' chemo_pathways <- 'CCL|CXCL|XCR|CX3C'
-#' df_DC <- df[df$ligand == 'DC'& grepl(chemo_pathways, df$pathway_name),]
+#' df_DC <- df[df$ligand == 'DC' & grepl(chemo_pathways, df$pathway_name), ]
+#' # Basic grouped dotplot
 #' dotplot_g(df_DC, strip.angle = 90)
-#' gridlist <-dotplot_g(df_DC, clip = 'off', panel.spacing = 0, x_position = 'bottom')
+#' # Dotplot with no panel spacing and clipping off (returns gtable)
+#' gridlist <- dotplot_g(df_DC, clip = 'off', panel.spacing = 0, x_position = 'bottom')
 #' grid::grid.draw(gridlist)
 #'
 #' @export
@@ -131,7 +190,96 @@ dotplot_g <- function(plotdata, highlight = NULL, cell.order = NULL,gene.order =
   }
 }
 
-#' hightlight dotplot
+#' Multicolor highlighted dotplot for gene expression
+#'
+#' Creates a dotplot that visualizes gene expression across cell types, with highlighting
+#' to mark significant ligand-receptor or gene-gene interactions. The plot uses point color
+#' to represent average expression level and point size to represent the percentage of cells
+#' expressing each gene (or the number of expressing cells). Significant pairs can be
+#' highlighted with colored segments and borders.
+#'
+#' @param exp A data frame or matrix of gene expression values, with rows representing cells
+#'   and columns representing genes.
+#' @param ident A named vector or factor specifying cell type or cluster identities for each
+#'   cell. Names should match the row names of \code{exp}.
+#' @param highlight A data frame with columns \code{Celltype}, \code{Gene}, and \code{color},
+#'   used to highlight specific cell-gene pairs. Rows indicate which pairs are significant
+#'   and which color to use for the highlight lines and circle borders.
+#' @param cell.order A character vector specifying the display order of cell types on the
+#'   x-axis. If \code{NULL}, the order present in the data is used.
+#' @param gene.order A character vector specifying the display order of genes on the y-axis.
+#'   If \code{NULL}, the order present in the data is used.
+#' @param circle.size.as Character, controls what the circle (point) size represents.
+#'   Either \code{"expression percent"} (default, percentage of cells expressing the gene)
+#'   or \code{"expressed cell number"} (absolute number of expressing cells).
+#' @param text.size Numeric, base font size for axis tick labels. Default is 8.
+#' @param text.x.size Numeric, font size for x-axis tick labels. Default is 8.
+#' @param text.y.size Numeric, font size for y-axis tick labels. Default is 8.
+#' @param legend.title.size Numeric, font size for legend title text. Default is 8.
+#' @param legend.text.size Numeric, font size for legend item text. Default is 8.
+#' @param do.scale.circle.size Logical, whether to automatically scale circle sizes using
+#'   \code{scale_size_continuous}. Default is \code{TRUE}.
+#' @param legend.key.size Numeric, size of legend key (in lines). Default is 1.
+#' @param legend.box Character, arrangement of legends. Either \code{"horizontal"} (default)
+#'   or \code{"vertical"}.
+#' @param coord_flip Logical, whether to flip the x and y coordinates using
+#'   \code{\link[ggplot2]{coord_flip}}. Default is \code{TRUE}.
+#' @param color.use A character vector of colors for the expression value gradient fill.
+#'   Default is \code{c("grey", "yellow", "red")}.
+#' @param noSig.circle.color Character, fill color for non-significant circles (those not
+#'   present in the highlight data). Default is \code{"white"}.
+#' @param gene_text_color A character vector of colors for y-axis (gene) text labels, one
+#'   per gene. If \code{NULL} (default), colors are inferred from highlight data, mapping
+#'   highlighted genes to their highlight color (with white mapped to black for readability).
+#' @param scale.min Numeric, minimum value for expression scaling. Expression values below
+#'   this are set to \code{scale.min}. If \code{NA} (default), no minimum scaling is applied.
+#' @param scale.max Numeric, maximum value for expression scaling. Expression values above
+#'   this are set to \code{scale.max}. If \code{NA} (default), no maximum scaling is applied.
+#' @param x_position Character, position of the x-axis labels. Either \code{"bottom"}
+#'   (default) or \code{"top"}.
+#' @param y_position Character, position of the y-axis labels. Either \code{"left"}
+#'   (default) or \code{"right"}.
+#' @param text.x.angle Numeric, rotation angle (in degrees) for x-axis text labels.
+#'   Default is 90.
+#' @param x.vjust Numeric, vertical justification of x-axis text labels. Default is 1.
+#' @param x.hjust Numeric, horizontal justification of x-axis text labels. Default is 1.
+#' @param text.y.angle Numeric, rotation angle (in degrees) for y-axis text labels.
+#'   Default is 0.
+#' @param y.vjust Numeric, vertical justification of y-axis text labels. Default is 0.5.
+#' @param y.hjust Numeric, horizontal justification of y-axis text labels. Default is 0.5.
+#' @param legend.title.fill Character, title for the color gradient legend (expression
+#'   level). Default is \code{"Average\\nExpression"}.
+#' @param legend.title.percent Character, title for the size legend (percent expression).
+#'   Default is \code{"Percent of\\nExpression"}.
+#' @param legend.position Character, position of the legend. One of \code{"right"}
+#'   (default), \code{"left"}, \code{"top"}, \code{"bottom"}, or \code{"none"}.
+#' @param line.size Numeric, width of highlight segments drawn from each cell type to the
+#'   corresponding gene for significant pairs. Default is 0.5.
+#' @param circle.border.size Numeric, stroke size for the circle border (outer ring)
+#'   drawn around significant points. Default is 1.2.
+#' @param plot.margin A \code{\link[grid]{unit}} object specifying plot margins.
+#'   Default is \code{unit(c(0.1, 0.1, 0.1, 0.1), "cm")}.
+#'
+#' @return A \code{ggplot} object representing the multicolor highlighted dotplot.
+#'
+#' @examples
+#' # Prepare expression data and cell identities
+#' exp_data <- Seurat::GetAssayData(ov_obj, slot = "data")
+#' cell_idents <- Seurat::Idents(ov_obj)
+#' # Define highlight data (significant cell-gene pairs)
+#' highlight_df <- data.frame(
+#'   Celltype = c("DC", "DC", "Tcells"),
+#'   Gene = c("CCL5", "CXCL10", "CCL5"),
+#'   color = c("red", "blue", "red"),
+#'   stringsAsFactors = FALSE
+#' )
+#' # Create dotplot with multicolor highlighting
+#' dotplot_multicolor(
+#'   exp = exp_data,
+#'   ident = cell_idents,
+#'   highlight = highlight_df,
+#'   coord_flip = TRUE
+#' )
 #'
 #' @export
 dotplot_multicolor <- function(exp,ident, highlight, cell.order = NULL,gene.order = NULL,
@@ -194,7 +342,7 @@ dotplot_multicolor <- function(exp,ident, highlight, cell.order = NULL,gene.orde
   plotdata$Celltype <- factor(plotdata$Celltype,levels = cell.order)
   if(!is.null(gene.order)){
     # 20240624 start1
-   # plotdata$Gene <- factor(plotdata$Gene, levels = gene.order)
+    # plotdata$Gene <- factor(plotdata$Gene, levels = gene.order)
     p <- plotdata %>%
       mutate(Gene = factor(Gene, levels= rev(gene.order))) %>%
       arrange(Celltype,Gene) %>%
@@ -277,18 +425,34 @@ dotplot_multicolor <- function(exp,ident, highlight, cell.order = NULL,gene.orde
   return(p)
 }
 
-#' DotPlot of all cell pairs.
+#' Generate dotplots for all cell pairs using an external R script
 #'
-#' @param mfilePath File path to file mean.txt from result of cellphoneDB.
-#' @param pfilePath File path to file pvalues.txt form result of cellphoneDB.
-#' @param outdir Path to save dotplot PDF.
-#' @param Rlib R labrary path which was needed by dotplot.
-#' @param dotplot_func R script of dotplot.
+#' Reads cellphoneDB mean expression and p-value results, then calls an external R script
+#' to generate dotplots for all cell-cell interaction pairs. The resulting PDF files are
+#' saved to the output directory.
+#'
+#' @param mfilePath Character, file path to the \code{means.txt} file from cellphoneDB
+#'   results, containing mean expression values for each interacting pair.
+#' @param pfilePath Character, file path to the \code{pvalues.txt} file from cellphoneDB
+#'   results, containing p-values for each interacting pair.
+#' @param outdir Character, directory path where the generated dotplot PDF files will be
+#'   saved.
+#' @param Rlib Character, path to the R library directory required by the dotplot R script.
+#'   Default is a system-specific path.
+#' @param dotplot_func Character, file path to the external R script that generates the
+#'   dotplot. Default is a system-specific path.
+#'
+#' @return Invisibly returns the output from the system call to the external R script.
+#'   The primary output is a set of PDF files saved to \code{outdir/cellphoneDB/dotplot/}.
 #'
 #' @examples
 #' result_dir <- '/BGFS1/home/huangzh/workspace/project/r_package_development/biospiper/biospiper_V1.1.0/biospiper/test/'
-#' dotplot_Rscript(mfilePath = paste0(result_dir, 'means.txt'), pfilePath = paste0(result_dir, 'pvalues.txt'),outdir = result_dir)
-#' #dotplot PDF were saved in outdir/cellphoneDB/dotplot/.
+#' dotplot_Rscript(
+#'   mfilePath = paste0(result_dir, 'means.txt'),
+#'   pfilePath = paste0(result_dir, 'pvalues.txt'),
+#'   outdir = result_dir
+#' )
+#' # Dotplot PDFs are saved in outdir/cellphoneDB/dotplot/
 #'
 #' @export
 dotplot_Rscript <- function(mfilePath, pfilePath, outdir,
@@ -300,49 +464,144 @@ dotplot_Rscript <- function(mfilePath, pfilePath, outdir,
   system(paste0('Rscript ', dotplot_func, ' ',mfilePath, ' ',pfilePath, ' ', outdir, ' ', Rlib))
 }
 
-#' Merging two dotplots by gene-gene interaction lines.
+#' Merged dotplot of ligand and receptor gene expression with interaction lines
 #'
-#' @param nordata A normalize matrix of gene expression.
-#' @param ident A named vector/factor. The identity of cells. Could be Idents(object).
-#' @param interdf A dataframe including 4 columns: ligandcell,receptorcell,ligandgene and receptorgene.
-#' @param ligandcell Column name of interdf.
-#' @param receptorcell Column name of interdf.
-#' @param ligandgene Column name of interdf.
-#' @param receptorgene Column name of interdf.
-#' @param cell.order.li Cell order of ligand cells.
-#' @param cell.order.re Cell order of receptor cells.
-#' @param gene.order.li Gene order of ligand genes.
-#' @param gene.order.re Gene order of receptor genes.
-#' @param na.as Replace NA as numeric if NA exists.
-#' @param width The relative widths to arrange 3 ggplot objects: heatmap + links + heatmap.
-#' @param do.scale Scale gene expression to range of 0-1.
+#' Creates a merged visualization combining two \code{\link{dotplot_multicolor}} plots
+#' (ligand expression on the left, receptor expression on the right) connected by
+#' interaction lines in a middle panel. The left panel shows ligand gene expression
+#' in ligand cells, the right panel shows receptor gene expression in receptor cells,
+#' and the middle panel draws lines connecting significant ligand-receptor gene pairs.
+#' The three panels are assembled using \code{patchwork}.
 #'
-#' @return ggplot object.
+#' @param nordata A normalized matrix of gene expression (genes x cells), typically from
+#'   \code{Seurat::GetAssayData(object, slot = "data")}.
+#' @param ident A named vector or factor specifying cell type identities for each cell.
+#'   Names must match the column names of \code{nordata}. Could be from
+#'   \code{Seurat::Idents(object)}.
+#' @param interdf A data frame containing ligand-receptor interaction information with
+#'   columns specified by \code{ligandcell}, \code{receptorcell}, \code{ligandgene},
+#'   \code{receptorgene}, and typically \code{pvalue} for significance filtering.
+#' @param complex_input_path Character, path to a file containing multi-subunit complex
+#'   information for adding complex gene names to the expression matrix. Passed to
+#'   \code{\link[biospiper]{add_complex_to_matrix}}. Default is \code{NULL}.
+#' @param add.complex.gene.names Logical, whether to add multi-subunit complex gene names
+#'   to the expression matrix. Default is \code{FALSE}.
+#' @param highlight Character, highlighting mode. One of \code{"no"} (no highlighting,
+#'   default), \code{"multicolor"} (each significant gene gets a unique color), or
+#'   \code{"singlecolor"} (all significant pairs highlighted with a single color).
+#' @param multicolor.line A character vector of colors for multicolor highlighting mode.
+#'   If \code{NULL} (default), colors are generated automatically via
+#'   \code{\link{scPalette2}}.
+#' @param singlecolor.line.li Character, the highlight color for ligand-side significant
+#'   pairs when \code{highlight = "singlecolor"}. Default is \code{"red"}.
+#' @param singlecolor.line.re Character, the highlight color for receptor-side significant
+#'   pairs when \code{highlight = "singlecolor"}. Default is \code{"red"}.
+#' @param noSig.circle.color Character, fill color for non-significant circles.
+#'   Default is \code{"white"}.
+#' @param color.use A character vector of colors for the expression value gradient fill.
+#'   Default is \code{c("grey", "#111111", "black")}.
+#' @param p_thresh Numeric, p-value threshold for determining significance. Interactions
+#'   with p-value below this threshold are highlighted. Default is 0.01.
+#' @param ligandcell Character, column name in \code{interdf} specifying ligand cell
+#'   types. Default is \code{"ligand"}.
+#' @param receptorcell Character, column name in \code{interdf} specifying receptor cell
+#'   types. Default is \code{"receptor"}.
+#' @param ligandgene Character, column name in \code{interdf} specifying ligand gene
+#'   names. Default is \code{"ligandgene"}.
+#' @param receptorgene Character, column name in \code{interdf} specifying receptor gene
+#'   names. Default is \code{"receptorgene"}.
+#' @param cell.order.li Character vector, display order of ligand cell types on the
+#'   left heatmap. If \code{NULL}, the order in the data is used.
+#' @param cell.order.re Character vector, display order of receptor cell types on the
+#'   right heatmap. If \code{NULL}, the order in the data is used.
+#' @param gene.order.li Character vector, display order of ligand genes on the left
+#'   heatmap. If \code{NULL}, the order in the data is used.
+#' @param gene.order.re Character vector, display order of receptor genes on the right
+#'   heatmap. If \code{NULL}, the order in the data is used.
+#' @param circle.size.as Character, controls what the circle size represents in the
+#'   dotplots. Either \code{"expression percent"} (default, percentage of expressing cells)
+#'   or \code{"expressed cell number"} (absolute count of expressing cells).
+#' @param na.as Numeric, replacement value for NA entries in the expression matrix.
+#'   Default is 0.05.
+#' @param scale.min Numeric, minimum value for expression scaling. Values below this are
+#'   set to \code{scale.min}. If \code{NA} (default), no minimum scaling is applied.
+#' @param scale.max Numeric, maximum value for expression scaling. Values above this are
+#'   set to \code{scale.max}. If \code{NA} (default), no maximum scaling is applied.
+#' @param do.scale.circle.size Logical, whether to automatically scale circle sizes via
+#'   \code{scale_size_continuous}. Default is \code{TRUE}.
+#' @param coord_flip Logical, whether to flip coordinates. Default is \code{FALSE}.
+#' @param line.size Numeric, width of the highlight segments drawn from cell types to
+#'   genes for significant pairs. Default is 0.5.
+#' @param text.x.angle Numeric, rotation angle (in degrees) for x-axis text labels.
+#'   Default is 45.
+#' @param x.vjust Numeric, vertical justification of x-axis text labels. Default is 0.
+#' @param x.hjust Numeric, horizontal justification of x-axis text labels. Default is 0.
+#' @param text.y.angle Numeric, rotation angle (in degrees) for y-axis text labels.
+#'   Default is 0.
+#' @param y.vjust Numeric, vertical justification of y-axis text labels. Default is 0.5.
+#' @param y.hjust Numeric, horizontal justification of y-axis text labels. Default is 0.5.
+#' @param text.size Numeric, base font size for axis tick labels. Default is 8.
+#' @param text.y.size Numeric, font size for y-axis tick labels. Default is 8.
+#' @param text.x.size Numeric, font size for x-axis tick labels. Default is 10.
+#' @param legend.title.size Numeric, font size for legend title text. Default is 10.
+#' @param x_position.li Character, position of the x-axis labels on the ligand (left)
+#'   heatmap. Either \code{"top"} (default) or \code{"bottom"}.
+#' @param x_position.re Character, position of the x-axis labels on the receptor (right)
+#'   heatmap. Either \code{"top"} (default) or \code{"bottom"}.
+#' @param legend.text.size Numeric, font size for legend item text. Default is 8.
+#' @param legend.key.size Numeric, size of legend keys (in lines). Default is 1.
+#' @param legend.box.li Character, arrangement of legends for the ligand heatmap.
+#'   Either \code{"horizontal"} (default) or \code{"vertical"}.
+#' @param legend.box.re Character, arrangement of legends for the receptor heatmap.
+#'   Either \code{"vertical"} (default) or \code{"horizontal"}.
+#' @param legend.title.li Character, title for the color gradient legend on the ligand
+#'   heatmap. Default is \code{"Ligand\\nExpression"}.
+#' @param legend.title.re Character, title for the color gradient legend on the receptor
+#'   heatmap. Default is \code{"Receptor\\nExpression"}.
+#' @param legend.position.li Character, position of the legend on the ligand heatmap.
+#'   Default is \code{"bottom"}.
+#' @param legend.position.re Character, position of the legend on the receptor heatmap.
+#'   Default is \code{"right"}.
+#' @param width A numeric vector of three values specifying the relative widths of the
+#'   three panels: ligand heatmap, interaction lines, and receptor heatmap.
+#'   Default is \code{c(4, 1, 4)}.
+#' @param plot.margin.li A \code{\link[grid]{unit}} object specifying margins for the
+#'   ligand heatmap. Default is \code{unit(c(0.1, 0.1, 0.1, 0.1), "cm")}.
+#' @param plot.margin.re A \code{\link[grid]{unit}} object specifying margins for the
+#'   receptor heatmap. Default is \code{unit(c(0.1, 0.1, 0.1, 0.1), "cm")}.
+#' @param ... Additional arguments passed to \code{\link{dotplot_multicolor}} for
+#'   customizing both the ligand and receptor heatmaps.
+#'
+#' @return A \code{patchwork} assembled ggplot object combining the ligand expression
+#'   heatmap, interaction lines, and receptor expression heatmap.
 #'
 #' @examples
 #' library(reshape2)
 #' library(ggplot2)
 #' library(dplyr)
 #' ov_PT <- subset(biospiper::ov_obj, Group_abb == 'PT')
-#' datalist_PT <- RunCellphoneDB(object = ov_PT,annotation = 'celltype',outdir = './test/PT')
-#' #file_mean <- read.table(file='./test/PT/means.txt', header=T, sep='\t', check.names=F, as.is=T,stringsAsFactors = F)
-#' #file_pval <- read.table(file='./test/PT/pvalues.txt', header=T, sep='\t', check.names=F, as.is=T,stringsAsFactors = F)
-#' #datalist_PT <- list(mean = file_mean, pval = file_pval)
-#' df_PT <- interaction_data(datalist_PT$mean, datalist_PT$pval,cellchat.evidence = T)
-#' chemo_li <- c(rownames(ov_PT)[grepl('^CCL',rownames(ov_PT))], rownames(ov_PT)[grepl('^CXCL',rownames(ov_PT))],'XCL1','XCL2','CX3CL1')
+#' datalist_PT <- RunCellphoneDB(object = ov_PT, annotation = 'celltype', outdir = './test/PT')
+#' df_PT <- interaction_data(datalist_PT$mean, datalist_PT$pval, cellchat.evidence = TRUE)
+#' chemo_li <- c(
+#'   rownames(ov_PT)[grepl('^CCL', rownames(ov_PT))],
+#'   rownames(ov_PT)[grepl('^CXCL', rownames(ov_PT))],
+#'   'XCL1', 'XCL2', 'CX3CL1'
+#' )
 #' df_PT <- df_PT[df_PT$ligandgene %in% chemo_li, ]
-#' df_PT <- df_PT[, c('ligand','receptor','ligandgene','receptorgene','pvalue')]
-#' heatmapcolor <- c('#4493c2','white','#f5b08f','#b93032','#b93032','#b93032','#b93032')
+#' df_PT <- df_PT[, c('ligand', 'receptor', 'ligandgene', 'receptorgene', 'pvalue')]
+#' heatmapcolor <- c('#4493c2', 'white', '#f5b08f', '#b93032',
+#'                   '#b93032', '#b93032', '#b93032')
 #' color.use <- grDevices::colorRampPalette(heatmapcolor)(10)
-#' #No highlight
+#' # No highlight
 #' p <- inter_dotplot(ov_PT@assays$RNA@data, Seurat::Idents(ov_PT), df_PT,
-#' highlight= 'no', width = c(6,1,5), legend.box.li = 'vertical', color.use = color.use)
-#' #highlight by single color
+#'   highlight = 'no', width = c(6, 1, 5), legend.box.li = 'vertical',
+#'   color.use = color.use)
+#' # Single color highlight
 #' p <- inter_dotplot(ov_PT@assays$RNA@data, Seurat::Idents(ov_PT), df_PT,
-#' highlight= 'singlecolor', width = c(6,1,5), legend.box.li = 'vertical')
-#' #highlight by multicolor
+#'   highlight = 'singlecolor', width = c(6, 1, 5), legend.box.li = 'vertical')
+#' # Multicolor highlight
 #' p <- inter_dotplot(ov_PT@assays$RNA@data, Seurat::Idents(ov_PT), df_PT,
-#' highlight= 'multicolor', width = c(6,1,5), legend.box.li = 'vertical'))
+#'   highlight = 'multicolor', width = c(6, 1, 5), legend.box.li = 'vertical')
 #'
 #' @export
 inter_dotplot <- function (nordata, ident,
@@ -388,8 +647,8 @@ inter_dotplot <- function (nordata, ident,
   circle.size.as <- match.arg(arg = NULL, choices = circle.size.as)
   # add expression of complex into matrix
   complexdata <- biospiper::add_complex_to_matrix(nordata,
-                                       add.complex.gene.names = add.complex.gene.names,
-                                       complex_input_path = complex_input_path)
+                                                  add.complex.gene.names = add.complex.gene.names,
+                                                  complex_input_path = complex_input_path)
   if (add.complex.gene.names) {
     genedf <- data.frame(ligandgene = gsub(' \\(.*$','',rownames(complexdata)),
                          comb.name = rownames(complexdata),
@@ -533,11 +792,79 @@ inter_dotplot <- function (nordata, ident,
   return(p)
 }
 
-#' dotplot
+#' Dotplot of cell-cell interaction pairs from cellphoneDB results
+#'
+#' Generates a dotplot visualization of cell-cell communication based on cellphoneDB
+#' results. For each specified ligand cell type, the function creates a dotplot showing
+#' interaction scores between ligand and receptor cell pairs, with point color representing
+#' the mean interaction score and point size representing significance levels. Supports
+#' automatic gene pair ordering and optional PDF output.
+#'
+#' @param file_m A data frame from the cellphoneDB \code{means.txt} file containing mean
+#'   expression values for each interacting pair across cell type combinations. Must include
+#'   an \code{interacting_pair} column.
+#' @param file_p A data frame from the cellphoneDB \code{pvalues.txt} file containing
+#'   p-values for each interacting pair across cell type combinations. Must include an
+#'   \code{interacting_pair} column.
+#' @param ligandcell Character, ligand cell type(s) to include in the plot. If \code{NULL}
+#'   (default), all ligand cell types in the data are used.
+#' @param receptorcell Character, receptor cell type(s) to include in the plot. If
+#'   \code{NULL} (default) and \code{receptorcell.prefix} is also \code{NULL}, all receptor
+#'   cell types in the data are used.
+#' @param receptorcell.prefix Character, prefix to filter receptor cell types by name.
+#'   If provided, receptor cells matching this prefix are included. Default is \code{NULL}.
+#' @param only.significant Logical, whether to display only significant interaction pairs
+#'   (those with p-value < \code{min.p.value}). Default is \code{TRUE}.
+#' @param min.p.value Numeric, p-value threshold for significance filtering when
+#'   \code{only.significant = TRUE}. Default is 0.05.
+#' @param order.cells Character vector, custom order of cell pair labels on the x-axis.
+#'   If \code{NULL} (default), the order in the data is used.
+#' @param sort.receptorcell Logical, whether to sort receptor cell types alphabetically
+#'   within the plot. Default is \code{FALSE}.
+#' @param order.genepair.auto Logical, whether to automatically order gene pairs by
+#'   receptor gene expression similarity. Uses \code{\link{order_receptorgene}}.
+#'   Default is \code{FALSE}.
+#' @param object A Seurat object, required when \code{order.genepair.auto = TRUE}, used
+#'   for computing receptor gene expression ordering. Default is \code{NULL}.
+#' @param annotation Character, name of the metadata column in \code{object} containing
+#'   cell type annotations. Used when \code{order.genepair.auto = TRUE}. Default is
+#'   \code{NULL}.
+#' @param order.genepair Character vector, custom order of interacting pairs (gene pairs)
+#'   on the y-axis. If \code{NULL} (default), the order in the data is used.
+#' @param max.cell Integer, maximum number of cell type pairs before the plot is split
+#'   into two panels to avoid memory exhaustion. Default is \code{Inf} (no splitting).
+#' @param merge.plot Logical, whether to merge all ligand-specific plots into a single
+#'   ggplot by combining their underlying data. Default is \code{FALSE}.
+#' @param return.data Logical, whether to return the processed data frame instead of the
+#'   plot. Default is \code{FALSE}.
+#' @param save.pdf Logical, whether to save the plot as a PDF file. Default is
+#'   \code{FALSE}.
+#' @param outdir.prefix Character, prefix for the output PDF file path. Used when
+#'   \code{save.pdf = TRUE}. Default is \code{NULL}.
+#' @param scale.pt.size A numeric vector of three values specifying the point sizes for
+#'   each p-value significance group. Default is \code{c(0, 3, 6)}.
+#' @param size.axis.text Numeric, font size for axis tick labels. Default is 20.
+#' @param size.axis.text.x Numeric, font size for x-axis tick labels. Default is 13.
+#' @param size.legend.title Numeric, font size for legend title text. Default is 20.
+#' @param size.legend.text Numeric, font size for legend item text. Default is 20.
+#' @param ... Additional arguments passed to \code{\link{order_receptorgene}} when
+#'   \code{order.genepair.auto = TRUE}.
+#'
+#' @return If \code{return.data = TRUE}, a data frame of processed interaction data.
+#'   If \code{merge.plot = TRUE}, a single \code{ggplot} object with merged data from all
+#'   ligand cell types.
+#'   Otherwise, a list of \code{ggplot} objects, one per ligand cell type.
 #'
 #' @examples
-#' datalist <- RunCellphoneDB(object = ov_obj,annotation = 'celltype',outdir = './test')
-#' plist <- interaction_dotplot(datalist$mean, datalist$pval, ligandcell = 'DC',receptorcell.prefix = 'CD')
+#' datalist <- RunCellphoneDB(object = ov_obj, annotation = 'celltype', outdir = './test')
+#' plist <- interaction_dotplot(
+#'   datalist$mean, datalist$pval,
+#'   ligandcell = 'DC',
+#'   receptorcell.prefix = 'CD'
+#' )
+#' # Access a specific plot
+#' print(plist[['DC']])
+#'
 #' @export
 interaction_dotplot <- function(file_m, file_p, ligandcell=NULL, receptorcell=NULL,
                                 receptorcell.prefix = NULL, only.significant = T,
@@ -744,11 +1071,72 @@ interaction_dotplot <- function(file_m, file_p, ligandcell=NULL, receptorcell=NU
   }
 }
 
-#' dotplot
+#' Dotplot of cell-cell interaction pairs (simplified, single output)
+#'
+#' Generates a dotplot visualization of cell-cell communication from cellphoneDB results.
+#' Unlike \code{\link{interaction_dotplot}}, this simplified version does not iterate over
+#' individual ligand cells. Instead it processes all specified ligand and receptor cells
+#' at once and produces a single combined plot. Supports automatic gene pair ordering
+#' and optional PDF saving.
+#'
+#' @param file_m A data frame from the cellphoneDB \code{means.txt} file containing mean
+#'   expression values for each interacting pair across cell type combinations. Must include
+#'   an \code{interacting_pair} column.
+#' @param file_p A data frame from the cellphoneDB \code{pvalues.txt} file containing
+#'   p-values for each interacting pair across cell type combinations. Must include an
+#'   \code{interacting_pair} column.
+#' @param ligandcell Character, ligand cell type(s) to include in the plot. If \code{NULL}
+#'   (default), all ligand cell types in the data are used.
+#' @param receptorcell Character, receptor cell type(s) to include in the plot. If
+#'   \code{NULL} (default) and \code{receptorcell.prefix} is also \code{NULL}, all receptor
+#'   cell types in the data are used.
+#' @param receptorcell.prefix Character, prefix to filter receptor cell types by name.
+#'   If provided, receptor cells matching this prefix are included. Default is \code{NULL}.
+#' @param only.significant Logical, whether to display only significant interaction pairs
+#'   (p-value < \code{min.p.value}). Default is \code{TRUE}.
+#' @param min.p.value Numeric, p-value threshold for significance filtering when
+#'   \code{only.significant = TRUE}. Default is 0.05.
+#' @param order.cells Character vector, custom order of cell pair labels on the x-axis.
+#'   If \code{NULL} (default), the order in the data is used.
+#' @param sort.receptorcell Logical, whether to sort receptor cell types alphabetically.
+#'   Default is \code{FALSE}.
+#' @param order.genepair.auto Logical, whether to automatically order gene pairs by
+#'   receptor gene expression similarity (via \code{\link{order_receptorgene}}).
+#'   Default is \code{FALSE}.
+#' @param object A Seurat object, required when \code{order.genepair.auto = TRUE}, for
+#'   computing receptor gene expression ordering. Default is \code{NULL}.
+#' @param annotation Character, name of the metadata column in \code{object} containing
+#'   cell type annotations, used when \code{order.genepair.auto = TRUE}. Default is
+#'   \code{NULL}.
+#' @param order.genepair Character vector, custom order of interacting pairs on the
+#'   y-axis. If \code{NULL} (default), the order in the data is used.
+#' @param max.cell Integer, maximum number of cell type pairs before the plot is split
+#'   into two panels. Default is \code{Inf} (no splitting).
+#' @param return.data Logical, whether to return the processed data frame instead of the
+#'   plot. Default is \code{FALSE}.
+#' @param save.pdf Character or \code{NULL}, file path to save the PDF. If \code{NULL}
+#'   (default), no PDF is saved.
+#' @param scale.pt.size A numeric vector of three values specifying point sizes for each
+#'   p-value significance group. Default is \code{c(0, 3, 6)}.
+#' @param size.axis.text Numeric, font size for axis tick labels. Default is 20.
+#' @param size.axis.text.x Numeric, font size for x-axis tick labels. Default is 13.
+#' @param size.legend.title Numeric, font size for legend title text. Default is 20.
+#' @param size.legend.text Numeric, font size for legend item text. Default is 20.
+#' @param ... Additional arguments passed to \code{\link{order_receptorgene}} when
+#'   \code{order.genepair.auto = TRUE}.
+#'
+#' @return If \code{return.data = TRUE}, a data frame of processed interaction data.
+#'   Otherwise, a single \code{ggplot} object representing the combined dotplot.
 #'
 #' @examples
-#' datalist <- RunCellphoneDB(object = ov_obj,annotation = 'celltype',outdir = './test')
-#' plist <- interaction_dotplot(datalist$mean, datalist$pval, ligandcell = 'DC',receptorcell.prefix = 'CD')
+#' datalist <- RunCellphoneDB(object = ov_obj, annotation = 'celltype', outdir = './test')
+#' p <- interaction_dotplot2(
+#'   datalist$mean, datalist$pval,
+#'   ligandcell = 'DC',
+#'   receptorcell.prefix = 'CD'
+#' )
+#' print(p)
+#'
 #' @export
 interaction_dotplot2 <- function(file_m, file_p, ligandcell=NULL, receptorcell=NULL,
                                  receptorcell.prefix = NULL, only.significant = T,
@@ -948,10 +1336,34 @@ interaction_dotplot2 <- function(file_m, file_p, ligandcell=NULL, receptorcell=N
 #' DotPlot modified from Seurat::DotPlot
 #' 
 #' @export
+#' @param object A Seurat object.
+#' @param features Character vector. Genes or features to use.
+#' @param assay Character. Name of the Seurat assay to use.
+#' @param col.min Parameter passed to the underlying implementation.
+#' @param col.max Parameter passed to the underlying implementation.
+#' @param dot.min Parameter passed to the underlying implementation.
+#' @param dot.scale Parameter passed to the underlying implementation.
+#' @param color Character vector. Colors for plotting.
+#' @param group.by Character. Column name in meta.data defining groups.
+#' @param split.by Parameter passed to the underlying implementation.
+#' @param scale.by Parameter passed to the underlying implementation.
+#' @param scale.min Parameter passed to the underlying implementation.
+#' @param scale.max Parameter passed to the underlying implementation.
+#' @param size.as.expr Parameter passed to the underlying implementation.
+#' @param y.size Parameter passed to the underlying implementation.
+#' @param x.size Parameter passed to the underlying implementation.
+#' @param x.vjust Parameter passed to the underlying implementation.
+#' @param scale Parameter passed to the underlying implementation.
+#' @param x.hjust Parameter passed to the underlying implementation.
+#' @param x.angle Parameter passed to the underlying implementation.
+#' @param legend.color.name Parameter passed to the underlying implementation.
+#' @param cols Character vector. Colors for plotting.
 DotPlot2 <- function (object, features, assay = NULL, col.min = -2.5, col.max = 2.5, 
                       dot.min = 0, dot.scale = 6, color = scPalette_heatmap_bar(), 
                       group.by = NULL, split.by = NULL, scale.by = "radius", scale.min = NA, 
-                      scale.max = NA, y.size = 12, x.size = 12, x.vjust = 0.5, 
+                      scale.max = NA, 
+                      size.as.expr = F, 
+                      y.size = 12, x.size = 12, x.vjust = 0.5, 
                       scale = T, x.hjust = 1, x.angle = 90, legend.color.name = "Average\nExpression", 
                       cols = c("lightgrey", "blue")) 
 {
@@ -1045,12 +1457,20 @@ DotPlot2 <- function (object, features, assay = NULL, col.min = -2.5, col.max = 
   if (!is.na(x = scale.max)) {
     data.plot[data.plot$pct.exp > scale.max, "pct.exp"] <- scale.max
   }
+  if (size.as.expr) {
+    size.point <- color.by
+    size.legend.title <- "Scaled Expression"
+  }else{
+    size.point <- "pct.exp"
+    size.legend.title <- "Percent Expressed"
+  }
   plot <- ggplot(data = data.plot, mapping = aes_string(x = "features.plot", 
-                                                        y = "id")) + geom_point(mapping = aes_string(size = "pct.exp", 
-                                                                                                     color = color.by)) + geom_point(mapping = aes_string(size = "pct.exp"), 
-                                                                                                                                     color = "black", pch = 21) + scale.func(range = c(0, 
-                                                                                                                                                                                       dot.scale), limits = c(scale.min, scale.max)) + theme(axis.title.x = element_blank(), 
-                                                                                                                                                                                                                                             axis.title.y = element_blank()) + guides(size = guide_legend(title = "Percent Expressed")) + 
+                                                        y = "id")) +
+    geom_point(mapping = aes_string(size = size.point, color = color.by)) + 
+    geom_point(mapping = aes_string(size = size.point), color = "black", pch = 21) +
+    scale.func(range = c(0, dot.scale), limits = c(scale.min, scale.max)) + 
+    theme(axis.title.x = element_blank(),  axis.title.y = element_blank()) +
+    guides(size = guide_legend(title = size.legend.title)) + 
     labs(x = "Features", y = ifelse(test = is.null(x = split.by), 
                                     yes = "Identity", no = "Split Identity")) + cowplot::theme_cowplot()
   plot <- plot + scale_color_gradientn(name = legend.color.name, 
@@ -1063,3 +1483,90 @@ DotPlot2 <- function (object, features, assay = NULL, col.min = -2.5, col.max = 
   return(plot)
 }
 
+#' DotPlot split by gene sets (faceted)
+#'
+#' Creates a faceted dotplot where genes are grouped by predefined gene sets. The function
+#' first extracts expression data using \code{\link[Seurat]{DotPlot}}, then assigns genes
+#' to their respective sets and displays them in separate facets for comparison.
+#'
+#' @param object A Seurat object containing single-cell RNA-seq data.
+#' @param genelist A named list of character vectors, where each name is a gene set label
+#'   and each element is a vector of gene names belonging to that set.
+#' @param color.use A character vector of colors for the gradient fill of average
+#'   expression. If \code{NULL} (default), a custom palette based on Purples and RdBu
+#'   from \code{RColorBrewer} is used.
+#' @param free.width Logical. If \code{TRUE} (default), each facet column is sized
+#'   proportionally to the number of genes it contains (\code{facet_grid(space = "free_x")}),
+#'   so the horizontal spacing between neighbouring genes is consistent across gene sets.
+#'   If \code{FALSE}, all facets have equal width (the legacy \code{facet_wrap} behaviour).
+#' @param ... Additional arguments passed to \code{\link[Seurat]{DotPlot}} for customizing
+#'   the underlying expression data extraction and initial plot.
+#'
+#' @return A \code{ggplot} object showing a faceted dotplot with gene sets separated
+#'   into individual panels.
+#'
+#' @examples
+#' genelist <- list(
+#'   Chemokines = c("CCL5", "CCL2", "CXCL10"),
+#'   Cytokines = c("IL2", "IL10", "TNF"),
+#'   Checkpoints = c("PD1", "CTLA4", "LAG3")
+#' )
+#' DotPlot_split(ov_obj, genelist = genelist)
+#'
+#' @export
+DotPlot_split <- function(object, genelist, color.use = NULL, free.width = TRUE, ...) {
+  # Extract expression data once; unique() avoids duplicated feature names
+  all_genes <- unique(unlist(genelist, use.names = FALSE))
+  dot_data <- DotPlot(object, features = all_genes, ...)$data
+
+  # Keep gene order defined by the caller and reverse the identity order
+  dot_data$features.plot <- factor(as.character(dot_data$features.plot),
+                                   levels = all_genes)
+  dot_data$id <- factor(dot_data$id, levels = rev(levels(dot_data$id)))
+
+  # A gene shared by several sets appears once per facet (rbind, not overwrite)
+  dot_split <- NULL
+  for (set_name in names(genelist)) {
+    genes_here <- unique(genelist[[set_name]])
+    sub <- dot_data[dot_data$features.plot %in% genes_here, , drop = FALSE]
+    if (nrow(sub) == 0) next
+    sub$gene_set <- set_name
+    dot_split <- rbind(dot_split, sub)
+  }
+  dot_split$gene_set <- factor(dot_split$gene_set, levels = names(genelist))
+
+  # Report gene sets with no detected genes before building the facets
+  n_per_set <- table(dot_split$gene_set)
+  empty_sets <- names(genelist)[!names(genelist) %in%
+                                names(n_per_set)[n_per_set > 0]]
+  if (length(empty_sets) > 0) {
+    warning('No detected genes for gene set(s): ',
+            paste(empty_sets, collapse = ', '),
+            ' - their facet will be empty.', call. = FALSE)
+  }
+
+  if (is.null(color.use)) {
+    color.use <- c(rev(RColorBrewer::brewer.pal(9, 'Purples'))[2:6],
+                   rev(RColorBrewer::brewer.pal(11, 'RdBu'))[6:11])
+  }
+
+  # space = "free_x" makes each facet as wide as its number of genes
+  facet_layer <- if (isTRUE(free.width)) {
+    facet_grid(. ~ gene_set, scales = "free_x", space = "free_x")
+  } else {
+    facet_wrap(~ gene_set, scales = "free_x", nrow = 1)
+  }
+
+  p <- ggplot(dot_split, aes(x = features.plot, y = id,
+                             size = pct.exp, color = avg.exp.scaled)) +
+    geom_point() +
+    scale_color_gradientn(colours = color.use) +
+    facet_layer +
+    theme_bw() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 12),
+          axis.text.y = element_text(size = 12),
+          axis.title = element_blank(),
+          panel.grid = element_blank()) +
+    labs(size = "Percent Expressed", color = "Average Expression")
+  return(p)
+}

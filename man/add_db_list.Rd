@@ -2,15 +2,21 @@
 % Please edit documentation in R/db_manager_and_explore.R
 \name{add_db_list}
 \alias{add_db_list}
-\title{Marker list to input data for add.db}
+\title{Convert a named marker list to the format required by AngryCellDB}
 \usage{
 add_db_list(mlist = NULL)
 }
+\arguments{
+\item{mlist}{A named list of marker genes. Names are cell types, values are character vectors of gene symbols.}
+}
+\value{
+A data.frame with columns \code{cellName} and \code{geneSymbol}.
+}
 \description{
-Marker list to input data for add.db
+Takes a named list where names are cell types and values are marker gene vectors,
+then converts to a data.frame with comma-separated gene symbols.
 }
 \examples{
 mlist <- list('Naive CD4 T cell' = c('CD3D','CD4','CCR7'),'Epithelial' = c('EPCAM','KRT8'))
 user_db <- add_db_list(mlist)
-
 }

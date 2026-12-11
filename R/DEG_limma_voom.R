@@ -1,17 +1,27 @@
 #' Pairwise DEG using limma-voom.
 #' Refer to https://ucdavis-bioinformatics-training.github.io/2018-June-RNA-Seq-Workshop/thursday/DE.html
-#' 
-#' @param batch.colname Colname including covariate in meta.data.
-#' @param group.colname Colname including two groups for DEG analysis, e.g. SNP and WT labels.
-#' @param min.cell Genes with number of expressed cells smaller than min.cell will be removed.
-#' @param max.cpm.cut.off Filter low-expressed genes.
-#' @param ... Parameter to GetAssayData.
+#'
+#' @param object A Seurat object.
+#' @param group.colname Column name in meta.data containing two groups for DEG analysis.
+#' @param ident.1 One cluster/group in groupname.
+#' @param ident.2 Another cluster/group in groupname.
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).
+#' @param logfc.threshold Minimum absolute log2 fold-change value for filtering (default 0).
+#' @param batch.colname Character vector of column names in meta.data to include as batch/covariate effects (default NULL).
+#' @param adjust.method Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none".
+#' @param duplicateCorrelation.name Column name in meta.data specifying a block structure for duplicateCorrelation (default NULL).
+#' @param plot.voom Logical, whether to plot the voom mean-variance trend (default FALSE).
+#' @param ... Parameters passed to \code{GetAssayData}.
+#'
+#' @return A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
+#'
 #' @examples
 #' pbmc <- readRDS('../data/pbmc_v4.rds')
 #' DEG <- DEG_limma_voom(pbmc, 'Annotation', ident.1 = 'Memory CD4 T', ident.2 = 'Naive CD4 T')
 #' # includes random effects
 #' pbmc$batch <- c(rep('sample1',1000), rep('sample2',1000),rep('sample3',638))
 #' DEG <- DEG_limma_voom(pbmc, 'Annotation', ident.1 = 'Memory CD4 T', ident.2 = 'Naive CD4 T', batch.colname = 'batch')
+#'
 #' @export
 DEG_limma_voom <- function(object, group.colname, ident.1, ident.2,  
                            min.pct = 0.2, logfc.threshold = 0,

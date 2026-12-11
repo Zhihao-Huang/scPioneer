@@ -2,7 +2,7 @@
 % Please edit documentation in R/DEG_edgeR.R
 \name{DEG_edgeR}
 \alias{DEG_edgeR}
-\title{Pairwise DEG using edegeR. 
+\title{Pairwise DEG using edgeR.
 QLF: Conduct genewise quasi F-tests for a given coefficient or coefficient contrast.
 LRT: conduct likelihood ratio tests for a given coefficient or coefficient contrast.}
 \usage{
@@ -21,14 +21,31 @@ DEG_edgeR(
 )
 }
 \arguments{
-\item{test}{likelihood ratio test (LRT) or quasi-likelihood F-test (QLF)}
+\item{object}{A Seurat object.}
 
-\item{...}{Parameter to GetAssayData.}
+\item{groupname}{Column name in meta.data containing two groups for DEG analysis.}
 
-\item{min.cells}{the minimum number of expressed cells for each genes.}
+\item{ident.1}{One cluster/group in groupname.}
+
+\item{ident.2}{Another cluster/group in groupname.}
+
+\item{batchname}{Character vector of column names in meta.data to include as batch/covariate effects (default NULL).}
+
+\item{min.pct}{Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).}
+
+\item{logfc.threshold}{Minimum absolute log2 fold-change value for filtering (default 0).}
+
+\item{test}{Testing method: "LRT" (likelihood ratio test) or "QLF" (quasi-likelihood F-test).}
+
+\item{adjust.method}{Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none".}
+
+\item{...}{Parameters passed to \code{GetAssayData}.}
+}
+\value{
+A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
 }
 \description{
-Pairwise DEG using edegeR. 
+Pairwise DEG using edgeR.
 QLF: Conduct genewise quasi F-tests for a given coefficient or coefficient contrast.
 LRT: conduct likelihood ratio tests for a given coefficient or coefficient contrast.
 }
@@ -40,4 +57,5 @@ pbmc$Annotation <- factor(pbmc$Annotation, levels = unique(pbmc$Annotation))
 pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 DEG <- DEG_edgeR(pbmc, groupname = 'Annotation', ident.1 = 'B', ident.2 = 'NK', batchname  = c('batch','percent.mt'))
 DEG <- DEG_edgeR(pbmc, groupname = 'Annotation', ident.1 = 'B', ident.2 = 'NK', batchname  = c('batch','percent.mt'), test = 'QLF')
+
 }

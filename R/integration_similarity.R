@@ -1,26 +1,63 @@
 #' Detect similarity of different cell types using variable genes from integration data.
-#' 
-#' @param var.genes.method Methods for high variable genes selection. var: var.genes from Seurat::FindVariableFeatures; pca: genes with higher SD in PCA dimensions.
-#' @param clustering_distance Methods for measuring distance in matrix. cormat: construct cell x cell correlation matrix for pheatmap; pearson: distance defined as (1-Pearson correlation coefficient)/2.
-#' @param clustering_distance_cols Methods for measuring distance of cells. Pass parameter to dist() function. binary is also called Jaccard.
-#' @param clustering_distance_rows similar to clustering_distance_cols.
-#' @param reverse.cor Calculate distance for hierarchical clustering. Refer to https://doi.org/10.1016/j.cell.2021.01.010.
-#' @examples 
-#' myeloid.integrated <- readRDS('path_to_your_seurat_integrated.rds')
+#'
+#' Computes pairwise similarity between cell types based on average expression
+#' of variable genes. Supports multiple distance metrics and visualization as
+#' heatmaps, dendrograms, or circular dendrograms.
+#'
+#' @param integrated.object A Seurat object containing integrated data.
+#' @param Annotation Character. Column name in meta.data storing cell type
+#'   annotations. Default is \code{"Annotation"}.
+#' @param var.genes.method Character. Method for selecting variable genes.
+#'   \code{"var"}: use VariableFeatures from Seurat; \code{"pca"}: select genes
+#'   with high loading in PCA dimensions; \code{"integrated.cca"}: use CCA
+#'   integration loadings.
+#' @param pca.dims Integer vector. PCA dimensions to use when
+#'   \code{var.genes.method} is \code{"pca"} or \code{"integrated.cca"}.
+#'   If NULL, auto-detected from the Seurat command log.
+#' @param pca.top.var Integer. Number of top variable genes per PCA dimension
+#'   to select. Default is 50.
+#' @param assay Character. Assay name. Default is \code{"integrated"}.
+#' @param clustering.method Character. Hierarchical clustering method for
+#'   \code{pheatmap}. Default is \code{"complete"}.
+#' @param clustering_distance Character. Distance metric for clustering:
+#'   \code{"cormat"} (1 - correlation matrix) or \code{"pearson"}
+#'   ((1 - Pearson correlation)/2).
+#' @param clustering_distance_cols Character. Distance metric for columns,
+#'   passed to \code{pheatmap}. Options: \code{"correlation"},
+#'   \code{"euclidean"}, \code{"binary"}.
+#' @param clustering_distance_rows Character. Distance metric for rows,
+#'   similar to \code{clustering_distance_cols}.
+#' @param reverse.cor Logical. If TRUE, use reverse correlation distance
+#'   (1 - cor)/2 for hierarchical clustering. Refer to
+#'   \url{https://doi.org/10.1016/j.cell.2021.01.010}. Default is TRUE.
+#' @param k_clusters Integer. Number of clusters for dendrogram coloring.
+#'   Default is 4.
+#' @param plot Logical. If TRUE, display the similarity plot. Default is TRUE.
+#' @param return.data Logical. If TRUE, return the full data list (including
+#'   correlation matrix and hclust object) instead of only plotting. Default is FALSE.
+#' @param layout Character. Plot layout: \code{"circular.dendrogram"},
+#'   \code{"horizontal.dendrogram"}, or \code{"heatmap_cc"}.
+#' @param circle.text.size Numeric. Text size in circular dendrogram.
+#'   Default is 2.2.
+#' @param circle.line.size Numeric. Line width in circular dendrogram.
+#'   Default is 1.
+#' @param circle.margin Numeric. Margin around circular plot. Default is 3.
+#' @param label.color Character vector. Colors for cluster labels.
+#'   If NULL, auto-generated.
+#' @param dend.color Character vector. Colors for dendrogram branches.
+#'   If NULL, auto-generated.
+#' @param heatmap.display.numbers Logical. If TRUE, display numeric values on
+#'   heatmap cells. Default is TRUE.
+#' @return If \code{return.data = TRUE}, a list containing \code{cor_mat},
+#'   \code{cor_mat_cc}, \code{avedata}, \code{hclust}, and \code{p} (ggplot).
+#'   If \code{plot = TRUE}, generates a plot (invisible return of \code{NULL}
+#'   or the data list depending on \code{return.data}).
+#' @examples
 #' datalist <- Find_similar(integrated.object = myeloid.integrated, assay = 'integrated',
 #'                         var.genes.method = 'var', Annotation = 'Annotation', plot = F, return.data = T)
-#' #correlation heatmap
-#' Find_similar(integrated.object = myeloid.integrated, assay = 'integrated',layout = 'heatmap',
-#' var.genes.method = 'var', Annotation = 'Annotation', plot = T, return.data = F)
-#' #dendrogram
-#' Find_similar(integrated.object = myeloid.integrated, assay = 'integrated',layout = 'horizontal.dendrogram',
-#' var.genes.method = 'var', Annotation = 'Annotation', k_clusters = 4, plot = T, return.data = F)
-#' # cirlize denrogram
-#' Find_similar(integrated.object = myeloid.integrated, assay = 'integrated',layout = 'circular.dendrogram',
-#' var.genes.method = 'var', Annotation = 'Annotation', k_clusters = 4, plot = T, return.data = F)
-#' ###The distance defined as (1-Pearson correlation coefficient)/2.
-#' Find_similar(integrated.object = myeloid.integrated, assay = 'integrated',layout = 'horizontal.dendrogram',var.genes.method = 'var',clustering_distance = 'pearson', Annotation = 'Annotation', plot = T, return.data = F)
-#' 
+#' Find_similar(integrated.object = myeloid.integrated, assay = 'integrated',
+#'             layout = 'heatmap', var.genes.method = 'var', Annotation = 'Annotation',
+#'             plot = T, return.data = F)
 #' @export
 Find_similar <- function (integrated.object = NULL, Annotation = "Annotation", 
     var.genes.method = c("var", "pca","integrated.cca"), pca.dims = NULL, pca.top.var = 50, 
@@ -175,20 +212,46 @@ Find_similar <- function (integrated.object = NULL, Annotation = "Annotation",
     }
 }
 
-#' Plot result from Find_similar function.
-#' 
-#' @examples 
-#' myeloid.integrated <- readRDS('/BGFS1/home/huangzh/workspace/project/ovarian_cancer/result/RNA/614.Zhang_Colon_10X_macrophage_12625cells/myeloid.integrated.rds')
+#' Plot similarity results from \code{Find_similar}.
+#'
+#' Visualizes the output of \code{Find_similar} as a correlation heatmap,
+#' horizontal dendrogram, or circular dendrogram.
+#'
+#' @param datalist A list output from \code{Find_similar} containing
+#'   \code{cor_mat}, \code{cor_mat_cc}, \code{avedata}, and \code{hclust}.
+#' @param k_clusters Integer. Number of clusters for dendrogram coloring.
+#'   Default is 4.
+#' @param layout Character. Plot type: \code{"c.dend"} (circular dendrogram),
+#'   \code{"h.dend"} (horizontal dendrogram), \code{"heatmap"} (correlation
+#'   heatmap), or \code{"heatmap_cc"} (cross-correlation heatmap).
+#' @param clustering_distance Character. Distance metric: \code{"cormat"} or
+#'   \code{"pearson"}.
+#' @param clustering.method Character. Hierarchical clustering method.
+#'   Default is \code{"complete"}.
+#' @param clustering_distance_cols Character. Column distance metric for
+#'   \code{pheatmap}. Default is \code{"correlation"}.
+#' @param clustering_distance_rows Character. Row distance metric.
+#'   Default is \code{"correlation"}.
+#' @param circle.text.size Numeric. Text size in circular dendrogram.
+#'   Default is 2.2.
+#' @param circle.line.size Numeric. Line width in circular dendrogram.
+#'   Default is 1.
+#' @param circle.margin Numeric. Margin around circular plot. Default is 3.
+#' @param label.color Character vector. Colors for cluster labels.
+#' @param per_label_color Character vector. Colors for individual labels
+#'   in the circular dendrogram.
+#' @param dend.color Character vector. Colors for dendrogram branches.
+#' @param heatmap.display.numbers Logical. Display values on heatmap cells.
+#'   Default is TRUE.
+#' @param ... Additional arguments passed to \code{pheatmap::pheatmap}.
+#' @return Depending on \code{layout}, either a plot is displayed or a ggplot
+#'   object is returned (for \code{"c.dend"}).
+#' @examples
 #' datalist <- Find_similar(integrated.object = myeloid.integrated, assay = 'integrated',
-#' var.genes.method = 'var', Annotation = 'Annotation',k_clusters = 2, plot = F, return.data = T)
-#' #correlation heatmap
-#' Plot_similar(datalist, layout = 'heatmap',heatmap.display.numbers = T)
-#' Plot_similar(datalist, layout = 'heatmap',heatmap.display.numbers = F)
-#' #dendrogram
+#'   var.genes.method = 'var', Annotation = 'Annotation', k_clusters = 2, plot = F, return.data = T)
+#' Plot_similar(datalist, layout = 'heatmap', heatmap.display.numbers = T)
 #' Plot_similar(datalist, layout = 'h.dend')
-#' # cirlize denrogram
-#' Plot_similar(datalist, layout = 'c.dend',k_clusters = 6)
-#' 
+#' Plot_similar(datalist, layout = 'c.dend', k_clusters = 6)
 #' @export
 Plot_similar <- function (datalist, k_clusters = 4, layout = c("c.dend", "h.dend", 
     "heatmap","heatmap_cc"), clustering_distance = c("cormat", "pearson"), 

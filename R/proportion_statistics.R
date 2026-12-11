@@ -1,12 +1,41 @@
-#' Calculate diversity of cell types. used Simpson’s index to characterize the composition of cell types.
-#' 
-#' @examples 
-#' ###Calculate diversity for each sample.
-#' library(rstatix)
-#' library(ggpubr)
-#' diver_t_test(meta200, annotation = 'maingroups',sample = 'Sample',
-#' group = 'Group', index = 'simpson',return.plot = T)
-#' 
+#' Calculate diversity of cell types and perform t-tests between groups.
+#'
+#' Uses Simpson/Shannon diversity indices to characterize cell-type composition
+#' per sample, then performs pairwise t-tests between groups.
+#'
+#' @param meta A data.frame containing cell-level metadata.
+#' @param annotation Character. Column name for cell type annotation.
+#'   Default is \code{"Annotation"}.
+#' @param sample Character. Column name for sample IDs. Default is \code{"Sample"}.
+#' @param group Character. Column name for group labels. Default is \code{"Group"}.
+#' @param index Character. Diversity index: \code{"simpson"}, \code{"invsimpson"},
+#'   or \code{"shannon"}.
+#' @param alternative Character. Alternative hypothesis for t-test:
+#'   \code{"two.sided"}, \code{"greater"}, or \code{"less"}.
+#'   Default is \code{"two.sided"}.
+#' @param adjust.method Character. P-value adjustment method.
+#'   Default is \code{"BH"}.
+#' @param plabel Character. P-value label to show on plot:
+#'   \code{"p.adj.signif"} or \code{"p.ad"}.
+#' @param add Character. Additional plot elements (e.g., \code{"jitter"}).
+#'   Default is \code{"jitter"}.
+#' @param xlab Character. X-axis label.
+#' @param ylab Character. Y-axis label.
+#' @param x.angle Numeric. Angle of x-axis labels. Default is 45.
+#' @param x.hjust Numeric. Horizontal justification of x-axis labels.
+#'   Default is 1.
+#' @param x.vjust Numeric. Vertical justification of x-axis labels.
+#'   Default is 1.
+#' @param melt.data Logical. If TRUE, melt the diversity data. Default is TRUE.
+#' @param return.all Logical. If TRUE, return a list with all components.
+#'   Default is FALSE.
+#' @param return.plot Logical. If TRUE, return only the plot. Default is FALSE.
+#' @return By default, a data.frame of pairwise t-test results. If
+#'   \code{return.plot = TRUE}, a ggplot object. If \code{return.all = TRUE},
+#'   a list with \code{df}, \code{pairwise_t}, and \code{p}.
+#' @examples
+#' diver_t_test(meta200, annotation = 'maingroups', sample = 'Sample',
+#'   group = 'Group', index = 'simpson', return.plot = T)
 #' @export
 
 diver_t_test <- function (meta, annotation = "Annotation", sample = "Sample", 
@@ -40,8 +69,17 @@ diver_t_test <- function (meta, annotation = "Annotation", sample = "Sample",
   return(pairwise_t)
 }
 
-#' T-test
-#' 
+#' Pairwise t-test on diversity indices between groups.
+#'
+#' Wrapper around \code{rstatix::t_test} comparing \code{div_index} across
+#' groups with p-value adjustment.
+#'
+#' @param df A data.frame with columns \code{div_index} and \code{group}
+#'   (from \code{vegan_diver}).
+#' @param alternative Character. Alternative hypothesis: \code{"two.sided"},
+#'   \code{"greater"}, or \code{"less"}. Default is \code{"two.sided"}.
+#' @param adjust.method Character. P-value adjustment method (e.g., \code{"BH"}).
+#' @return A data.frame of pairwise t-test results.
 #' @export
 pairwise_t_test <- function (df, alternative = "two.sided", adjust.method = "BH") {
   pairwise_t <- df %>% rstatix::t_test(div_index ~ group, p.adjust.method = adjust.method, 
@@ -49,8 +87,20 @@ pairwise_t_test <- function (df, alternative = "two.sided", adjust.method = "BH"
   return(pairwise_t)
 }
 
-#' boxplot
-#' 
+#' Boxplot of diversity indices with significance annotations.
+#'
+#' Creates a grouped boxplot of diversity index values with pairwise
+#' significance brackets from \code{pairwise_t_test}.
+#'
+#' @param df A data.frame with columns \code{div_index} and \code{group}.
+#' @param pairwise_t A data.frame of pairwise t-test results from
+#'   \code{pairwise_t_test}.
+#' @param plabel Character. P-value label type: \code{"p.adj.signif"} or
+#'   \code{"p.adj"}.
+#' @param add Character. Additional plot elements (e.g., \code{"jitter"}).
+#' @param xlab Character. X-axis label.
+#' @param ylab Character. Y-axis label.
+#' @return A ggplot object.
 #' @export
 plot_diver <- function (df, pairwise_t, plabel = c("p.adj.signif", "p.adj"), 
                         add = NULL, xlab = NULL, ylab = NULL) 
@@ -66,14 +116,29 @@ plot_diver <- function (df, pairwise_t, plabel = c("p.adj.signif", "p.adj"),
   p
 }
 
-#' Statistic of Group-enrichment
+#' Compute group-enrichment statistics (observed/expected ratio).
 #'
-#' @param x Cell clusters.
-#' @param y Cell groups.
-#' @param data data contain x and y. Default = NULL
+#' Calculates the ratio of observed counts to expected counts under the
+#' assumption of independence between two categorical variables, producing
+#' a measure of group enrichment.
+#'
+#' @param data Data.frame (optional). If provided, \code{x} and \code{y} are
+#'   column names in this data.frame.
+#' @param x Factor or character vector (or column name if \code{data} is given).
+#'   Cell clusters / annotations.
+#' @param y Factor or character vector (or column name if \code{data} is given).
+#'   Cell groups.
+#' @param plot Logical. If TRUE, display a heatmap of the enrichment matrix.
+#'   Default is FALSE.
+#' @param normalize Logical. If TRUE, apply normalization to the enrichment
+#'   scores. Default is FALSE.
+#' @param display_numbers Logical. If TRUE, display numeric values in the
+#'   heatmap. Default is FALSE.
+#' @param ... Additional arguments passed to \code{pheatmap::pheatmap}.
+#' @return A matrix of observed/expected enrichment values.
 #' @examples
 #' data('meta200')
-#' rovemat <- rove(x=as.vector(meta200$Annotation),y=as.vector(meta200$Group),plot=TRUE)
+#' rovemat <- rove(x = as.vector(meta200$Annotation), y = as.vector(meta200$Group), plot = TRUE)
 #' @export
 
 rove <- function(data=NULL, x, y, plot=FALSE, normalize=FALSE,display_numbers = F,...){
@@ -94,8 +159,22 @@ rove <- function(data=NULL, x, y, plot=FALSE, normalize=FALSE,display_numbers = 
   basem
 }
 
-#' Shannon, Simpson, and Fisher diversity indices and species richness.
-#' 
+#' Compute diversity indices (Shannon, Simpson, etc.) per sample and group.
+#'
+#' Uses \code{vegan::diversity} to calculate diversity indices from a
+#' sample-by-annotation contingency table, grouped by experimental group.
+#'
+#' @param meta A data.frame with cell-level metadata.
+#' @param annotation Character. Column name for cell type annotation.
+#'   Default is \code{"Annotation"}.
+#' @param sample Character. Column name for sample IDs. Default is \code{"Sample"}.
+#' @param group Character. Column name for group labels. Default is \code{"Group"}.
+#' @param index Character. Diversity index: \code{"simpson"}, \code{"invsimpson"},
+#'   or \code{"shannon"}.
+#' @param melt.data Logical. If TRUE, return data in long format.
+#'   Default is TRUE.
+#' @return A data.frame with columns \code{div_index}, \code{sample}, and
+#'   \code{group}.
 #' @export
 vegan_diver <- function (meta, annotation = "Annotation", sample = "Sample", 
           group = "Group", index = "simpson", melt.data = T) 
@@ -238,13 +317,34 @@ MASC <- function (dataset, cluster, contrast, random_effects = NULL,
     }
 }
 
-#' MASC - Mixed effect modeling of Associations of Single Cells
-#' 
+#' MASC (Mixed effect modeling of Associations of Single Cells) for multiple comparisons.
+#'
+#' Extends MASC to handle multiple group comparisons, either by testing each
+#' group against all others (\code{"2x2"}) or by testing all pairwise
+#' combinations (\code{"pairs"}).
+#'
+#' @param dataset A data.frame containing the contrast factor, random, and
+#'   fixed effects for the model.
+#' @param cluster Character. Column name for cluster assignments.
+#' @param contrast Character. Column name for the variable to test.
+#' @param model Character. Comparison model: \code{"2x2"} (each group vs rest)
+#'   or \code{"pairs"} (all pairwise comparisons).
+#' @param random_effects Character vector. Terms to model as random effects.
+#' @param fixed_effects Character vector. Terms to model as fixed effects.
+#' @param adjust.method Character. P-value adjustment method. Default is
+#'   \code{"BH"}.
+#' @param verbose Logical. If TRUE, print progress messages. Default is FALSE.
+#' @param save_models Logical. If TRUE, save mixed-effects model objects.
+#'   Default is FALSE.
+#' @param save_model_dir Character. Directory to save model objects.
+#' @param ncores Integer. Number of cores for parallel processing. Default is 4.
+#' @return A data.frame with columns: Celltype, Pvalue, OR (odds ratio),
+#'   Status (for "2x2") or g1/g2 (for "pairs"), and adjust.P.
 #' @examples
 #' stat2x2 <- MASC_multi(meta200, cluster = 'maingroups', contrast = 'Group',
-#' random_effects = 'Sample',model = '2x2')
+#'   random_effects = 'Sample', model = '2x2')
 #' stat_pairs <- MASC_multi(meta200, cluster = 'maingroups', contrast = 'Group',
-#' random_effects = 'Sample',model = 'pairs')
+#'   random_effects = 'Sample', model = 'pairs')
 #' @export
 MASC_multi <- function (dataset, cluster, contrast, model = c("2x2", "pairs"), 
                         random_effects = NULL, fixed_effects = NULL, 
@@ -324,8 +424,19 @@ MASC_multi <- function (dataset, cluster, contrast, model = c("2x2", "pairs"),
 }
 
 
-#' T-test of cell number
-#' 
+#' T-test comparing cell counts across groups.
+#'
+#' For each cell type, performs a t-test comparing the cell count in one group
+#' versus all other groups combined.
+#'
+#' @param metadf A data.frame with cell-level metadata.
+#' @param Group Character. Column name for group labels. Default is \code{"Group"}.
+#' @param Annotation Character. Column name for cell type annotation.
+#'   Default is \code{"Annotation"}.
+#' @param Sample Character. Column name for sample IDs. Default is \code{"Sample"}.
+#' @param alternative Character. Alternative hypothesis: \code{"two.sided"},
+#'   \code{"greater"}, or \code{"less"}.
+#' @return A matrix of p-values, with rows = cell types and columns = groups.
 #' @export
 cell_t_test <- function (metadf, Group = "Group", Annotation = "Annotation", 
           Sample = "Sample", alternative = c("two.sided", "great", 
@@ -361,18 +472,33 @@ cell_t_test <- function (metadf, Group = "Group", Annotation = "Annotation",
 }
 
 
-#' Statistics of cell proportion
-#' 
-#' @examples 
-#' # 2x2
-#' statdf <- cell_test(meta200, Group = 'Group',Annotation = 'Annotation',
-#' Sample = 'Sample', model = '2x2', test = 'fisher',alternative = 'two.sided',
-#' adjust.method = 'BH')
-#' # pairwise
-#' statdf <- cell_test(meta200, Group = 'Group',Annotation = 'Annotation',
-#' Sample = 'Sample', model = '2x2', test = 'fisher',alternative = 'two.sided',
-#' adjust.method = 'BH')
-#' 
+#' Statistical tests for cell-type proportions.
+#'
+#' Performs contingency-table tests (Fisher exact, chi-squared) or t-tests /
+#' Wilcoxon tests on cell-type proportions between groups, using either a
+#' "2x2" (each group vs rest) or "pairs" (all pairwise) comparison model.
+#'
+#' @param dataset A data.frame with cell-level metadata.
+#' @param Group Character. Column name for group labels. Default is \code{"Group"}.
+#' @param Annotation Character. Column name for cell type annotation.
+#'   Default is \code{"Annotation"}.
+#' @param Sample Character. Column name for sample IDs. Default is \code{"Sample"}.
+#' @param test Character. Test type: \code{"fisher"}, \code{"chisq"},
+#'   \code{"t"}, or \code{"wilcox"}.
+#' @param model Character. Comparison model: \code{"2x2"} (each group vs rest)
+#'   or \code{"pairs"} (all pairwise).
+#' @param alternative Character. Alternative hypothesis: \code{"two.sided"},
+#'   \code{"greater"}, or \code{"less"}.
+#' @param adjust.method Character. P-value adjustment method.
+#' @return A data.frame with odds ratios and p-values for each cell-type
+#'   and group (or pair of groups).
+#' @examples
+#' statdf_2x2 <- cell_test(meta200, Group = 'Group', Annotation = 'Annotation',
+#'   Sample = 'Sample', model = '2x2', test = 'fisher', alternative = 'two.sided',
+#'   adjust.method = 'BH')
+#' statdf_pairs <- cell_test(meta200, Group = 'Group', Annotation = 'Annotation',
+#'   Sample = 'Sample', model = 'pairs', test = 'fisher', alternative = 'two.sided',
+#'   adjust.method = 'BH')
 #' @export
 cell_test <- function (dataset, Group = "Group", Annotation = "Annotation", 
                        Sample = "Sample", 

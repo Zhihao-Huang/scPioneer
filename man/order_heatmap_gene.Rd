@@ -2,7 +2,7 @@
 % Please edit documentation in R/others.R
 \name{order_heatmap_gene}
 \alias{order_heatmap_gene}
-\title{Order genes for plot.}
+\title{Order genes for heatmap plotting.}
 \usage{
 order_heatmap_gene(
   object,
@@ -21,18 +21,40 @@ order_heatmap_gene(
 )
 }
 \arguments{
-\item{method}{DEG or seriation. DEG: Order genes by DEG; seriation: Order genes by R package seriation. Default is DEG.}
+\item{object}{A Seurat object.}
 
-\item{gene.Annot}{Data.frame, included 2 columns: annotation and gene. If sort.name.per.group.byAnnot is true, order genes by gene.Annot data frame in each cluster.}
+\item{features}{Character vector. Genes to order.}
 
-\item{seriate.method}{Methods only for seriation. Options: BEA_TSP, BEA, PCA, PCA_angle. Default is BEA_TSP.}
+\item{assay}{Character. Assay to use. Default is "RNA".}
+
+\item{slot}{Character. Data slot: "data" or "scale.data". Default is "data".}
+
+\item{min.pct}{Numeric. Minimum expression percentage threshold. Default is 0.}
+
+\item{method}{Character. Ordering method: "DEG" (differential expression) or "seriation". Default is "DEG".}
+
+\item{sort.name.per.group}{Logical. If TRUE, sort gene names within each group. Default is FALSE.}
+
+\item{name.decreasing}{Logical. If TRUE, sort gene names in decreasing order. Default is FALSE.}
+
+\item{sort.name.per.group.byAnnot}{Logical. If TRUE, sort by gene.Annot within each group. Default is FALSE.}
+
+\item{gene.Annot}{Data.frame with 2 columns: annotation and gene. Used when sort.name.per.group.byAnnot is TRUE.}
+
+\item{seriate.method}{Character. Methods for seriation: "BEA_TSP", "BEA", "PCA", "PCA_angle". Default is "BEA_TSP".}
+
+\item{ident}{Factor. Cell identities to use. Default is Idents(object).}
+
+\item{cell.order}{Character vector. Order of cell groups. Default is NULL.}
+}
+\value{
+Character vector of ordered gene names.
 }
 \description{
-Order genes for plot.
+Order genes for heatmap plotting.
 }
 \examples{
 marker_to_plot <- c('CD3D','CD4','CD8A','CCR7','IL7R','NCAM1','CD1C','CD68','CD14','CD79A','PPBP','FCGR3A')
 ordered_gene <- order_heatmap_gene(pbmc, marker_to_plot, method = 'DEG')
 DotPlot(pbmc, features = ordered_gene)
-
 }

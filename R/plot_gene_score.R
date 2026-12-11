@@ -1,14 +1,34 @@
 
 #' Define M1/M2 phenotypes of Myeloid cells as mean expression of gene signatures, and plot data.
-#' M1/M2 markers were from DOI: 10.1016/j.cell.2020.03.048 and DOI: 10.1016/j.cell.2018.05.060 
-#' 
+#' M1/M2 markers were from DOI: 10.1016/j.cell.2020.03.048 and DOI: 10.1016/j.cell.2018.05.060
+#'
 #' @param object A Seurat object
-#' @param Macrophage.names A vector of all the Macrophage sub-type names.
-#' @param return.data Return statistic data.
-#' @param plot.type The type of plot. Only 'violin', 'violin merge','box' or 'correlation' is provided.
-#' 
-#' @return A ggplot object of violin, box or heatmap.
-#' 
+#' @param Macrophage.names A character vector of all the Macrophage sub-type names (identities) to include.
+#' @param return.data Logical. If TRUE, returns the underlying statistic data frame instead of a plot.
+#' @param M1M2list Named list of two character vectors (M1 and M2 gene signatures). If NULL, default M1/M2 gene lists from Cell 2020 will be used.
+#' @param M1M2list_Cell2018 Logical. If TRUE, use M1/M2 gene signatures from DOI: 10.1016/j.cell.2018.03.034 (Table 4) instead of the default Cell 2020 list. Ignored when \code{M1M2list} is provided.
+#' @param AddModuleScore Logical. If TRUE, use \code{Seurat::AddModuleScore} to calculate signature scores; otherwise use mean expression.
+#' @param plot.type Character. The type of plot. One of 'violin', 'violin merge', 'box', or 'correlation'.
+#' @param celltype.order Character vector. Optional custom ordering of cell types along the x-axis.
+#' @param order.by.M1M2 Character. How to order cell types when \code{plot.type = 'violin merge'}. One of 'none', 'M1' (by M1 score descending), 'M2' (by M2 score descending), or 'diff' (by M1 minus M2 score difference descending).
+#' @param correlation_centre Logical. When \code{plot.type = 'correlation'}, passed as \code{scatter_average} to \code{score_correlation} to overlay average points per cell type.
+#' @param remove.axis.x Logical. If TRUE, removes the x-axis title, text, and ticks.
+#' @param legend.title Character. Title for the fill color legend.
+#' @param legend.position Character. Position of the legend (e.g., 'right', 'bottom', 'none').
+#' @param legend.title.size Numeric. Font size of the legend title.
+#' @param strip.position Character. Position of facet strip labels, passed to \code{ggplot2::facet_wrap}.
+#' @param nrow Integer. Number of rows in \code{ggplot2::facet_wrap}.
+#' @param strip.text.size Numeric. Font size of facet strip text.
+#' @param strip.text.angle Numeric. Rotation angle of facet strip text.
+#' @param strip.text.hjust Numeric. Horizontal justification of facet strip text.
+#' @param strip.text.vjust Numeric. Vertical justification of facet strip text.
+#' @param panel.spacing Numeric. Spacing between facet panels (in lines).
+#' @param clip Character. One of 'on' or 'off'. If 'off', strip grobs are not clipped, allowing text to extend beyond panel boundaries.
+#' @param border.color Character. Color of geom borders (violin, boxplot).
+#' @param border.size Numeric. Line width of geom borders.
+#'
+#' @return A ggplot object or a list of ggplot objects depending on \code{plot.type}. When \code{return.data = TRUE}, returns a data frame.
+#'
 #' @export
 M1M2_score <- function (object, Macrophage.names, return.data = F, 
                         M1M2list = NULL, 
@@ -149,15 +169,25 @@ M1M2_score <- function (object, Macrophage.names, return.data = F,
 }
 
 #' Box plot of gene score.
-#' 
-#' @examples 
+#'
+#' @param object A Seurat object.
+#' @param geneset A character vector of gene names used to calculate the signature score.
+#' @param genesetname Character. Name of the gene set (used as axis label and column name).
+#' @param cellpos A logical vector indicating which cells to include (typically from \code{object$Annotation \%in\% celltypes}).
+#' @param AddModuleScore Logical. If TRUE, uses \code{Seurat::AddModuleScore} to calculate the score; otherwise uses mean expression of the genes.
+#' @param border.color Character. Color of boxplot borders.
+#' @param border.size Numeric. Line width of boxplot borders.
+#'
+#' @return A ggplot object.
+#'
+#' @examples
 #' cellpos <- pbmc$Annotation %in% c('Naive CD4 T', 'Memory CD4 T','CD8 T','NK')
 #' geneset <- c('CCR7','TCF7','SELL')
 #' box_score(pbmc, geneset,'Naive lymphocytes',cellpos)
 #' geneset <- c('GATA3','PPARG','PTGDR2','IL4','IL5','IL13','CSF1','IL1RL1','IL4R',
 #' 'IL17RB','CCR4','CYSLTR1','HPGDS','TESPA1','AHR')
 #' box_score(pbmc, geneset,'Type 2 inflammation in Th2 and ILC2',cellpos)
-#' 
+#'
 #' @export
 box_score <- function (object, geneset, genesetname, cellpos, AddModuleScore = F,
                        border.color = 'black',border.size = 1) {
@@ -198,12 +228,22 @@ box_score <- function (object, geneset, genesetname, cellpos, AddModuleScore = F
 }
 
 #' Violin plot of gene score.
-#' 
-#' @examples 
+#'
+#' @param object A Seurat object.
+#' @param geneset A character vector of gene names used to calculate the signature score.
+#' @param genesetname Character. Name of the gene set (used as axis label).
+#' @param cellpos A logical vector indicating which cells to include (typically from \code{object$Annotation \%in\% celltypes}).
+#' @param AddModuleScore Logical. If TRUE, uses \code{Seurat::AddModuleScore} to calculate the score; otherwise uses mean expression of the genes.
+#' @param border.color Character. Color of violin and boxplot borders.
+#' @param border.size Numeric. Line width of violin and boxplot borders.
+#'
+#' @return A ggplot object.
+#'
+#' @examples
 #' cellpos <- pbmc$Annotation %in% c('Naive CD4 T', 'Memory CD4 T','CD8 T','NK')
 #' geneset <- c('CCR7','TCF7','SELL')
 #' violin_score(pbmc, geneset,'Naive lymphocytes',cellpos)
-#' 
+#'
 #' @export
 violin_score <- function (object, geneset, genesetname, cellpos, AddModuleScore = F,
                           border.color = 'black', border.size = 1) 
@@ -246,19 +286,49 @@ violin_score <- function (object, geneset, genesetname, cellpos, AddModuleScore 
   return(p10)
 }
 
-#' Violin plot of gene score.
-#' 
-#' @examples 
+#' Violin plot of gene score with extended customization and statistical testing.
+#'
+#' @param object A Seurat object.
+#' @param geneset A character vector of gene names used to calculate the signature score.
+#' @param genesetname Character. Name of the gene set (used as axis label).
+#' @param group.by Character. Name of the metadata column to use for grouping along the x-axis. If NULL, uses active identities.
+#' @param cell.order Character vector. Optional custom ordering of groups on the x-axis.
+#' @param assay Character. Assay to pull expression data from (e.g., 'RNA').
+#' @param layer Character. Data layer to pull from the assay (e.g., 'data', 'counts').
+#' @param scale Logical. If TRUE, z-score scale the expression matrix before averaging.
+#' @param Add.boxplot Logical. If TRUE, add a boxplot layer on top of the violin plot.
+#' @param AddModuleScore Logical. If TRUE, uses \code{Seurat::AddModuleScore} to calculate the score; otherwise uses mean expression.
+#' @param test.use Character. Statistical test for pairwise comparisons. One of 'none', 't', or 'wilcox'.
+#' @param adjust.p Logical. If TRUE, adjust p-values for multiple testing (passed to \code{rstatix} functions).
+#' @param plabel Character. Label type to display on significance brackets. One of 'p.adj.signif', 'p.adj', or 'p'.
+#' @param adjust.method Character. Multiple testing correction method. One of 'holm', 'hochberg', 'hommel', 'bonferroni', 'BH', 'BY', 'fdr', or 'none'.
+#' @param ref.group Character. Reference group for pairwise comparisons. If NULL, all pairwise comparisons are performed.
+#' @param remove.bracket Logical. If TRUE, removes the bracket lines from significance annotations.
+#' @param text.pval.size Numeric. Font size of p-value labels on significance brackets.
+#' @param y.position.adjust Numeric. Vertical adjustment added to the auto-calculated y-position of significance brackets.
+#' @param color.use Character vector. Custom color palette for the fill gradient. If NULL, uses RColorBrewer 'RdYlBu'.
+#' @param midpoint Numeric. Midpoint of the fill gradient. If NULL, automatically calculated as 2/3 of the range.
+#' @param outlier.size Numeric. Size of outlier points in the boxplot.
+#' @param violin.border.color Character. Color of violin plot borders.
+#' @param box.border.color Character. Color of boxplot borders.
+#' @param box.border.size Numeric. Line width of boxplot borders.
+#' @param return.stat Logical. If TRUE, returns the pairwise test results data frame instead of the plot.
+#' @param legend.name Character. Title for the fill color legend. If NULL, no title is shown.
+#' @param ... Additional arguments passed to \code{ggpubr::stat_pvalue_manual}.
+#'
+#' @return A ggplot object. If \code{return.stat = TRUE}, returns a data frame of pairwise test results.
+#'
+#' @examples
 #' cellpos <- pbmc$Annotation %in% c('Naive CD4 T', 'Memory CD4 T','CD8 T','NK')
 #' geneset <- c('CCR7','TCF7','SELL')
 #' violin_score(pbmc, geneset,'Naive lymphocytes',cellpos)
-#' 
+#'
 #' @export
 violin_score2 <- function (object, geneset, genesetname, 
                            group.by = NULL, 
                            cell.order = NULL,
                            assay = 'RNA',
-                           slot = 'data',
+                           layer = 'data',
                            scale = F,
                            Add.boxplot = T,
                            AddModuleScore = F,
@@ -305,7 +375,7 @@ violin_score2 <- function (object, geneset, genesetname,
                                                          collapse = ","), " are not in data."))
     }
     mgene <- geneset[Mgene_in_data]
-    mat <- GetAssayData(object, slot = slot, assay = assay)[mgene,,drop = F]
+    mat <- GetAssayData(object, layer = layer, assay = assay)[mgene,,drop = F]
     mat <- t(as.matrix(mat))
     if (scale) mat <- scale(mat)
     plot.data <- as.data.frame(mat)
@@ -378,11 +448,41 @@ violin_score2 <- function (object, geneset, genesetname,
   }
   return(p)
 }
-#' Violin plot of gene score. Genes were averaged in each sample.
-#' 
+#' Violin plot of gene score. Genes are averaged within each sample before plotting.
+#'
+#' @param object A Seurat object.
+#' @param geneset A character vector of gene names used to calculate the signature score.
+#' @param genesetname Character. Name of the gene set (used as axis label).
+#' @param group.by Character. Name of the metadata column to use for grouping along the x-axis. If NULL, uses active identities.
+#' @param sample.group Character. Name of the metadata column identifying samples. When provided, expression is first averaged per sample per cell type before plotting.
+#' @param cell.order Character vector. Optional custom ordering of groups on the x-axis.
+#' @param scale Logical. If TRUE, z-score scale the average expression values.
+#' @param Add.boxplot Logical. If TRUE, add a boxplot layer on top of the violin plot.
+#' @param Add.jitter Logical. If TRUE, add jitter points to the violin plot.
+#' @param jitter.size Numeric. Size of jitter points when \code{Add.jitter = TRUE}.
+#' @param AddModuleScore Logical. If TRUE, uses \code{Seurat::AddModuleScore} to calculate the score; otherwise uses mean expression.
+#' @param test.use Character. Statistical test for pairwise comparisons. One of 'none', 't', or 'wilcox'.
+#' @param adjust.p Logical. If TRUE, adjust p-values for multiple testing.
+#' @param plabel Character. Label type to display on significance brackets. One of 'p.adj.signif', 'p.adj', or 'p'.
+#' @param adjust.method Character. Multiple testing correction method. One of 'holm', 'hochberg', 'hommel', 'bonferroni', 'BH', 'BY', 'fdr', or 'none'.
+#' @param ref.group Character. Reference group for pairwise comparisons. If NULL, all pairwise comparisons are performed.
+#' @param violin.trim Logical. If TRUE, trims the tails of the violin plot (passed to \code{geom_violin} / \code{ggviolin}).
+#' @param violin.scale Character. Scale parameter for violins. One of 'area', 'count', or 'width'.
+#' @param remove.bracket Logical. If TRUE, removes the bracket lines from significance annotations.
+#' @param text.pval.size Numeric. Font size of p-value labels on significance brackets.
+#' @param y.position.adjust Numeric. Vertical adjustment added to the auto-calculated y-position of significance brackets.
+#' @param color.use Character vector. Custom color palette for the fill gradient. If NULL, uses RColorBrewer 'RdYlBu'.
+#' @param midpoint Numeric. Midpoint of the fill gradient. If NULL, automatically calculated as 2/3 of the range.
+#' @param outlier.size Numeric. Size of outlier points in the boxplot.
+#' @param legend.name Character. Title for the fill color legend.
+#' @param return.stat Logical. If TRUE, returns the pairwise test results data frame instead of the plot.
+#' @param ... Additional arguments passed to \code{ggpubr::stat_pvalue_manual}.
+#'
+#' @return A ggplot object. If \code{return.stat = TRUE}, returns a data frame of pairwise test results.
+#'
 #' @export
-violin_score3 <- function (object, geneset, genesetname, 
-                           group.by = NULL, 
+violin_score3 <- function (object, geneset, genesetname,
+                           group.by = NULL,
                            sample.group = NULL,
                            cell.order = NULL,
                            scale = F,
@@ -517,8 +617,39 @@ violin_score3 <- function (object, geneset, genesetname,
   return(p)
 }
 
-#' Violin plot of gene score. Genes were averaged in each sample.
-#' 
+#' Violin plot of gene score faceted by an additional grouping variable.
+#'
+#' @param object A Seurat object.
+#' @param geneset A character vector of gene names used to calculate the signature score.
+#' @param genesetname Character. Name of the gene set (used as axis label).
+#' @param group.by Character. Name of the metadata column to use for grouping along the x-axis. If NULL, uses active identities.
+#' @param facet.by Character. Name of the metadata column to facet the plot by.
+#' @param Add.boxplot Logical. If TRUE, add a boxplot layer on top of the violin plot.
+#' @param Add.jitter Logical. If TRUE, add jitter points to the violin plot.
+#' @param jitter.size Numeric. Size of jitter points when \code{Add.jitter = TRUE}.
+#' @param AddModuleScore Logical. If TRUE, uses \code{Seurat::AddModuleScore} to calculate the score; otherwise uses mean expression.
+#' @param test.use Character. Statistical test for pairwise comparisons. One of 'none', 't', or 'wilcox'.
+#' @param adjust.p Logical. If TRUE, adjust p-values for multiple testing.
+#' @param plabel Character. Label type to display on significance brackets. One of 'p.adj.signif', 'p.adj', or 'p'.
+#' @param adjust.method Character. Multiple testing correction method. One of 'holm', 'hochberg', 'hommel', 'bonferroni', 'BH', 'BY', 'fdr', or 'none'.
+#' @param ref.group Character. Reference group for pairwise comparisons. If NULL, all pairwise comparisons are performed.
+#' @param violin.trim Logical. If TRUE, trims the tails of the violin plot (passed to \code{geom_violin} / \code{ggviolin}).
+#' @param remove.bracket Logical. If TRUE, removes the bracket lines from significance annotations.
+#' @param text.pval.size Numeric. Font size of p-value labels on significance brackets.
+#' @param y.position.adjust Numeric. Vertical adjustment added to the auto-calculated y-position of significance brackets.
+#' @param adjust_p_text_gap Numeric. Multiplier for the gap between significance bracket lines when faceting.
+#' @param adjust_p_text_height Numeric. Multiplier for the overall height of significance bracket labels.
+#' @param ylim Numeric vector of length 2. Custom y-axis limits (e.g., \code{c(0, 1)}). If NULL, calculated automatically.
+#' @param ylim.adjust Numeric. Multiplier applied to the maximum y-position when auto-calculating y-axis limits.
+#' @param color.use Character vector. Custom color palette for the fill gradient. If NULL, uses RColorBrewer 'RdYlBu'.
+#' @param midpoint Numeric. Midpoint of the fill gradient. If NULL, automatically calculated as 2/3 of the range.
+#' @param outlier.size Numeric. Size of outlier points in the boxplot.
+#' @param legend.name Character. Title for the fill color legend.
+#' @param return.stat Logical. If TRUE, returns the pairwise test results data frame instead of the plot.
+#' @param ... Additional arguments passed to \code{ggpubr::ggviolin}.
+#'
+#' @return A ggplot object. If \code{return.stat = TRUE}, returns a data frame of pairwise test results.
+#'
 #' @export
 violin_score4 <- function (object, geneset, genesetname, 
                            group.by = NULL, 
@@ -695,10 +826,17 @@ violin_score4 <- function (object, geneset, genesetname,
   return(p)
 }
 
-#' Function for M1M2_score.
-#' 
-#' Scatter plot to show correlation of 2 geneset.
-#' 
+#' Scatter plot to show the correlation of two gene-set scores (e.g., M1 and M2 signatures).
+#'
+#' @param object A Seurat object.
+#' @param genesetlist A named list of two character vectors, each containing gene names for a signature (e.g., list(M1 = c(...), M2 = c(...))).
+#' @param cellpos A logical vector indicating which cells to include in the analysis.
+#' @param AddModuleScore Logical. If TRUE, uses \code{Seurat::AddModuleScore} to calculate scores; otherwise uses mean expression.
+#' @param genesetname Character. Name passed to \code{AddModuleScore} when \code{AddModuleScore = TRUE}.
+#' @param scatter_average Logical. If TRUE, overlays the average expression per cell type as filled points on the scatter plot.
+#'
+#' @return A ggplot object showing a scatter plot of the two gene-set scores with a correlation value and diagonal line.
+#'
 #' @export
 score_correlation <- function (object, genesetlist, cellpos, AddModuleScore =F,
                                genesetname = NULL,
@@ -766,22 +904,36 @@ score_correlation <- function (object, genesetlist, cellpos, AddModuleScore =F,
 }
 
 
-#' Box plot of gene score.
-#' 
-#' @examples 
+#' Box plot of average gene expression score.
+#'
+#' @param object A Seurat object.
+#' @param assay Character. Assay to pull expression data from (default 'RNA').
+#' @param features A character vector of feature (gene) names or metadata column names to fetch.
+#' @param group.by Character. Name of the metadata column used for grouping on the x-axis. If NULL, uses active identities.
+#' @param select.celltypes Character vector. Subset of cell types (identities or group.by levels) to include in the plot.
+#' @param color.use Character vector. Custom color palette for boxplot fill. If NULL, uses \code{scPalette1}.
+#' @param test.use Character. Statistical test for pairwise comparisons. One of 'none', 't', or 'wilicox'.
+#' @param adjust.p Logical. If TRUE, adjust p-values for multiple testing.
+#' @param plabel Character. Label type to display on significance brackets. One of 'p.adj.signif', 'p.adj', or 'p'.
+#' @param adjust.method Character. Multiple testing correction method. One of 'holm', 'hochberg', 'hommel', 'bonferroni', 'BH', 'BY', 'fdr', or 'none'.
+#' @param return.stat Logical. If TRUE, returns the pairwise test results data frame instead of the plot.
+#'
+#' @return A ggplot object displaying boxplots of average expression across groups. If \code{return.stat = TRUE}, returns a data frame of pairwise test results.
+#'
+#' @examples
 #' cellt <- c('Naive CD4 T', 'Memory CD4 T','CD8 T','NK')
 #' geneset <- c('CCR7','TCF7','SELL')
 #' boxplot_score(pbmc, features = geneset,select.celltypes = cellt)
 #' # Show number of star of p value.
-#' boxplot_score(pbmc, features = geneset,select.celltypes = cellt, 
+#' boxplot_score(pbmc, features = geneset,select.celltypes = cellt,
 #' test.use = 'wilicox', adjust.method = 'bonferroni')
 #' # Show p value
-#' boxplot_score(pbmc, features = geneset,select.celltypes = cellt, 
+#' boxplot_score(pbmc, features = geneset,select.celltypes = cellt,
 #' test.use = 'wilicox', adjust.method = 'bonferroni', plabel = 'p.adj')
 #' # Return statistic data frame
-#' df <- boxplot_score(pbmc, features = geneset,select.celltypes = cellt, 
+#' df <- boxplot_score(pbmc, features = geneset,select.celltypes = cellt,
 #' test.use = 'wilicox', adjust.method = 'bonferroni', return.stat = T)
-#' 
+#'
 #' @export
 boxplot_score <- function (object, assay = "RNA", features, group.by = NULL,
                            select.celltypes = NULL, 
@@ -858,28 +1010,48 @@ boxplot_score <- function (object, assay = "RNA", features, group.by = NULL,
   p
 }
 
-#' Box plot of gene score for each gene.
-#' 
-#' @examples 
+#' Box plot of gene expression for each gene, faceted by feature.
+#'
+#' @param object A Seurat object.
+#' @param assay Character. Assay to pull expression data from (default 'RNA').
+#' @param features A character vector of feature (gene) names to plot.
+#' @param group.by Character. Name of the metadata column used for grouping on the x-axis. If NULL, uses active identities.
+#' @param select.group Character vector. Subset of groups to include in the plot.
+#' @param color.use Character vector. Custom color palette. If NULL, uses \code{ggsci::scale_color_jco}.
+#' @param test.use Character. Statistical test for pairwise comparisons. One of 'none', 't', or 'wilcox'.
+#' @param adjust.method Character. Multiple testing correction method. One of 'holm', 'hochberg', 'hommel', 'bonferroni', 'BH', 'BY', 'fdr', or 'none'.
+#' @param plabel Character. Label type to display on significance brackets. One of 'p.adj.signif', 'p.adj', or 'p'.
+#' @param ref.group Character. Reference group for pairwise comparisons. If NULL, all pairwise comparisons are performed.
+#' @param remove.bracket Logical. If TRUE, removes the bracket lines from significance annotations.
+#' @param adjust_p_text_gap Numeric. Multiplier for the gap between significance bracket lines.
+#' @param adjust_p_text_height Numeric. Multiplier for the overall height of significance bracket labels.
+#' @param ylim Numeric vector of length 2. Custom y-axis limits (e.g., \code{c(0, 1)}). If NULL, calculated automatically.
+#' @param ylim.adjust Numeric. Multiplier applied to the maximum y-position when auto-calculating y-axis limits.
+#' @param return.stat Logical. If TRUE, returns the pairwise test results data frame instead of the plot.
+#' @param ... Additional arguments passed to \code{ggpubr::stat_pvalue_manual}.
+#'
+#' @return A ggplot object with boxplots faceted by each feature. If \code{return.stat = TRUE}, returns a data frame of pairwise test results.
+#'
+#' @examples
 #' cellt <- c('Naive CD4 T', 'Memory CD4 T','CD8 T','NK')
 #' subs <- subset(pbmc, Annotation %in% cellt)
 #' geneset <- c('CCR7','TCF7','SELL')
 #' boxplot_score_facetgene(subs, features = geneset)
-#' 
+#'
 #' @export
-boxplot_score_facetgene <- function (object, assay = "RNA", features, 
-                                     group.by = NULL, select.group = NULL, 
-                                     color.use = NULL, 
-                                     test.use = c("none", "t", "wilcox"), 
+boxplot_score_facetgene <- function (object, assay = "RNA", features,
+                                     group.by = NULL, select.group = NULL,
+                                     color.use = NULL,
+                                     test.use = c("none", "t", "wilcox"),
                                      adjust.method = c("holm", "hochberg",
                                                        "hommel", "bonferroni",
                                                        "BH", "BY", "fdr",
-                                                       "none"), 
+                                                       "none"),
                                      plabel = c("p.adj.signif", "p.adj", "p"),
                                      ref.group = NULL,
                                      remove.bracket = F,
-                                     adjust_p_text_gap = 1, 
-                                     adjust_p_text_height = 1, 
+                                     adjust_p_text_gap = 1,
+                                     adjust_p_text_height = 1,
                                      ylim = NULL, ylim.adjust = 1.1,
                                      return.stat = F,...) {
   test.use <- match.arg(arg = test.use, choices = c("none", "t", "wilcox"))
@@ -969,32 +1141,53 @@ boxplot_score_facetgene <- function (object, assay = "RNA", features,
 }
 
 
-#' Box plot of gene score for each group
-#' 
-#' @examples 
+#' Box plot of gene expression for each group (optionally averaged per sample).
+#'
+#' @param object A Seurat object.
+#' @param assay Character. Assay to pull expression data from (default 'RNA').
+#' @param features A character vector of feature (gene) names to plot.
+#' @param group.by Character. Name of the metadata column used for grouping on the x-axis. If NULL, uses active identities.
+#' @param select.group Character vector. Subset of groups to include in the plot.
+#' @param sample.group Character. Name of the metadata column identifying samples. When provided, expression is first averaged per sample per group before plotting.
+#' @param color.use Character vector. Custom color palette. If NULL, uses \code{ggsci::scale_color_jco}.
+#' @param test.use Character. Statistical test for pairwise comparisons. One of 'none', 't', or 'wilcox'.
+#' @param adjust.method Character. Multiple testing correction method. One of 'holm', 'hochberg', 'hommel', 'bonferroni', 'BH', 'BY', 'fdr', or 'none'.
+#' @param plabel Character. Label type to display on significance brackets. One of 'p.adj.signif', 'p.adj', or 'p'.
+#' @param ref.group Character. Reference group for pairwise comparisons. If NULL, all pairwise comparisons are performed.
+#' @param remove.bracket Logical. If TRUE, removes the bracket lines from significance annotations.
+#' @param adjust_p_text_gap Numeric. Multiplier for the gap between significance bracket lines.
+#' @param adjust_p_text_height Numeric. Multiplier for the overall height of significance bracket labels.
+#' @param ylim Numeric vector of length 2. Custom y-axis limits (e.g., \code{c(0, 1)}). If NULL, calculated automatically.
+#' @param ylim.adjust Numeric. Multiplier applied to the maximum y-position when auto-calculating y-axis limits.
+#' @param return.stat Logical. If TRUE, returns the pairwise test results data frame instead of the plot.
+#' @param ... Additional arguments passed to \code{ggpubr::stat_pvalue_manual}.
+#'
+#' @return A ggplot object with boxplots. If \code{return.stat = TRUE}, returns a data frame of pairwise test results.
+#'
+#' @examples
 #' cellt <- c('Naive CD4 T', 'Memory CD4 T','CD8 T','NK')
 #' pbmc$sample <- c(rep('SampleA',1000), rep('SampleB',1000), rep('SampleC',638))
 #' subs <- subset(pbmc, Annotation %in% cellt)
 #' geneset <- c('CCR7','TCF7','SELL')
 #' boxplot_score_facetgene(subs, features = geneset)
-#' 
+#'
 #' @export
-boxplot_score_facetgroup <- function (object, assay = "RNA", features, 
-                                     group.by = NULL, select.group = NULL, 
-                                     sample.group = NULL,
-                                     color.use = NULL, 
-                                     test.use = c("none", "t", "wilcox"), 
-                                     adjust.method = c("holm", "hochberg",
-                                                       "hommel", "bonferroni",
-                                                       "BH", "BY", "fdr",
-                                                       "none"), 
-                                     plabel = c("p.adj.signif", "p.adj", "p"),
-                                     ref.group = NULL,
-                                     remove.bracket = F,
-                                     adjust_p_text_gap = 1, 
-                                     adjust_p_text_height = 1, 
-                                     ylim = NULL, ylim.adjust = 1.1,
-                                     return.stat = F,...) {
+boxplot_score_facetgroup <- function (object, assay = "RNA", features,
+                                      group.by = NULL, select.group = NULL,
+                                      sample.group = NULL,
+                                      color.use = NULL,
+                                      test.use = c("none", "t", "wilcox"),
+                                      adjust.method = c("holm", "hochberg",
+                                                        "hommel", "bonferroni",
+                                                        "BH", "BY", "fdr",
+                                                        "none"),
+                                      plabel = c("p.adj.signif", "p.adj", "p"),
+                                      ref.group = NULL,
+                                      remove.bracket = F,
+                                      adjust_p_text_gap = 1,
+                                      adjust_p_text_height = 1,
+                                      ylim = NULL, ylim.adjust = 1.1,
+                                      return.stat = F,...) {
   test.use <- match.arg(arg = test.use, choices = c("none", "t", "wilcox"))
   adjust.method <- match.arg(arg = adjust.method, choices = c("holm", "hochberg",
                                                               "hommel", "bonferroni",
@@ -1100,12 +1293,19 @@ boxplot_score_facetgroup <- function (object, assay = "RNA", features,
 
 
 
-#' Calculate gene score
-#' 
-#' @return Data frame
-#' 
+#' Calculate gene scores for two gene signatures and return a merged data frame.
+#'
+#' For each signature in \code{genesetlist}, the function calculates the mean expression per cell,
+#' adds cell type and barcode annotations, and then joins the two signature data frames by cell type and barcode.
+#'
+#' @param object A Seurat object.
+#' @param genesetlist A named list of two character vectors, each containing gene names for a signature (e.g., list(M1 = c(...), M2 = c(...))).
+#' @param cellpos A logical vector indicating which cells to include in the analysis.
+#'
+#' @return A data frame containing per-cell expression and average expression for each gene signature, merged by cell type and barcode. Columns include: SignatureName_Expression, Celltypes, Barcodes, SignatureName_mean_exp.
+#'
 #' @export
-data_score <- function (object, genesetlist, cellpos) 
+data_score <- function (object, genesetlist, cellpos)
 {
   datalist <- list()
   for (st in names(genesetlist)) {

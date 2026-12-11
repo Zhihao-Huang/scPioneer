@@ -2,10 +2,18 @@
 % Please edit documentation in R/plot_pathway_result.R
 \name{GObarplot}
 \alias{GObarplot}
-\title{bar plot for GO enrichemnt of single group.}
+\title{Bar plot of GO enrichment results.}
 \usage{
 GObarplot(data)
 }
+\arguments{
+\item{data}{A data.frame of GO enrichment results, typically the output of
+\code{clusterGO()} or \code{clusterKEGG()}. Must contain columns
+\code{ID}, \code{Description} and \code{p.adjust}.}
+}
+\value{
+A \code{ggplot} object.
+}
 \description{
-bar plot for GO enrichemnt of single group.
+Creates a ggplot bar chart from a GO enrichment result table.
 }

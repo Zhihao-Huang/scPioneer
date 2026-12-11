@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_dot.R
 \name{inter_dotplot}
 \alias{inter_dotplot}
-\title{Merging two dotplots by gene-gene interaction lines.}
+\title{Merged dotplot of ligand and receptor gene expression with interaction lines}
 \usage{
 inter_dotplot(
   nordata,
@@ -59,63 +59,193 @@ inter_dotplot(
 )
 }
 \arguments{
-\item{nordata}{A normalize matrix of gene expression.}
+\item{nordata}{A normalized matrix of gene expression (genes x cells), typically from
+\code{Seurat::GetAssayData(object, slot = "data")}.}
 
-\item{ident}{A named vector/factor. The identity of cells. Could be Idents(object).}
+\item{ident}{A named vector or factor specifying cell type identities for each cell.
+Names must match the column names of \code{nordata}. Could be from
+\code{Seurat::Idents(object)}.}
 
-\item{interdf}{A dataframe including 4 columns: ligandcell,receptorcell,ligandgene and receptorgene.}
+\item{interdf}{A data frame containing ligand-receptor interaction information with
+columns specified by \code{ligandcell}, \code{receptorcell}, \code{ligandgene},
+\code{receptorgene}, and typically \code{pvalue} for significance filtering.}
 
-\item{ligandcell}{Column name of interdf.}
+\item{complex_input_path}{Character, path to a file containing multi-subunit complex
+information for adding complex gene names to the expression matrix. Passed to
+\code{\link[biospiper]{add_complex_to_matrix}}. Default is \code{NULL}.}
 
-\item{receptorcell}{Column name of interdf.}
+\item{add.complex.gene.names}{Logical, whether to add multi-subunit complex gene names
+to the expression matrix. Default is \code{FALSE}.}
 
-\item{ligandgene}{Column name of interdf.}
+\item{highlight}{Character, highlighting mode. One of \code{"no"} (no highlighting,
+default), \code{"multicolor"} (each significant gene gets a unique color), or
+\code{"singlecolor"} (all significant pairs highlighted with a single color).}
 
-\item{receptorgene}{Column name of interdf.}
+\item{multicolor.line}{A character vector of colors for multicolor highlighting mode.
+If \code{NULL} (default), colors are generated automatically via
+\code{\link{scPalette2}}.}
 
-\item{cell.order.li}{Cell order of ligand cells.}
+\item{singlecolor.line.li}{Character, the highlight color for ligand-side significant
+pairs when \code{highlight = "singlecolor"}. Default is \code{"red"}.}
 
-\item{cell.order.re}{Cell order of receptor cells.}
+\item{singlecolor.line.re}{Character, the highlight color for receptor-side significant
+pairs when \code{highlight = "singlecolor"}. Default is \code{"red"}.}
 
-\item{gene.order.li}{Gene order of ligand genes.}
+\item{noSig.circle.color}{Character, fill color for non-significant circles.
+Default is \code{"white"}.}
 
-\item{gene.order.re}{Gene order of receptor genes.}
+\item{color.use}{A character vector of colors for the expression value gradient fill.
+Default is \code{c("grey", "#111111", "black")}.}
 
-\item{na.as}{Replace NA as numeric if NA exists.}
+\item{p_thresh}{Numeric, p-value threshold for determining significance. Interactions
+with p-value below this threshold are highlighted. Default is 0.01.}
 
-\item{width}{The relative widths to arrange 3 ggplot objects: heatmap + links + heatmap.}
+\item{ligandcell}{Character, column name in \code{interdf} specifying ligand cell
+types. Default is \code{"ligand"}.}
 
-\item{do.scale}{Scale gene expression to range of 0-1.}
+\item{receptorcell}{Character, column name in \code{interdf} specifying receptor cell
+types. Default is \code{"receptor"}.}
+
+\item{ligandgene}{Character, column name in \code{interdf} specifying ligand gene
+names. Default is \code{"ligandgene"}.}
+
+\item{receptorgene}{Character, column name in \code{interdf} specifying receptor gene
+names. Default is \code{"receptorgene"}.}
+
+\item{cell.order.li}{Character vector, display order of ligand cell types on the
+left heatmap. If \code{NULL}, the order in the data is used.}
+
+\item{cell.order.re}{Character vector, display order of receptor cell types on the
+right heatmap. If \code{NULL}, the order in the data is used.}
+
+\item{gene.order.li}{Character vector, display order of ligand genes on the left
+heatmap. If \code{NULL}, the order in the data is used.}
+
+\item{gene.order.re}{Character vector, display order of receptor genes on the right
+heatmap. If \code{NULL}, the order in the data is used.}
+
+\item{circle.size.as}{Character, controls what the circle size represents in the
+dotplots. Either \code{"expression percent"} (default, percentage of expressing cells)
+or \code{"expressed cell number"} (absolute count of expressing cells).}
+
+\item{na.as}{Numeric, replacement value for NA entries in the expression matrix.
+Default is 0.05.}
+
+\item{scale.min}{Numeric, minimum value for expression scaling. Values below this are
+set to \code{scale.min}. If \code{NA} (default), no minimum scaling is applied.}
+
+\item{scale.max}{Numeric, maximum value for expression scaling. Values above this are
+set to \code{scale.max}. If \code{NA} (default), no maximum scaling is applied.}
+
+\item{do.scale.circle.size}{Logical, whether to automatically scale circle sizes via
+\code{scale_size_continuous}. Default is \code{TRUE}.}
+
+\item{coord_flip}{Logical, whether to flip coordinates. Default is \code{FALSE}.}
+
+\item{line.size}{Numeric, width of the highlight segments drawn from cell types to
+genes for significant pairs. Default is 0.5.}
+
+\item{text.x.angle}{Numeric, rotation angle (in degrees) for x-axis text labels.
+Default is 45.}
+
+\item{x.vjust}{Numeric, vertical justification of x-axis text labels. Default is 0.}
+
+\item{x.hjust}{Numeric, horizontal justification of x-axis text labels. Default is 0.}
+
+\item{text.y.angle}{Numeric, rotation angle (in degrees) for y-axis text labels.
+Default is 0.}
+
+\item{y.vjust}{Numeric, vertical justification of y-axis text labels. Default is 0.5.}
+
+\item{y.hjust}{Numeric, horizontal justification of y-axis text labels. Default is 0.5.}
+
+\item{text.size}{Numeric, base font size for axis tick labels. Default is 8.}
+
+\item{text.y.size}{Numeric, font size for y-axis tick labels. Default is 8.}
+
+\item{text.x.size}{Numeric, font size for x-axis tick labels. Default is 10.}
+
+\item{legend.title.size}{Numeric, font size for legend title text. Default is 10.}
+
+\item{x_position.li}{Character, position of the x-axis labels on the ligand (left)
+heatmap. Either \code{"top"} (default) or \code{"bottom"}.}
+
+\item{x_position.re}{Character, position of the x-axis labels on the receptor (right)
+heatmap. Either \code{"top"} (default) or \code{"bottom"}.}
+
+\item{legend.text.size}{Numeric, font size for legend item text. Default is 8.}
+
+\item{legend.key.size}{Numeric, size of legend keys (in lines). Default is 1.}
+
+\item{legend.box.li}{Character, arrangement of legends for the ligand heatmap.
+Either \code{"horizontal"} (default) or \code{"vertical"}.}
+
+\item{legend.box.re}{Character, arrangement of legends for the receptor heatmap.
+Either \code{"vertical"} (default) or \code{"horizontal"}.}
+
+\item{legend.title.li}{Character, title for the color gradient legend on the ligand
+heatmap. Default is \code{"Ligand\\nExpression"}.}
+
+\item{legend.title.re}{Character, title for the color gradient legend on the receptor
+heatmap. Default is \code{"Receptor\\nExpression"}.}
+
+\item{legend.position.li}{Character, position of the legend on the ligand heatmap.
+Default is \code{"bottom"}.}
+
+\item{legend.position.re}{Character, position of the legend on the receptor heatmap.
+Default is \code{"right"}.}
+
+\item{width}{A numeric vector of three values specifying the relative widths of the
+three panels: ligand heatmap, interaction lines, and receptor heatmap.
+Default is \code{c(4, 1, 4)}.}
+
+\item{plot.margin.li}{A \code{\link[grid]{unit}} object specifying margins for the
+ligand heatmap. Default is \code{unit(c(0.1, 0.1, 0.1, 0.1), "cm")}.}
+
+\item{plot.margin.re}{A \code{\link[grid]{unit}} object specifying margins for the
+receptor heatmap. Default is \code{unit(c(0.1, 0.1, 0.1, 0.1), "cm")}.}
+
+\item{...}{Additional arguments passed to \code{\link{dotplot_multicolor}} for
+customizing both the ligand and receptor heatmaps.}
 }
 \value{
-ggplot object.
+A \code{patchwork} assembled ggplot object combining the ligand expression
+  heatmap, interaction lines, and receptor expression heatmap.
 }
 \description{
-Merging two dotplots by gene-gene interaction lines.
+Creates a merged visualization combining two \code{\link{dotplot_multicolor}} plots
+(ligand expression on the left, receptor expression on the right) connected by
+interaction lines in a middle panel. The left panel shows ligand gene expression
+in ligand cells, the right panel shows receptor gene expression in receptor cells,
+and the middle panel draws lines connecting significant ligand-receptor gene pairs.
+The three panels are assembled using \code{patchwork}.
 }
 \examples{
 library(reshape2)
 library(ggplot2)
 library(dplyr)
 ov_PT <- subset(biospiper::ov_obj, Group_abb == 'PT')
-datalist_PT <- RunCellphoneDB(object = ov_PT,annotation = 'celltype',outdir = './test/PT')
-#file_mean <- read.table(file='./test/PT/means.txt', header=T, sep='\t', check.names=F, as.is=T,stringsAsFactors = F)
-#file_pval <- read.table(file='./test/PT/pvalues.txt', header=T, sep='\t', check.names=F, as.is=T,stringsAsFactors = F)
-#datalist_PT <- list(mean = file_mean, pval = file_pval)
-df_PT <- interaction_data(datalist_PT$mean, datalist_PT$pval,cellchat.evidence = T)
-chemo_li <- c(rownames(ov_PT)[grepl('^CCL',rownames(ov_PT))], rownames(ov_PT)[grepl('^CXCL',rownames(ov_PT))],'XCL1','XCL2','CX3CL1')
+datalist_PT <- RunCellphoneDB(object = ov_PT, annotation = 'celltype', outdir = './test/PT')
+df_PT <- interaction_data(datalist_PT$mean, datalist_PT$pval, cellchat.evidence = TRUE)
+chemo_li <- c(
+  rownames(ov_PT)[grepl('^CCL', rownames(ov_PT))],
+  rownames(ov_PT)[grepl('^CXCL', rownames(ov_PT))],
+  'XCL1', 'XCL2', 'CX3CL1'
+)
 df_PT <- df_PT[df_PT$ligandgene \%in\% chemo_li, ]
-df_PT <- df_PT[, c('ligand','receptor','ligandgene','receptorgene','pvalue')]
-heatmapcolor <- c('#4493c2','white','#f5b08f','#b93032','#b93032','#b93032','#b93032')
+df_PT <- df_PT[, c('ligand', 'receptor', 'ligandgene', 'receptorgene', 'pvalue')]
+heatmapcolor <- c('#4493c2', 'white', '#f5b08f', '#b93032',
+                  '#b93032', '#b93032', '#b93032')
 color.use <- grDevices::colorRampPalette(heatmapcolor)(10)
-#No highlight
+# No highlight
 p <- inter_dotplot(ov_PT@assays$RNA@data, Seurat::Idents(ov_PT), df_PT,
-highlight= 'no', width = c(6,1,5), legend.box.li = 'vertical', color.use = color.use)
-#highlight by single color
+  highlight = 'no', width = c(6, 1, 5), legend.box.li = 'vertical',
+  color.use = color.use)
+# Single color highlight
 p <- inter_dotplot(ov_PT@assays$RNA@data, Seurat::Idents(ov_PT), df_PT,
-highlight= 'singlecolor', width = c(6,1,5), legend.box.li = 'vertical')
-#highlight by multicolor
+  highlight = 'singlecolor', width = c(6, 1, 5), legend.box.li = 'vertical')
+# Multicolor highlight
 p <- inter_dotplot(ov_PT@assays$RNA@data, Seurat::Idents(ov_PT), df_PT,
-highlight= 'multicolor', width = c(6,1,5), legend.box.li = 'vertical'))
+  highlight = 'multicolor', width = c(6, 1, 5), legend.box.li = 'vertical')
 
 }

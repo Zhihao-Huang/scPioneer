@@ -1,11 +1,23 @@
 #' DEG using scMAGeCK
-#' 
-#' @param module RRA: test the association with a known marker using scMAGeCK-RRA; LR module for large-scale association test.
-#' @param GENE_FRAC A paramter for filtering low expressed genes. By default, only genes that have expressions in at least that fractions of cells (in raw count table) are kept. If raw count table is not found, will look into scaled expression, and only keep genes whose expression is greater than zero in at least that fraction of cells. Default: 0.01 description
+#'
+#' @param object A Seurat object with GDO and scripr assays.
+#' @param assay_gdo Character, name of the assay containing gRNA guide information (default "GDO").
+#' @param assay_scripr Character, name of the assay containing scripr threshold information (default "scripr_thred").
+#' @param covariates Character vector of column names in meta.data for confounding effect correction.
+#' @param BARCODE Character, file path for writing barcode information (default "/media/london_B/huangzh/project/benchmark_perturb/TEMP/BARCODE_10x.txt").
+#' @param module Character, analysis module: "RRA" for targeted marker association test or "LR" for large-scale association test.
+#' @param NEGCTRL Character, prefix or name of negative control gRNAs (default "non-targeting").
+#' @param target_gene Character, target gene name for RRA module (default "CD52").
+#' @param label Character, label prefix for output files (default "LR_result").
+#' @param PERMUTATION Integer, number of permutations for LR module (default 100).
+#' @param GENE_FRAC Numeric, fraction threshold for filtering lowly expressed genes (default 0.4).
+#'
+#' @return Results from scMAGeCK analysis. For RRA module, returns results from \code{scmageck_rra}; for LR module, returns results from \code{scmageck_lr}.
+#'
 #' @examples
 #' hmoi <- readRDS('../data/obj_pct01_logfc01.rds')
 #' result <- DEG_scMAGeCK(hmoi, covariates = 'Sample')
-#' 
+#'
 #' @export
 DEG_scMAGeCK <- function(object, assay_gdo = 'GDO',assay_scripr = 'scripr_thred', 
                          covariates = NULL,

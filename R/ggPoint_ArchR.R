@@ -46,6 +46,8 @@
 #' @param rastr A boolean value that indicates whether the plot should be rasterized using `ggrastr`. This does not rasterize
 #' lines and labels, just the internal portions of the plot.
 #' @param dpi The resolution in dots per inch to use for the plot.
+#'
+#' @return A ggplot object.
 #' @export
 ggPoint2 <- function(
     x = NULL, 
@@ -346,6 +348,8 @@ ggPoint2 <- function(
 #' @param axisTickCm The length in centimeters to be used for the axis ticks.
 #' @param xText90 A boolean value indicating whether the x-axis text should be rotated 90 degrees counterclockwise.
 #' @param yText90 A boolean value indicating whether the y-axis text should be rotated 90 degrees counterclockwise.
+#'
+#' @return A ggplot2 theme object.
 #' @export
 theme_ArchR2 <- function(
     color = "black",

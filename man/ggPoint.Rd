@@ -123,6 +123,16 @@ lines and labels, just the internal portions of the plot.}
 
 \item{dpi}{The resolution in dots per inch to use for the plot.}
 }
+\value{
+A ggplot object.
+}
 \description{
 This function is a wrapper around ggplot geom_point to allow for a more intuitive plotting of ArchR data.
+}
+\examples{
+
+x <- rnorm(50)
+y <- x + rnorm(50, 0, 0.5)
+ggPoint(x, y)
+
 }

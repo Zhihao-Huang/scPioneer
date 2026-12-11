@@ -1,15 +1,23 @@
 #' Pairwise DEG using SCDE
-#' 
-#' @param batchname Colname including covariate in meta.data.
-#' @param groupname Colname including two groups for DEG analysis, e.g. SNP and WT labels.
-#' @param min.lib.size Minimum number of genes detected in a cell. Cells with fewer genes will be removed (default: 1e3)
-#' @param min.reads Minimum number of reads per gene. Genes with fewer reads will be removed (default: 1)
-#' @param min.detected Minimum number of cells a gene must be seen in. Genes not seen in a sufficient number of cells will be removed (default: 1)
-#' @param length.out number of points (resolution) of the expression magnitude grid (default: 400). Note: larger numbers will linearly increase memory/CPU demands.
-#' @param n.randomizations number of bootstrap randomizations to be performed.
-#' @param ... Parameter to GetAssayData.
-#' 
+#'
+#' @param object A Seurat object.
+#' @param groupname Column name in meta.data containing two groups for DEG analysis.
+#' @param ident.1 One cluster/group in groupname.
+#' @param ident.2 Another cluster/group in groupname (default NULL).
+#' @param batchname Character vector of column names in meta.data to include as batch/covariate effects (default NULL).
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).
+#' @param logfc.threshold Minimum absolute log2 fold-change value for filtering (default 0).
+#' @param adjust.method Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none".
+#' @param length.out Integer, number of points (resolution) of the expression magnitude grid (default 400).
+#' @param n.randomizations Integer, number of bootstrap randomizations to be performed (default 100).
+#' @param n.cores Integer, number of cores for parallel processing (default 1).
+#' @param verbose Integer, verbosity level (0 = silent, 1 = verbose). Passed to SCDE functions (default 1).
+#' @param ... Parameters passed to \code{GetAssayData}.
+#'
+#' @return A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
+#'
 #' @references https://hms-dbmi.github.io/scde/index.html; https://hms-dbmi.github.io/scw/differential-expression.html
+#'
 #' @examples
 #' pbmc <- readRDS('../data/pbmc_v4.rds')
 #' pbmc <- subset(pbmc, Annotation %in% c('B','NK'))
@@ -17,7 +25,7 @@
 #' # includes random effects
 #' pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 #' DEG <- DEG_SCDE(pbmc, groupname = 'Annotation', ident.1 = 'B', ident.2 = 'NK', batchname  = 'batch', verbose = 0)
-#' 
+#'
 #' @export
 DEG_SCDE <- function(object, groupname, ident.1, ident.2 = NULL, batchname = NULL,
                      min.pct = 0.2, logfc.threshold = 0,

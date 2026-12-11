@@ -355,14 +355,15 @@ sigmoid <- function(x) {
 #' @param x x axis of the curve.
 #' @param y y axis of the curve.
 #' @param area.frac Fraction of area under the curve to find
-#' @param ... other parameters in function trendline.
 #' the intersection point on the curve.
+#' @param model Model used for trendline fitting. Default is 'line3P'.
+#' @param ... other parameters in function trendline.
 #'
 #' @return The upper and lower cutoff values
 #' @export
 get_cutoff <- function(x,y,area.frac,model='line3P',...){
   ggtrendline::ggtrendline(x, y, model= model, linecolor
-                           = 'red', CI.color = NA, xlab='PC', ylab='SD',...)
+                            = 'red', CI.color = NA, xlab='PC', ylab='SD',...)
   tr <- ggtrendline::trendline_sum(x, y, model = model, summary = FALSE)
   a <- tr$parameter$a
   b <- tr$parameter$b
@@ -411,7 +412,16 @@ prob_zero_fun <- function (mu, phi) {
   phi_1 = 1 / phi
   return((phi_1 / (mu + phi_1)) ** phi_1)
 }
-#' get phi parameter of negative binomial model
+#' Estimate the phi parameter of a negative binomial model for a given cell type.
+#'
+#' Uses scipy's curve_fit to fit the variance-mean relationship
+#' Var = mean + phi * mean^2 for a given cell type.
+#'
+#' @param object A Seurat object.
+#' @param active.assay Assay to use for modeling.
+#' @param celltype The cell cluster name to estimate phi for.
+#'
+#' @return The estimated phi parameter.
 #' @examples
 #' get_phi(pbmc, 'RNA', 'Naive CD4 T')
 #' @export
@@ -425,9 +435,17 @@ get_phi <- function(object, active.assay, celltype) {
   phi <- scipy$optimize$curve_fit(fn,Mean,Var)
   return(phi[[1]])
 }
-#' get zero-fraction cut off value from negative binomial model.
+#' Get zero-fraction cutoff value from negative binomial model.
+#'
 #' Cluster with large phi is supposed to contain multi-cell types,
 #' and cell marker genes have high zero fraction.
+#'
+#' @param object A Seurat object.
+#' @param active.assay Assay to use for modeling.
+#' @param celltype The cell cluster name.
+#' @param initial.zero.frac Initial zero fraction threshold.
+#'
+#' @return A numeric cutoff value.
 #' @examples
 #' get_cutoff_NB(pbmc, 'RNA', 'CD8 T',0.3)
 #' @export
@@ -444,9 +462,15 @@ get_cutoff_NB <- function(object, active.assay, celltype, initial.zero.frac) {
   drop.cut <- initial.zero.frac * (log10(10) - log10(phi))/ scalel * 2
   return(as.numeric(drop.cut))
 }
-#' gene list for each cluster
-#' @examples
+#' Generate a gene list for each cluster based on dropout rate.
 #'
+#' @param object A Seurat object.
+#' @param active.assay Assay to use.
+#' @param celltype The cell cluster name.
+#' @param min.pct Minimum fraction of cells expressing a gene. Default is 0.3.
+#'   If set to 'auto', the cutoff is estimated using the negative binomial model.
+#'
+#' @return A character vector of gene names.
 #' @export
 get_genelist <- function(object, active.assay, celltype, min.pct = 0.3) {
   data <- object@assays[[active.assay]]@data[,Idents(object) == celltype]
@@ -533,6 +557,8 @@ get_HKcutoff <- function(object, active.assay, celltype, HKgenes, min.pct) {
 #' (dropOutRate x Expression).
 #' @param HK.model.drop2 Another available method for cadidate genes selection.
 #' The median value of the DropOutRate of house keep genes as cutoff value.
+#' @param return.genelist Logical. If TRUE, return the gene list for each cluster
+#' instead of performing enrichment analysis.
 #' @param use.definite.markers Use strong marker to identify cell types. Default is F.
 #' @param reduction Select the reduction method.
 #' @param plot.result Plot predicted cell type and marker genes in GO terms.
@@ -844,10 +870,17 @@ angrycell <- function(object, select.db = c('db_self'),
 }
 
 ################## Annotation
-#' Annotate raw clusters by max expression, and return an object with annotation Idents
-#' 
+#' Annotate raw clusters by max expression, and return an object with annotation Idents.
+#'
+#' @param object A Seurat object.
+#' @param markerdf A data frame with columns 'celltypes' and 'markers' defining
+#'   the marker genes for each cell type.
+#' @param group.by Meta data column name defining the raw clusters. Default is 'seurat_cluster'.
+#'
+#' @return A Seurat object with Idents set to the predicted cell type annotations.
+#'
 #' @examples
-#' markerdf <- data.frame(celltypes = c('T','T','NK','NK','Mono', 'Mono','DC','DC','B','B','Platelet'), 
+#' markerdf <- data.frame(celltypes = c('T','T','NK','NK','Mono', 'Mono','DC','DC','B','B','Platelet'),
 #' markers = c('CD3D','CD3E','NCAM1','NKG7','CD14','FCGR3A','CST3','CD1C','CD79A','MS4A1','PPBP'))
 #' colnames(markerdf)
 #' #[1] "celltypes" "markers"
@@ -888,8 +921,25 @@ anno_top_gene <- function(object, markerdf, group.by = 'seurat_cluster'
   return(object)
 }
 
-#' Annotate Celltypes by SingleR
-#' 
+#' Annotate Celltypes by SingleR.
+#'
+#' @param object A Seurat object.
+#' @param species Species of the data, e.g. 'Human' or 'Mouse'.
+#' @param assay Assay to use. Default is 'RNA'.
+#' @param raw_cluster Optional. Meta data column name for raw clusters.
+#'   If provided, annotation is performed at the cluster level.
+#' @param ensembl_version Ensembl version for ortholog mapping. Default is 98.
+#' @param label_colname Column name in meta data for cell-level labels.
+#'   Default is 'SingleR_label_cell'.
+#' @param label_raw_cluster_colname Column name in meta data for cluster-level labels.
+#'   Default is 'SingleR_label_raw_cluster'.
+#' @param ref Reference dataset for SingleR. If NULL, uses a merged
+#'   HPCA and BlueprintEncode reference.
+#' @param ref.label Label type to use from reference.
+#'   Options are "label.main", "label.fine", "label.ont".
+#'
+#' @return A Seurat object with SingleR annotations set as Idents.
+#'
 #' @examples
 #' pbmc <- anno_SingleR(pbmc, species = 'Human') # based on individual cells
 #' pbmc <- anno_SingleR(pbmc, species = 'Human', raw_cluster = 'seurat_clusters') # based on seurat clusters
@@ -950,11 +1000,28 @@ anno_SingleR <- function(object, species, assay = 'RNA', raw_cluster = NULL,
   return(object)
 }
 
-#' Annotate Celltypes by AUCell
-#' 
+#' Annotate Celltypes by AUCell.
+#'
+#' @param object A Seurat object.
+#' @param species Species of the data, e.g. 'Human' or 'Mouse'.
+#' @param assay Assay to use. Default is 'RNA'.
+#' @param raw_cluster Optional. Meta data column name for raw clusters.
+#'   If provided, annotation is performed at the cluster level.
+#' @param ensembl_version Ensembl version for ortholog mapping. Default is 98.
+#' @param label_colname Column name in meta data for cell-level labels.
+#'   Default is 'AUCell_label_cell'.
+#' @param label_raw_cluster_colname Column name in meta data for cluster-level labels.
+#'   Default is 'AUCell_label_raw_cluster'.
+#' @param scsig Optional. Gene sets for AUCell. If NULL, downloads from MSigDB.
+#' @param scsig.subset Subset of scsig gene sets to use.
+#'   Options include 'Bone_Marrow', 'Liver', 'Cord_Blood', etc.
+#' @param nCores Number of cores for parallel processing. Default is 4.
+#'
+#' @return A Seurat object with AUCell annotations set as Idents.
+#'
 #' @examples
 #' pbmc <- anno_AUCell(pbmc, species = 'Human', scsig.subset = 'Bone_Marrow') # based on individual cells
-#' pbmc <- anno_AUCell(pbmc, species = 'Human', , scsig.subset = 'Bone_Marrow', raw_cluster = 'seurat_clusters') # based on seurat clusters
+#' pbmc <- anno_AUCell(pbmc, species = 'Human', scsig.subset = 'Bone_Marrow', raw_cluster = 'seurat_clusters') # based on seurat clusters
 #' @export
 anno_AUCell <- function(object, species, assay = 'RNA', raw_cluster = NULL, 
                         ensembl_version = 98,
@@ -962,14 +1029,14 @@ anno_AUCell <- function(object, species, assay = 'RNA', raw_cluster = NULL,
                         label_raw_cluster_colname = 'AUCell_label_raw_cluster',
                         scsig = NULL, 
                         scsig.subset = c('_','Cord_Blood','Esophagus','Stomach',
-                                         'Small_Intestine','Large_Intestine','PFC','Embryonic',
-                                         'Midbrain','Bone_Marrow','Liver','Fetal_Kidney','Adult_Kidney','Pancreas'),
+                        'Small_Intestine','Large_Intestine','PFC','Embryonic',
+                        'Midbrain','Bone_Marrow','Liver','Fetal_Kidney','Adult_Kidney','Pancreas'),
                         nCores = 4,
                         ...) {
   if (is.null(scsig)) {
     bfc <- BiocFileCache::BiocFileCache(ask=FALSE)
     scsig.path <- BiocFileCache::bfcrpath(bfc, file.path("http://software.broadinstitute.org",
-                                                         "gsea/msigdb/supplemental/scsig.all.v1.0.symbols.gmt"))
+                                          "gsea/msigdb/supplemental/scsig.all.v1.0.symbols.gmt"))
     scsig <- GSEABase::getGmt(scsig.path)
   }
   counts <- GetAssayData(object, assay = assay, layer = 'counts')
@@ -990,8 +1057,8 @@ anno_AUCell <- function(object, species, assay = 'RNA', raw_cluster = NULL,
     rownames(counts) <- enslist$HGNC_symbol
   }
   rankings <- AUCell::AUCell_buildRankings(counts, nCores = nCores, plotStats=FALSE)
-  
-  # Restricting to the subset of scsig gene sets:
+
+    # Restricting to the subset of scsig gene sets:
   scsig <- scsig[grep(scsig.subset, names(scsig))]
   
   # Applying MsigDB to the Muraro dataset, because it's human:
@@ -1016,7 +1083,18 @@ anno_AUCell <- function(object, species, assay = 'RNA', raw_cluster = NULL,
 }
 
 #' Annotate celltypes by ChatGPT.
-#' 
+#'
+#' @param deg A data frame from FindAllMarkers containing DEGs per cluster.
+#' @param genelist Alternative to deg. A named list of gene vectors per cluster.
+#' @param tissuename Optional tissue name for context in the prompt.
+#' @param base_url Base URL for the OpenAI API.
+#'   Default is "http://chatapi.littlewheat.com/v1".
+#' @param api_key API key for the OpenAI service.
+#' @param model Model name to use. Default is "gpt-3.5-turbo".
+#' @param seed Random seed for reproducibility. Default is 123.
+#'
+#' @return A data frame with columns Orig_Idents and Celltype_predicted.
+#'
 #' @examples
 #' Idents(pbmc) <- pbmc$seurat_clusters
 #' markers <- FindAllMarkers(pbmc, logfc.threshold = 0.5, test.use = 'MAST', only.pos = T)
@@ -1067,7 +1145,29 @@ anno_openai <- function(deg = NULL, genelist = NULL, tissuename = NULL,
 }
 
 #' Annotate cell types using an AI wrapper embedded in the ellmer R package.
-#' 
+#'
+#' @param deg A data frame from FindAllMarkers containing DEGs per cluster.
+#' @param genelist Alternative to deg. A named list of gene vectors per cluster.
+#' @param tissuename Optional tissue name for context in the prompt.
+#' @param base_url Base URL for the API.
+#'   Default is "http://chatapi.littlewheat.com/v1".
+#' @param api_key API key for the service.
+#' @param model Model name to use. Default is "gpt-3.5-turbo".
+#' @param llm_function LLM backend to use. Options are 'openai', 'deepseek', 'ollama'.
+#' @param ollama_model Ollama model name. Default is 'llama3.2'.
+#' @param prompts Optional list of prompt strings. If NULL, uses default prompts.
+#' @param prompts.add Additional prompts to append to the default prompts.
+#' @param rm_str Character string(s) to remove from the LLM response.
+#'   Default is c('\\\\*').
+#' @param sep Separator(s) used to split raw cluster names from predictions.
+#'   Default is c('\\\\: ', '- ', '\\\\* ', '\\\\. ').
+#' @param as.order Logical. If TRUE, use the order of genelist names as raw cluster IDs.
+#' @param return.prompt Logical. If TRUE, return the prompt instead of sending it to the LLM.
+#' @param return.answer Logical. If TRUE, return the raw answer from the LLM.
+#' @param seed Random seed for reproducibility. Default is 1234.
+#'
+#' @return A data frame with columns Orig_Idents and Celltype_predicted.
+#'
 #' @examples
 #' Idents(pbmc) <- pbmc$seurat_clusters
 #' markers <- FindAllMarkers(pbmc, logfc.threshold = 0.5, test.use = 'MAST', only.pos = T)
@@ -1081,8 +1181,6 @@ anno_ellmer <- function(deg = NULL, genelist = NULL, tissuename = NULL,
                         api_key = 'sk-HgtySiUAhSLiZTlDRhNE7aEbERJOuSumUveDxYfAUy8YvDfM',
                         model = "gpt-3.5-turbo", 
                         llm_function = c('openai','deepseek','ollama'),
-                        #echo = c("none", "text", "all"),
-                        echo = NULL,
                         ollama_model = 'llama3.2',
                         prompts = NULL,
                         prompts.add = NULL,
@@ -1090,9 +1188,9 @@ anno_ellmer <- function(deg = NULL, genelist = NULL, tissuename = NULL,
                         sep = c('\\: ','- ','\\* ','\\. '),
                         as.order = F,
                         return.prompt = F,
-                        return.answer = F) {
+                        return.answer = F,
+                        seed = 1234) {
   llm_function <- match.arg(NULL, choices = llm_function)
-  #echo = match.arg(NULL, choices = echo)
   if (!is.null(deg)) {
     if (is.numeric(deg$cluster)) deg$cluster <- paste0('raw_cluster__',deg$cluster)
     all.cluster <- unique(deg$cluster)
@@ -1106,50 +1204,56 @@ anno_ellmer <- function(deg = NULL, genelist = NULL, tissuename = NULL,
   if (is.null(names(genelist))) names(genelist) <- paste0('raw_cluster__',length(genelist))
   input <- lapply(names(genelist), function(x) paste0(x, ':', paste(genelist[[x]], collapse = ','),'. '))
   if (is.null(prompts)) prompts <- c(list(paste0("Identify cell types of ", 
-                                                 tissuename, " cells using the following markers separately for each row."),
-                                          " Only provide one cell type name.",
-                                          'Do not interpret.',
-                                          " Some can be a mixture of multiple cell types."))
+                           tissuename, " cells using the following markers separately for each row."),
+                    " Only provide one cell type name.",
+                    'Do not interpret.',
+                    " Some can be a mixture of multiple cell types."))
   content = paste(c(prompts, prompts.add, input), collapse = "\n")
   if (return.prompt) return(content)
   if (llm_function == 'openai') {
     chat <- ellmer::chat_openai(
       system_prompt = NULL,
+      turns = NULL,
       base_url = base_url,
       api_key = api_key,
       model = model,
+      seed = seed,
       api_args = list(),
-      echo = echo
-    )
+      echo = c("none", "text", "all")
+      )
     text <- chat$chat(content)
   }
   if (llm_function == 'deepseek') {
-    chat <- ellmer::chat_deepseek(
+    chat <- ellmer::chat_openai(
       system_prompt = NULL,
+      turns = NULL,
       base_url = base_url,
       api_key = api_key,
       model = model,
+      seed = seed,
       api_args = list(),
-      echo = echo
+      echo = c("none", "text", "all")
     )
     text <- chat$chat(content)
   }
   if (llm_function == 'ollama') {
-    chat <- ellmer::chat_ollama(
-      system_prompt = NULL,
-      base_url = "http://localhost:11434",
-      model = ollama_model,
-      api_args = list(),
-      echo = echo
-    )
-    # content <- paste0("Identify cell types of ", 
-    #                   tissuename, " cells using the following markers separately for each row.",
-    # " Only provide one cell type name. Do not interpret.",
-    # " Some can be a mixture of multiple cell types.")
-    # for (i in input) {
-    #   text <- chat$chat(paste0(content))
-    # }
-    text <- chat$chat(content)
+      chat <- ellmer::chat_ollama(
+        system_prompt = NULL,
+        turns = NULL,
+        base_url = "http://localhost:11434",
+        model = ollama_model,
+        seed = seed,
+        api_args = list(),
+        echo = NULL
+      )
+      # content <- paste0("Identify cell types of ", 
+      #                   tissuename, " cells using the following markers separately for each row.",
+      # " Only provide one cell type name. Do not interpret.",
+      # " Some can be a mixture of multiple cell types.")
+      # for (i in input) {
+      #   text <- chat$chat(paste0(content))
+      # }
+      text <- chat$chat(content)
   }
   if (return.answer) return(text)
   text <-  gsub(rm_str, "", text)
@@ -1174,9 +1278,19 @@ anno_ellmer <- function(deg = NULL, genelist = NULL, tissuename = NULL,
   return(df)
 }
 
-#' Annotate cell types using LLM model and DEGs
-#' 
-#' 
+#' Annotate cell types using LLM model and DEGs.
+#'
+#' @param object A Seurat object.
+#' @param deg A data frame from FindAllMarkers containing DEGs per cluster.
+#' @param raw_cluster Meta data column name defining the raw clusters.
+#' @param label_raw_cluster_colname Column name in meta data for the
+#'   cluster-level LLM labels.
+#' @param llm_function LLM backend to use. Options are 'openai', 'deepseek', 'ollama'.
+#' @param base_url Base URL for the API.
+#' @param api_key API key for the service.
+#' @param ... Additional arguments passed to anno_ellmer.
+#'
+#' @return A Seurat object with LLM-based annotations set as Idents.
 #' @export
 anno_llm <- function(object, deg, raw_cluster, label_raw_cluster_colname, llm_function,
                      base_url, api_key, ...) {
@@ -1192,8 +1306,40 @@ anno_llm <- function(object, deg, raw_cluster, label_raw_cluster_colname, llm_fu
 }
 
 
-#' Annotate Celltypes in one function
-#' 
+#' Annotate Celltypes in one function.
+#'
+#' Unified interface for cell type annotation supporting SingleR, AUCell,
+#' top gene, angrycell, and LLM-based methods.
+#'
+#' @param object A Seurat object.
+#' @param species Species of the data, e.g. 'Human' or 'Mouse'.
+#' @param assay Assay to use. Default is 'RNA'.
+#' @param raw_cluster Optional. Meta data column name for raw clusters.
+#' @param method Annotation method to use. Options are 'SingleR', 'AUCell',
+#'   'llm', 'topgene', 'angrycell'.
+#' @param llm_function LLM backend to use when method is 'llm'.
+#'   Options are 'openai', 'deepseek', 'ollama'.
+#' @param ensembl_version Ensembl version for ortholog mapping. Default is 98.
+#' @param label_colname Column name in meta data for cell-level labels.
+#'   If NULL, auto-generated from method name.
+#' @param label_raw_cluster_colname Column name in meta data for cluster-level labels.
+#'   If NULL, auto-generated from method name.
+#' @param ref Reference dataset for SingleR. Passed to anno_SingleR.
+#' @param ref.label Label type to use from SingleR reference.
+#'   Options are "label.main", "label.fine", "label.ont".
+#' @param scsig Gene sets for AUCell. Passed to anno_AUCell.
+#' @param scsig.subset Subset of scsig gene sets for AUCell.
+#' @param markerdf Data frame with 'celltypes' and 'markers' columns for topgene method.
+#'   Passed to anno_top_gene.
+#' @param DE DEG data frame for angrycell or llm methods.
+#' @param min.pct Minimum fraction of cells expressing a gene for angrycell.
+#'   Default is 0.3.
+#' @param db Database name for angrycell method.
+#' @param n.cores Number of cores for parallel processing. Default is 4.
+#' @param ... Additional arguments passed to the selected annotation method.
+#'
+#' @return A Seurat object with annotations set as Idents.
+#'
 #' @examples
 #' ### SingleR
 #' pbmc <- FindClusters(pbmc, resolution = 3)
@@ -1261,16 +1407,16 @@ annocell <- function(object, species, assay = 'RNA', raw_cluster = NULL,
   if (is.null(label_colname)) label_colname <- paste0(method, '_label_cell')
   if (is.null(label_raw_cluster_colname)) label_raw_cluster_colname <- paste0(method, '_label_raw_cluster')
   if (method == 'SingleR') object <- anno_SingleR(object, species, assay, raw_cluster, 
-                                                  ensembl_version,
-                                                  label_colname, label_raw_cluster_colname,
-                                                  ref, ref.label, 
-                                                  BPPARAM = BiocParallel::MulticoreParam(n.cores),
-                                                  ...)
+                                               ensembl_version,
+                                               label_colname, label_raw_cluster_colname,
+                                               ref, ref.label, 
+                                               BPPARAM = BiocParallel::MulticoreParam(n.cores),
+                                               ...)
   if (method == 'AUCell') object <- anno_AUCell(object, species, assay, raw_cluster, 
-                                                ensembl_version,
-                                                label_colname, label_raw_cluster_colname,
-                                                scsig, scsig.subset, 
-                                                nCores = n.cores, ...)
+                                             ensembl_version,
+                                             label_colname, label_raw_cluster_colname,
+                                             scsig, scsig.subset, 
+                                             nCores = n.cores, ...)
   if (method == 'llm') object <- anno_llm(object, DE, raw_cluster,label_raw_cluster_colname,
                                           llm_function, ...)
   if (method == 'topgene') {

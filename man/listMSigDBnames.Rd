@@ -2,10 +2,13 @@
 % Please edit documentation in R/pathway_enrichment.R
 \name{listMSigDBnames}
 \alias{listMSigDBnames}
-\title{To get all the MSigDB names.}
+\title{List all available MSigDB database names.}
 \usage{
 listMSigDBnames()
 }
+\value{
+Invisibly returns NULL; called for its side effect of printing names.
+}
 \description{
-To get all the MSigDB names.
+Prints the names of all MSigDB gene set databases available for enrichment.
 }

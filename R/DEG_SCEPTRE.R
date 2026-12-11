@@ -1,7 +1,25 @@
 #' DEG using SCEPTRE
-#' 
-#' @param distance_threshold distance_threshold bases of one another and 
-#' on the same chromosome are included in the cis discovery set.
+#'
+#' @param object A Seurat object with RNA and GDO assays.
+#' @param covariates Character, column name in meta.data for batch/covariate correction.
+#' @param grna_targetdf Data frame with gRNA target information (columns: grna_id, grna_target, chr, start, end).
+#' @param grna_matrix Matrix of gRNA counts (cells x gRNAs).
+#' @param moi Character, multiplicity of infection: "high" or "low" (default "high").
+#' @param to_ensembl Logical, whether to convert gene symbols to Ensembl IDs (default TRUE).
+#' @param control_group Character, control group specification (default "default").
+#' @param p.adjust.method Method for multiple testing correction (default "fdr").
+#' @param grna_method Method for assigning gRNAs (default "default").
+#' @param grna_threshold Numeric, threshold for gRNA assignment (default 5).
+#' @param distance_threshold Integer, distance in bases for defining cis-regulatory pairs (default 5e6).
+#' @param p_mito_threshold Numeric, mitochondrial percentage threshold for QC (default 0.075).
+#' @param parallel Logical, whether to use parallel processing (default TRUE).
+#' @param n_processors Number of processors for parallel processing, or "auto" (default "auto").
+#'
+#' @return A list with three components:
+#'   \item{object}{The SCEPTRE object after analysis.}
+#'   \item{result}{Data frame of discovery analysis results.}
+#'   \item{plot}{A ggplot object showing analysis results.}
+#'
 #' @examples
 #' object <- readRDS('../data/obj_pct01_logfc01.rds')
 #' metaf <- object@@assays$RNA@@meta.features
@@ -16,6 +34,7 @@
 #' grna_matrix <- object@@assays$GDO@@counts[grna_targetdf$grna_id,]
 #' result_high <- DEG_SCEPTRE(hmoi, covariates = 'Sample', grna_targetdf, grna_matrix, moi = 'high')
 #' result_low <- DEG_SCEPTRE(hmoi, covariates = 'Sample', grna_targetdf, grna_matrix, moi = 'low', grna_threshold = 2)
+#'
 #' @export
 DEG_SCEPTRE <- function(object, covariates, grna_targetdf, grna_matrix,
                         moi = "high",

@@ -2,13 +2,21 @@
 % Please edit documentation in R/plot_gene_score.R
 \name{data_score}
 \alias{data_score}
-\title{Calculate gene score}
+\title{Calculate gene scores for two gene signatures and return a merged data frame.}
 \usage{
 data_score(object, genesetlist, cellpos)
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{genesetlist}{A named list of two character vectors, each containing gene names for a signature (e.g., list(M1 = c(...), M2 = c(...))).}
+
+\item{cellpos}{A logical vector indicating which cells to include in the analysis.}
+}
 \value{
-Data frame
+A data frame containing per-cell expression and average expression for each gene signature, merged by cell type and barcode. Columns include: SignatureName_Expression, Celltypes, Barcodes, SignatureName_mean_exp.
 }
 \description{
-Calculate gene score
+For each signature in \code{genesetlist}, the function calculates the mean expression per cell,
+adds cell type and barcode annotations, and then joins the two signature data frames by cell type and barcode.
 }

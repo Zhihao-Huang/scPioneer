@@ -7,13 +7,18 @@
 plotcogene(SeuratS4, cl, gene1, gene2, return.frac = F)
 }
 \arguments{
-\item{SeuratS4}{a Seurat object.}
+\item{SeuratS4}{A Seurat object.}
 
-\item{cl}{select which cluster to plot.}
+\item{cl}{Select which cluster to plot.}
 
-\item{gene1}{one of two genes.}
+\item{gene1}{One of two genes to plot.}
 
-\item{gene2}{one of two genes.}
+\item{gene2}{One of two genes to plot.}
+
+\item{return.frac}{Logical. If TRUE, return co-expression fraction instead of plot. Default is FALSE.}
+}
+\value{
+A ggplot object (scatter plot of two genes in a cluster) or a numeric value (co-expression fraction) if return.frac is TRUE.
 }
 \description{
 Scater plot of two genes.

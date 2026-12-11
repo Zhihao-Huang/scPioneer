@@ -2,7 +2,7 @@
 % Please edit documentation in R/pathway_enrichment.R
 \name{GSEA_pair}
 \alias{GSEA_pair}
-\title{Pathway analysis of DEG from FindMarkers using fGSEA. Only consider TWO cell types.}
+\title{GSEA analysis comparing two cell types using fGSEA.}
 \usage{
 GSEA_pair(
   DEGdf,
@@ -17,27 +17,49 @@ GSEA_pair(
 )
 }
 \arguments{
-\item{DEGdf}{list of data frames from FindMarkers. DEGdf should include 3 columns: avg_logFC(the second celltype is negative), cluster(2 celltypes) and gene. Recommend logfc.threshold = 0.}
+\item{DEGdf}{A data.frame from \code{Seurat::FindMarkers} comparing two
+cell types. Must contain columns \code{gene}, \code{avg_logFC}, and
+\code{cluster} (with values for both cell types). Recommend using
+\code{logfc.threshold = 0}.}
 
-\item{species}{Species of input data.}
+\item{species}{Character. Species name for msigdbr, e.g. \code{"Homo sapiens"}.}
 
-\item{category}{Category of MsigDB, such as C2. Use list_all_GSEA_categories() to see all category. See https://www.gsea-msigdb.org/gsea/msigdb/ for details.}
+\item{category}{Character. MSigDB category (e.g., \code{"C2"}, \code{"H"}).}
 
-\item{subcategory}{Sub-class of the category, such as KEGG.}
+\item{subcategory}{Character. Sub-category within the MSigDB category
+(e.g., \code{"KEGG"}, \code{"REACTOME"}).}
 
-\item{simplify_pathways}{Simplify the pathways names. Lower the alphabets and remove '_'.}
+\item{simplify_pathways}{Logical. If TRUE, simplify pathway names by
+removing prefixes, converting to lowercase, and replacing underscores
+with spaces. Default is TRUE.}
 
-\item{eps}{Minimum of P-value. See ?fgseaMultilevel.}
+\item{return.enrichment.plot}{Logical. If TRUE, return enrichment plot
+instead of results. Default is FALSE.}
 
-\item{nPermSimple}{Number of permutations for estimation of P-values. See ?fgseaMultilevel.}
+\item{enrichment.plot.pathways}{Character. Pathway name to plot when
+\code{return.enrichment.plot = TRUE}.}
+
+\item{eps}{Numeric. Minimum p-value threshold for fgseaMultilevel.
+Default is 0.}
+
+\item{nPermSimple}{Integer. Number of permutations for simple p-value
+estimation. Default is 1000.}
+}
+\value{
+A data.frame of fGSEA results with columns: pathway, pval, padj,
+  log2err, ES, NES, size, leadingEdge, and celltype. Positive NES values
+  correspond to enrichment in cell type 1; negative NES in cell type 2.
 }
 \description{
-pathway – name of the pathway; pval – an enrichment p-value; padj – a BH-adjusted p-value; log2err – the expected error for the standard deviation of the P-value logarithm. ES – enrichment score, same as in Broad GSEA implementation; NES – enrichment score normalized to mean enrichment of random samples of the same size; size – size of the pathway after removing genes not present in 'names(stats)'. leadingEdge – vector with indexes of leading edge genes that drive the enrichment.
+Runs GSEA via \code{fgsea::fgseaMultilevel} for a pairwise comparison
+between two cell types. Positive NES indicates enrichment in cell type 1;
+negative NES indicates enrichment in cell type 2.
 }
 \examples{
 celltype_1 <- 'CD8 T'
 celltype_2 <- 'NK'
-DEG_pair <- FindMarkers(pbmc, ident.1 = celltype_1, ident.2 = celltype_2, min.pct = 0.25, logfc.threshold = 0)
+DEG_pair <- FindMarkers(pbmc, ident.1 = celltype_1, ident.2 = celltype_2,
+  min.pct = 0.25, logfc.threshold = 0)
 DEG_pair$gene <- rownames(DEG_pair)
 DEG_pair$cluster <- celltype_1
 DEG_pair$cluster[DEG_pair$avg_logFC < 0] <- celltype_2
@@ -45,5 +67,4 @@ GSEA_KEGG <- GSEA_pair(DEG_pair, category = 'C2', subcategory = 'KEGG')
 GSEA_KEGG <- GSEA_KEGG[GSEA_KEGG$padj < 0.05, ]
 GSEA_C2 <- GSEA_pair(DEG_pair, category = 'C2', subcategory = NULL)
 GSEA_C2 <- GSEA_C2[GSEA_C2$padj < 0.05, ]
-
 }

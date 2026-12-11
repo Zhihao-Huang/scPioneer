@@ -2,7 +2,7 @@
 % Please edit documentation in R/Function_enrichKEGG_GSEA_GO.R
 \name{run_GSEA}
 \alias{run_GSEA}
-\title{Gene set enrichment analysis}
+\title{Reactome pathway GSEA using fgsea}
 \usage{
 run_GSEA(
   markerlist,
@@ -21,6 +21,40 @@ run_GSEA(
   ...
 )
 }
+\arguments{
+\item{markerlist}{Data frame with gene symbols and log2 fold changes.}
+
+\item{gene_colname}{Column name for gene symbols. Default "gene".}
+
+\item{log2FC_colname}{Column name for log2 fold changes. Default "avg_log2FC".}
+
+\item{filter.gene.pattern}{Regex pattern to filter genes. Default NULL.}
+
+\item{geneType}{Gene type for bitr conversion. Default "SYMBOL".}
+
+\item{OrgDb}{Organism database. Default "org.Hs.eg.db".}
+
+\item{eps}{Boundary for p-value calculation. Default 1e-10.}
+
+\item{minSize}{Minimum pathway size. Default 15.}
+
+\item{maxSize}{Maximum pathway size. Default 500.}
+
+\item{return.gsea_obj}{Return data.table instead of data.frame. Default TRUE.}
+
+\item{return.symbol}{Convert leading edge ENTREZ IDs to symbols. Default TRUE.}
+
+\item{reduce.pathways}{Collapse redundant pathways. Default FALSE.}
+
+\item{padj.cutoff}{Adjusted p-value cutoff for filtering results. Default 0.05.}
+
+\item{...}{Additional parameters passed to fgsea::fgsea.}
+}
+\value{
+Data frame or data.table with Reactome pathway enrichment results.
+}
 \description{
-Gene set enrichment analysis
+Runs Reactome pathway enrichment analysis using the fgsea algorithm.
+Converts gene symbols to ENTREZ IDs, runs fgsea against Reactome pathways,
+and optionally collapses redundant pathways and converts leading edge genes to symbols.
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_gene_score.R
 \name{violin_score3}
 \alias{violin_score3}
-\title{Violin plot of gene score. Genes were averaged in each sample.}
+\title{Violin plot of gene score. Genes are averaged within each sample before plotting.}
 \usage{
 violin_score3(
   object,
@@ -35,6 +35,64 @@ violin_score3(
   ...
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{geneset}{A character vector of gene names used to calculate the signature score.}
+
+\item{genesetname}{Character. Name of the gene set (used as axis label).}
+
+\item{group.by}{Character. Name of the metadata column to use for grouping along the x-axis. If NULL, uses active identities.}
+
+\item{sample.group}{Character. Name of the metadata column identifying samples. When provided, expression is first averaged per sample per cell type before plotting.}
+
+\item{cell.order}{Character vector. Optional custom ordering of groups on the x-axis.}
+
+\item{scale}{Logical. If TRUE, z-score scale the average expression values.}
+
+\item{Add.boxplot}{Logical. If TRUE, add a boxplot layer on top of the violin plot.}
+
+\item{Add.jitter}{Logical. If TRUE, add jitter points to the violin plot.}
+
+\item{jitter.size}{Numeric. Size of jitter points when \code{Add.jitter = TRUE}.}
+
+\item{AddModuleScore}{Logical. If TRUE, uses \code{Seurat::AddModuleScore} to calculate the score; otherwise uses mean expression.}
+
+\item{test.use}{Character. Statistical test for pairwise comparisons. One of 'none', 't', or 'wilcox'.}
+
+\item{adjust.p}{Logical. If TRUE, adjust p-values for multiple testing.}
+
+\item{plabel}{Character. Label type to display on significance brackets. One of 'p.adj.signif', 'p.adj', or 'p'.}
+
+\item{adjust.method}{Character. Multiple testing correction method. One of 'holm', 'hochberg', 'hommel', 'bonferroni', 'BH', 'BY', 'fdr', or 'none'.}
+
+\item{ref.group}{Character. Reference group for pairwise comparisons. If NULL, all pairwise comparisons are performed.}
+
+\item{violin.trim}{Logical. If TRUE, trims the tails of the violin plot (passed to \code{geom_violin} / \code{ggviolin}).}
+
+\item{violin.scale}{Character. Scale parameter for violins. One of 'area', 'count', or 'width'.}
+
+\item{remove.bracket}{Logical. If TRUE, removes the bracket lines from significance annotations.}
+
+\item{text.pval.size}{Numeric. Font size of p-value labels on significance brackets.}
+
+\item{y.position.adjust}{Numeric. Vertical adjustment added to the auto-calculated y-position of significance brackets.}
+
+\item{color.use}{Character vector. Custom color palette for the fill gradient. If NULL, uses RColorBrewer 'RdYlBu'.}
+
+\item{midpoint}{Numeric. Midpoint of the fill gradient. If NULL, automatically calculated as 2/3 of the range.}
+
+\item{outlier.size}{Numeric. Size of outlier points in the boxplot.}
+
+\item{legend.name}{Character. Title for the fill color legend.}
+
+\item{return.stat}{Logical. If TRUE, returns the pairwise test results data frame instead of the plot.}
+
+\item{...}{Additional arguments passed to \code{ggpubr::stat_pvalue_manual}.}
+}
+\value{
+A ggplot object. If \code{return.stat = TRUE}, returns a data frame of pairwise test results.
+}
 \description{
-Violin plot of gene score. Genes were averaged in each sample.
+Violin plot of gene score. Genes are averaged within each sample before plotting.
 }

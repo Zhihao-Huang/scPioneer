@@ -2,7 +2,7 @@
 % Please edit documentation in R/DimPlot_split.R
 \name{DimPlot_split2}
 \alias{DimPlot_split2}
-\title{Split DimPlot with separated sample and all samples.}
+\title{Split DimPlot with combined panel (custom ggplot version)}
 \usage{
 DimPlot_split2(
   object,
@@ -14,6 +14,8 @@ DimPlot_split2(
   add.plot = c("ADD_ALL_PLOT"),
   pt.size = 0.1,
   add.plot.title = "All samples",
+  add.label = F,
+  label.size = 3,
   add.location = 1,
   color.use = NULL,
   panel.spacing = 0.5,
@@ -26,16 +28,82 @@ DimPlot_split2(
   remove.axis.y = F,
   legend.position = "right",
   order.cell = T,
+  random.cell = F,
   ...
 )
 }
-\description{
-Split DimPlot with separated sample and all samples.
-}
-\examples{
-pbmc_small$Sample <- c(rep('a', 20), rep('b',30), rep('c',30))
-DimPlot_split2(pbmc_small, split.by = 'Sample', add.plot.title = 'abc')
-DimPlot_split2(pbmc_small, split.by = 'Sample', add.plot.title = 'ab', add.plot = c('a','b'))
-DimPlot_split2(pbmc_small, split.by = 'Sample', add.plot.title = 'abc', add.location = 3)
+\arguments{
+\item{object}{A Seurat object.}
 
+\item{split.by}{Name of the metadata column defining the split groups.}
+
+\item{group.by}{Name of the metadata column to group cells by. If NULL,
+uses the active identities.}
+
+\item{reduction.name}{Name of the dimensional reduction to use. Default is
+'umap'.}
+
+\item{x}{Name of the column for x-axis coordinates. Default is 'umap_1'.}
+
+\item{y}{Name of the column for y-axis coordinates. Default is 'umap_2'.}
+
+\item{add.plot}{Character vector specifying which splits to include in the
+combined panel. Default is 'ADD_ALL_PLOT'.}
+
+\item{pt.size}{Point size. Default is 0.1.}
+
+\item{add.plot.title}{Title for the combined panel. Default is
+'All samples'.}
+
+\item{add.label}{Logical; if TRUE, add cluster labels to each facet.
+Default is FALSE.}
+
+\item{label.size}{Font size for cluster labels. Default is 3.}
+
+\item{add.location}{Position (integer) where the combined panel is inserted.
+Default is 1.}
+
+\item{color.use}{Optional named vector of colors for groups. Default is
+generated via \code{scPalette2}.}
+
+\item{panel.spacing}{Spacing between facet panels in lines. Default is 0.5.}
+
+\item{strip.text.switch}{Placement of facet strip text. If NULL, uses
+ggplot defaults.}
+
+\item{strip.text.size}{Font size for facet strip text. Default is 12.}
+
+\item{strip.text.angle}{Angle for facet strip text. Default is NULL.}
+
+\item{strip.text.hjust}{Horizontal justification for strip text. Default is
+NULL.}
+
+\item{strip.text.vjust}{Vertical justification for strip text. Default is
+NULL.}
+
+\item{remove.axis.x}{Logical; if TRUE, remove x-axis elements. Default is
+FALSE.}
+
+\item{remove.axis.y}{Logical; if TRUE, remove y-axis elements. Default is
+FALSE.}
+
+\item{legend.position}{Position of the legend. Default is 'right'.}
+
+\item{order.cell}{Logical; if TRUE, order cells so non-'Others' groups are
+plotted on top. Default is TRUE.}
+
+\item{random.cell}{Logical; if TRUE, randomize cell order within each group.
+Default is FALSE.}
+
+\item{...}{Additional arguments passed to
+\code{\link[ggpubr]{ggscatter}}.}
+}
+\value{
+A ggplot object with faceted panels for each split group, and
+  optionally a combined panel.
+}
+\description{
+Create a split DimPlot using \code{\link[ggpubr]{ggscatter}}, where each
+facet shows cells from one split group with other groups dimmed as
+'Others'. Optionally adds a combined "all samples" panel.
 }

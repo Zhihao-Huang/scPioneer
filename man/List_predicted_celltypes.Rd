@@ -11,6 +11,13 @@ List_predicted_celltypes(
   root = "Cell types"
 )
 }
+\arguments{
+\item{angrycell.tab}{Parameter passed to the underlying implementation.}
+\item{outfile}{Character. Path of the output file.}
+\item{type}{Parameter passed to the underlying implementation.}
+\item{root}{Parameter passed to the underlying implementation.}
+}
+
 \description{
 Show predicted cell types in tree。
 }

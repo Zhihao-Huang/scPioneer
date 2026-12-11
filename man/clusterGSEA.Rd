@@ -2,7 +2,7 @@
 % Please edit documentation in R/Function_enrichKEGG_GSEA_GO.R
 \name{clusterGSEA}
 \alias{clusterGSEA}
-\title{Gene set enrichment analysis}
+\title{Gene-Disease GSEA using DOSE::gseDO}
 \usage{
 clusterGSEA(
   markerlist,
@@ -25,6 +25,47 @@ clusterGSEA(
   ...
 )
 }
+\arguments{
+\item{markerlist}{Data frame with gene symbols and log2 fold changes.}
+
+\item{gene_colname}{Column name for gene symbols. Default "gene".}
+
+\item{log2FC_colname}{Column name for log2 fold changes. Default "avg_log2FC".}
+
+\item{filter.gene.pattern}{Regex pattern to filter genes. Default NULL.}
+
+\item{geneType}{Gene type for bitr conversion. Default "SYMBOL".}
+
+\item{OrgDb}{Organism database. Default "org.Hs.eg.db".}
+
+\item{ont}{Disease ontology: "HDO", "HPO", or "MPO". Default "HDO".}
+
+\item{organism}{Species: "hsa" or "mmu". Default "hsa".}
+
+\item{exponent}{Weight exponent. Default 1.}
+
+\item{minGSSize}{Minimum gene set size. Default 10.}
+
+\item{maxGSSize}{Maximum gene set size. Default 500.}
+
+\item{pvalueCutoff}{P-value cutoff. Default 0.05.}
+
+\item{pAdjustMethod}{P-value adjustment method. Default "BH".}
+
+\item{verbose}{Print progress messages. Default TRUE.}
+
+\item{seed}{Random seed. Default FALSE.}
+
+\item{return.gsea_obj}{Return gseaResult object. Default FALSE.}
+
+\item{by}{GSEA method. Default "fgsea".}
+
+\item{...}{Additional parameters to DOSE::gseDO.}
+}
+\value{
+Data frame with disease ontology enrichment results.
+}
 \description{
-Gene set enrichment analysis
+Runs Disease Ontology GSEA (HDO/HPO/MPO) on marker lists using DOSE.
+Converts gene symbols to ENTREZ IDs and runs over-representation test.
 }

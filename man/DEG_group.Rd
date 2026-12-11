@@ -19,6 +19,19 @@ DEG_group(
   ...
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+\item{groupname}{Character. Column name in meta.data defining groups.}
+\item{test.use}{Parameter passed to the underlying implementation.}
+\item{min.pct}{Numeric. Minimum fraction of cells expressing a gene.}
+\item{logfc.threshold}{Numeric. Minimum absolute log2 fold change.}
+\item{batch.colname}{Character. Column name in meta.data with batch labels (used by limma).}
+\item{min.cell.num}{Integer. Minimum number of cells per group.}
+\item{g.cores}{Parameter passed to the underlying implementation.}
+\item{save.path}{Character. Path to a file or directory.}
+\item{annotation}{Character. Column name in meta.data with cell-type labels.}
+}
+
 \description{
 Pairwise DEG of multi-groups per cell type using Seurat::FindMarkers and return DEGlist.
 }

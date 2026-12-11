@@ -1,13 +1,19 @@
-#' Do the geneset heatmap plot.
-#'
+#' Do the geneset heatmap plot with optional boxplot annotation.
 #'
 #' @param plot.data The plot data created from getPlotData function.
-#' @param genes The genes used in the plot.
-#' @param group.by The cells should be ordered by or grouped by.
-#' @param color.panel The color palette used when color by genes expression.
-#' @param font.size The size of text, default by 15.
-#' @return A heatmap plot.
-#' 
+#' @param genes Character vector. Genes used in the plot.
+#' @param group.by Character. Column name in plot.data for grouping/ordering cells.
+#' @param color.panel Character. Color palette for heatmap (e.g., "RdYlBu", "RdYlGn", "Spectral", "RdBu", or any brewer palette name).
+#' @param only.heatmap Logical. If TRUE, return only the heatmap without boxplot. Default is FALSE.
+#' @param coord.flip Logical. If TRUE, flip coordinates of the heatmap. Default is FALSE.
+#' @param return.obj Logical. If TRUE, return the heatmap ggplot object instead of drawing it. Default is FALSE.
+#' @param label.gene Character vector. Labels for genes on x-axis. Default is NULL (use gene names).
+#' @param break.gene Character vector. Break positions for gene labels. Default is NULL.
+#' @param font.size.x Numeric. X-axis text font size. Default is 15.
+#' @param font.size.y Numeric. Y-axis text font size. Default is 12.
+#' @param font.size.legend Numeric. Legend text font size. Default is 12.
+#' @param legend.name Character. Name for the legend. Default is "".
+#' @return A heatmap plot (grid object) drawn to the graphics device, or a ggplot object if return.obj is TRUE.
 #' @export
 DoHeatmapPlot <- function(plot.data, genes, group.by, color.panel, 
                           only.heatmap = F,

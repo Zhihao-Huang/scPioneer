@@ -21,13 +21,30 @@ DEG_Monocle3(
 )
 }
 \arguments{
-\item{groupname}{Colname including two groups for DEG analysis, e.g. SNP and WT labels.}
+\item{object}{A Seurat object (converted internally to a Monocle3 cell_data_set).}
 
-\item{batchname}{Colname including covariate in meta.data.}
+\item{groupname}{Column name in meta.data containing two groups for DEG analysis.}
 
-\item{expression_family}{DEG models passed to fit_models().}
+\item{ident.1}{One cluster/group in groupname.}
 
-\item{...}{Parameter to GetAssayData.}
+\item{ident.2}{Another cluster/group in groupname.}
+
+\item{batchname}{Character vector of column names in meta.data to include as batch/covariate effects (default NULL).}
+
+\item{min.pct}{Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).}
+
+\item{logfc.threshold}{Minimum absolute log2 fold-change value for filtering (default 0).}
+
+\item{expression_family}{Distribution family for gene expression modeling. One of "quasipoisson", "negbinomial", "poisson", "binomial", "gaussian", "zipoisson", "zinegbinomial", "mixed-negbinomial".}
+
+\item{adjust.method}{Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none".}
+
+\item{n.cores}{Integer, number of cores for parallel processing (default 8).}
+
+\item{...}{Parameters passed to \code{GetAssayData}.}
+}
+\value{
+A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
 }
 \description{
 Pairwise DEG using Monocle3

@@ -14,6 +14,24 @@ violin_score(
   border.size = 1
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{geneset}{A character vector of gene names used to calculate the signature score.}
+
+\item{genesetname}{Character. Name of the gene set (used as axis label).}
+
+\item{cellpos}{A logical vector indicating which cells to include (typically from \code{object$Annotation \%in\% celltypes}).}
+
+\item{AddModuleScore}{Logical. If TRUE, uses \code{Seurat::AddModuleScore} to calculate the score; otherwise uses mean expression of the genes.}
+
+\item{border.color}{Character. Color of violin and boxplot borders.}
+
+\item{border.size}{Numeric. Line width of violin and boxplot borders.}
+}
+\value{
+A ggplot object.
+}
 \description{
 Violin plot of gene score.
 }

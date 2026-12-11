@@ -2,7 +2,7 @@
 % Please edit documentation in R/tissue_similar.R
 \name{get_neareast_tissue}
 \alias{get_neareast_tissue}
-\title{To quantify the cell similarities among different tissues.}
+\title{Quantify cell similarities among different tissues.}
 \usage{
 get_neareast_tissue(
   object,
@@ -22,44 +22,49 @@ get_neareast_tissue(
 )
 }
 \arguments{
-\item{object}{Seurat object.}
+\item{object}{A Seurat object.}
 
-\item{tissue_colnames}{The colnumn name of seurat meta data store tissue labels.}
+\item{tissue_colnames}{Character. Column name in meta.data storing tissue labels.}
 
-\item{query_group}{Which label is query tissue.}
+\item{query_group}{Character. The label of the query tissue.}
 
-\item{assay}{Surat assays.}
+\item{use.exist.reduction}{Character. If provided, use an existing reduction
+(e.g., \code{"pca"}) instead of recomputing PCA. Default is NULL.}
 
-\item{npcs}{Parameter in Seurat::RunPCA.}
+\item{assay}{Character. Assay to use. Default is \code{"RNA"}.}
 
-\item{hvg.method}{Select method for Seurat::FindVariableFeatures.}
+\item{npcs}{Integer. Number of PCs to compute/use. Default is 50.}
 
-\item{hvg.nfeatures}{Number of HVG.}
+\item{hvg.method}{Character. HVG selection method. Default is \code{"vst"}.}
 
-\item{vars.to.regress}{parameter in Seurat::ScaleData}
+\item{hvg.nfeatures}{Integer. Number of HVGs per tissue. Default is 2000.}
 
-\item{k}{Number of nearest neighbor of each query cell.}
+\item{vars.to.regress}{Character vector. Variables to regress out.}
 
-\item{seed}{Random seed for permutation test.}
+\item{k}{Integer. Number of nearest neighbors per query cell. Default is 30.}
 
-\item{n.perm}{times of permutation test.}
+\item{seed}{Integer. Random seed for permutation test. Default is 123.}
 
-\item{pval.cutoff}{P value cut off.}
+\item{n.perm}{Integer. Number of permutations. Default is 1000.}
 
-\item{n.core}{Number of processes are applied when running permutation test.}
+\item{pval.cutoff}{Numeric. P-value significance cutoff. Default is 0.05.}
+
+\item{n.core}{Integer. Number of CPU cores for parallel permutation testing.
+Default is 4.}
 }
 \value{
-A binary matrix. Columns is tissues, rows is query cells. 
-1 indicate connected.
+A list with \code{net_pos} (binary matrix of significant
+  connections; columns = tissues, rows = query cells, 1 = connected)
+  and \code{pvalmat} (permutation p-value matrix).
 }
 \description{
-Query for each cell's nearest neighbor among cells of all other tissues 
-in the low-dimensional space. Inspired by Fig2A in 
-https://doi.org/10.1016/j.cell.2019.10.003.
+For each cell in the query tissue, finds the nearest neighbors among all
+other tissues in low-dimensional PCA space and assesses significance via
+permutation testing. Inspired by Fig2A in
+\url{https://doi.org/10.1016/j.cell.2019.10.003}.
 }
 \examples{
 main <- readRDS("/BGFS1/projectdata/project_xinhua_wangxipeng/result/rds_HGSOC/HGSOC_main_rm_cellcycle.rds")
-net_mat <- get_neareast_tissue(object = main,tissue_colnames = 'Group_abb',
-query_group = 'AS', vars.to.regress = 'percent.mt', n.core = 48)
-
+net_mat <- get_neareast_tissue(object = main, tissue_colnames = 'Group_abb',
+  query_group = 'AS', vars.to.regress = 'percent.mt', n.core = 48)
 }

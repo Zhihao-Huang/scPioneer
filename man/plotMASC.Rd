@@ -14,6 +14,27 @@ plotMASC(
   coord.flip = F
 )
 }
+\arguments{
+\item{all_result}{A data frame from MASC analysis containing Celltype,
+Status, OR, and Pvalue columns.}
+
+\item{OR}{Column name for odds ratio values. Default is "OR".}
+
+\item{display_numbers}{Logical. If TRUE, show numbers on the heatmap.
+Default is TRUE.}
+
+\item{label}{What type of text to display. Options are "Pvalue" or "OR".
+Default is "Pvalue".}
+
+\item{log2.transfer}{Logical. If TRUE, apply log2 transformation to OR values.}
+
+\item{legend.title}{Title for the legend.}
+
+\item{coord.flip}{Logical. If TRUE, flip coordinates (transpose the matrix).}
+}
+\value{
+A pheatmap object displaying the MASC result heatmap.
+}
 \description{
 Heatmap of result from MASC.
 }
@@ -21,5 +42,4 @@ Heatmap of result from MASC.
 stat2x2 <- MASC_multi(meta200, cluster = 'maingroups', contrast = 'Group',
 random_effects = 'Sample',model = '2x2')
 plotMASC(stat2x2)
-
 }

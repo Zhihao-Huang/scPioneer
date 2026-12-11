@@ -1,4 +1,33 @@
 #' boxplot that enables row and col facet.
+#'
+#' @param data Data frame containing expression data and metadata.
+#' @param paths Character vector. Column names of variables to plot.
+#' @param colGroup Character. Column name in data for grouping on x-axis.
+#' @param rowGroup Character. Column name in data for row faceting.
+#' @param meltdata Pre-melted data frame. If provided, data/paths/colGroup/rowGroup are ignored. Default is NULL.
+#' @param facet.toward Character. Direction of faceting: "row", "col", or "all". Default is "row".
+#' @param do.log Logical. If TRUE, log2 transform the data. Default is FALSE.
+#' @param strip.text.size Numeric. Facet strip text size. Default is 8.
+#' @param color.use Character vector. Custom colors. Default is NULL.
+#' @param jitter Logical. If TRUE, add jitter points. Default is FALSE.
+#' @param cell.order Character vector. Order of groups on x-axis. Default is NULL.
+#' @param add.ave.point Logical. If TRUE, add average points. Default is FALSE.
+#' @param add.line Logical. If TRUE, add lines connecting averages. Default is FALSE.
+#' @param line.size Numeric. Line width. Default is 0.5.
+#' @param add.point Logical. If TRUE, add points. Default is TRUE.
+#' @param mid.color.point Character. Midpoint color. Default is "auto".
+#' @param legend.position Character. Legend position. Default is "top".
+#' @param legend.name Character. Legend title. Default is "".
+#' @param jitter.size Numeric. Size of jitter points. Default is 0.1.
+#' @param text.x.size Numeric. X-axis text size. Default is 8.
+#' @param text.y.size Numeric. Y-axis text size. Default is 8.
+#' @param hjust Numeric. Horizontal justification. Default is 0.
+#' @param vjust Numeric. Vertical justification. Default is 0.
+#' @param legend.title.size Numeric. Legend title size. Default is 8.
+#' @param axis.text.x.angle Numeric. Angle of x-axis text. Default is NULL.
+#' @param do.test Logical. If TRUE, perform statistical tests. Default is FALSE.
+#' @param test.method Character. Statistical test method: "wilcox.test", "t.test", "anova", "kruskal.test". Default is "wilcox.test".
+#' @return A ggplot boxplot object.
 #' @export
 boxplot2 <- function(data = NULL, paths = NULL, colGroup =  NULL, rowGroup = NULL,
                      meltdata = NULL, facet.toward = 'row',
@@ -85,6 +114,35 @@ boxplot2 <- function(data = NULL, paths = NULL, colGroup =  NULL, rowGroup = NUL
 }
 
 #' boxplot
+#'
+#' @param data Data frame containing expression data.
+#' @param paths Character vector. Column names of variables to plot.
+#' @param ident Factor/vector. Cell identity/group labels for x-axis.
+#' @param meltdata Pre-melted data frame. If provided, data/paths/ident are ignored. Default is NULL.
+#' @param facet.toward Character. Direction of faceting: "row" or "col". Default is "row".
+#' @param do.log Logical. If TRUE, log2 transform the data. Default is FALSE.
+#' @param strip.text.size Numeric. Facet strip text size. Default is 8.
+#' @param color.use Character vector. Custom colors. Default is NULL.
+#' @param jitter Logical. If TRUE, add jitter points. Default is FALSE.
+#' @param cell.order Character vector. Order of groups on x-axis. Default is NULL.
+#' @param add.ave.point Logical. If TRUE, add average points. Default is FALSE.
+#' @param add.line Logical. If TRUE, add lines connecting averages. Default is FALSE.
+#' @param line.size Numeric. Line width. Default is 0.5.
+#' @param add.point Logical. If TRUE, add points. Default is TRUE.
+#' @param mid.color.point Character. Midpoint color. Default is "auto".
+#' @param legend.position Character. Legend position. Default is "top".
+#' @param legend.name Character. Legend title. Default is "".
+#' @param jitter.size Numeric. Size of jitter points. Default is 0.1.
+#' @param text.x.size Numeric. X-axis text size. Default is 8.
+#' @param text.y.size Numeric. Y-axis text size. Default is 8.
+#' @param hjust Numeric. Horizontal justification. Default is 0.
+#' @param vjust Numeric. Vertical justification. Default is 0.
+#' @param legend.title.size Numeric. Legend title size. Default is 8.
+#' @param axis.text.x.angle Numeric. Angle of x-axis text. Default is NULL.
+#' @param do.test Logical. If TRUE, perform statistical tests. Default is FALSE.
+#' @param comparisons List. List of pairs for comparisons in statistical test. Default is NULL.
+#' @param test.method Character. Statistical test method. Default is "wilcox.test".
+#' @return A ggplot boxplot object.
 #' @export
 boxplot <- function(data = NULL, paths = NULL, ident = NULL, meltdata =  NULL, facet.toward = 'row',  do.log = F,strip.text.size = 8,
                     color.use = NULL, jitter = F, cell.order = NULL,
@@ -186,11 +244,16 @@ boxplot <- function(data = NULL, paths = NULL, ident = NULL, meltdata =  NULL, f
 }
 
 #' Boxplot of fraction of cell number.
-#' 
-#' @examples 
+#'
+#' @param metaf A data frame with columns: Sample, Group, and Celltype.
+#' @param color Character vector. Colors for groups. If NULL, uses scPalette1. Default is NULL.
+#' @param axis.line.size Numeric. Size of axis lines. Default is 0.1.
+#' @param box.line.size Numeric. Size of boxplot lines. Default is 0.1.
+#' @param outlier.size Numeric. Size of outlier points. Default is 0.1.
+#' @return A ggplot boxplot object showing fraction of cell types per sample, grouped by group.
+#' @examples
 #' metaf <- meta200[,c('Sample','Group','Annotation')]
 #' plotbox(metaf)
-#' 
 #' @export
 plotbox <- function (metaf, color = NULL,
                      axis.line.size = 0.1,
@@ -230,12 +293,26 @@ plotbox <- function (metaf, color = NULL,
   return(p)
 }
 
-#' Boxplot of fraction of cell number.
-#' 
-#' @examples 
+#' Boxplot of fraction of cell number with statistical tests and faceting.
+#'
+#' @param metaf A data frame with columns: Sample, Group, and Celltype.
+#' @param color Character vector. Colors for groups. Default is NULL.
+#' @param test Character. Statistical test: "t" or "wilcox". Default is "t".
+#' @param alternative Character. Alternative hypothesis: "two.sided", "great", "less". Default is "two.sided".
+#' @param adjust.method Character. P-value adjustment method. Default is "BH".
+#' @param labelp Character. Label type: "p.adj" or "p.adj.signif". Default is "p.adj.signif".
+#' @param scale.frac Logical. If TRUE, scale fractions within each cell type. Default is FALSE.
+#' @param ref.group Character. Reference group for comparisons. Default is NULL.
+#' @param ylim Numeric vector of length 2. Y-axis limits. Default is NULL.
+#' @param label.expansion Numeric vector of length 2. Expansion multiplier for labels. Default is c(0.05, 0.1).
+#' @param y.position Numeric vector. Y positions for p-value labels. Default is NULL.
+#' @param order.group Character vector. Custom order of groups. Default is NULL.
+#' @param return.data Logical. If TRUE, return data list including plot data and test results. Default is FALSE.
+#' @param ... Additional arguments passed to ggpubr::ggboxplot.
+#' @return A ggplot boxplot object or a list containing plotdata, stat.test, and p if return.data is TRUE.
+#' @examples
 #' metaf <- meta200[,c('Sample','Group','Annotation')]
 #' plotbox_facet(metaf)
-#' 
 #' @export
 plotbox_facet <- function (metaf, color = NULL,
                            test = c("t","wilcox"),
@@ -327,12 +404,17 @@ plotbox_facet <- function (metaf, color = NULL,
 
 #' Boxplot of fraction of cell number vs total number of cells based on group.
 #' 
-#' @examples 
-#' metaf <- meta200[,c('Sample','Group','Annotation','maingroups), 
-#' total.number.based = 'maingroups']
-#' plotbox(metaf)
-#' 
+#' @examples
+#' metaf <- meta200[,c('Sample','Group','Annotation','maingroups')]
+#' plotbox2(metaf, total.number.based = 'maingroups')
+#'
 #' @export
+#' @param metaf A data.frame of cell metadata.
+#' @param total.number.based Parameter passed to the underlying implementation.
+#' @param color Character vector. Colors for plotting.
+#' @param axis.line.size Parameter passed to the underlying implementation.
+#' @param box.line.size Parameter passed to the underlying implementation.
+#' @param outlier.size Parameter passed to the underlying implementation.
 plotbox2 <- function (metaf, 
                      total.number.based = 'Sample',
                      color = NULL,
@@ -408,6 +490,13 @@ plotbox2 <- function (metaf,
 #' plotbo3x(metaf)
 #' 
 #' @export
+#' @param metaf A data.frame of cell metadata.
+#' @param color Character vector. Colors for plotting.
+#' @param scale.frac Parameter passed to the underlying implementation.
+#' @param ylabel Parameter passed to the underlying implementation.
+#' @param axis.line.size Parameter passed to the underlying implementation.
+#' @param box.line.size Parameter passed to the underlying implementation.
+#' @param outlier.size Parameter passed to the underlying implementation.
 plotbox3 <- function (metaf, color = NULL, scale.frac = F,
                       ylabel = "Fraction of cell number",
                      axis.line.size = 0.1,

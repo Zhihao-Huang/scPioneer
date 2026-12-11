@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_heatmap.R
 \name{plotOR}
 \alias{plotOR}
-\title{Heatmap to show result of fish exact test of cell proportion.}
+\title{Heatmap to show result of Fisher exact test of cell proportion.}
 \usage{
 plotOR(
   testresult,
@@ -33,14 +33,63 @@ plotOR(
 \arguments{
 \item{testresult}{A data frame from result of cell_test.}
 
+\item{OR}{Column name for odds ratio values. Default is 'OR'.}
+
+\item{Status}{Column name for group/status variable. Default is 'Group'.}
+
+\item{Celltype}{Column name for cell type variable. Default is 'Annotation'.}
+
+\item{Pvalue}{Column name for p-value. Default is 'adj.Pvalue'.}
+
+\item{display_numbers}{Logical. If TRUE, show numbers on the heatmap.
+Default is TRUE.}
+
 \item{label}{What type of text filled in heatmap when display_numbers is TRUE.
 \itemize{
  \item{Pstar}: display '*' to show significance;
  \item{OR}: display values from 'OR' column.
 }}
+
+\item{log2.transfer}{Logical. If TRUE, apply log2 transformation to OR values.}
+
+\item{negative.log10.transfer}{Logical. If TRUE, apply -log10 transformation
+to OR values.}
+
+\item{rowname.order}{Optional character vector specifying row order.}
+
+\item{colname.order}{Optional character vector specifying column order.}
+
+\item{cut.off}{Optional numeric vector of length 2 for value truncation.}
+
+\item{breaks.hp}{Custom breaks for the heatmap color mapping.}
+
+\item{legend.breaks}{Custom legend break points.}
+
+\item{legend.breaks.raw}{Logical. If TRUE, use raw values for legend breaks.}
+
+\item{legend.labels.raw}{Logical. If TRUE, use raw values for legend labels.}
+
+\item{colors}{Custom color palette for the heatmap.}
+
+\item{color.ramp}{Alternative custom color ramp for the heatmap.}
+
+\item{mid.point.positive}{Midpoint for positive values in color scaling.
+Default is 1.}
+
+\item{mid.point.negative}{Midpoint for negative values in color scaling.
+Default is 0.}
+
+\item{legend.title}{Title for the legend.}
+
+\item{coord.flip}{Logical. If TRUE, flip coordinates (transpose the matrix).}
+
+\item{...}{Additional arguments passed to pheatmap.}
+}
+\value{
+A pheatmap object displaying the odds ratio heatmap.
 }
 \description{
-Heatmap to show result of fish exact test of cell proportion.
+Heatmap to show result of Fisher exact test of cell proportion.
 }
 \examples{
 # 2x2
@@ -49,7 +98,7 @@ statdf <- cell_test(meta_epi, Group = 'Group',Annotation = 'Annotation',
 Sample = 'Sample', model = '2x2', test = 'fisher',alternative = 'two.sided',
 adjust.method = 'BH')
 # plot
-plotOR(statdf, OR = 'OR', Status = 'Group', Celltype = 'Annotation', 
+plotOR(statdf, OR = 'OR', Status = 'Group', Celltype = 'Annotation',
 Pvalue = 'adj.Pvalue', display_numbers = F, label = 'Pstar',
 log2.transfer = F, cut.off = c(-Inf,10), mid.point.positive = 1,coord.flip = F)
 }

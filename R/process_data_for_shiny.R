@@ -1,10 +1,11 @@
-#' Shuffle cells for iSEE
+#' Shuffle cells for iSEE.
 #'
 #' @param SeuratS4 A Seurat object.
-#' @param num Shuffle cell number.
-#' @param select.meta metadata reserved.
-#' @return
-#' A SingleCellExperiment object.
+#' @param num Integer. Target number of cells to subset. Default is 1000.
+#' @param select.meta Character vector. Metadata columns to retain. Default is c("nFeature_RNA","nCount_RNA").
+#' @param Assay_used Character. Assay to use. Default is "RNA".
+#' @param reduction Character. Reduction method to keep ("tsne" or "umap"). The other is removed. Default is "tsne".
+#' @return A SingleCellExperiment object with subsetted cells.
 #' @examples
 #' data('pbmc')
 #' pbmc@@meta.data$Annotaion <- Idents(pbmc)
@@ -46,9 +47,10 @@ sce_10000 <- function(SeuratS4 = SeuratS4, num = 1000, select.meta = c("nFeature
   SingleCellExperiment::counts(m_sce) <- SeuratS4@assays[[Assay_used]]@data[, colnames(m_sce)]
   return(m_sce)
 }
-#' Visualize single cell RNA-Seq data in HTML format.
+#' Visualize single cell RNA-Seq data in HTML format using iSEE.
 #'
 #' @param data A SingleCellExperiment object.
+#' @return Opens an interactive iSEE application in the browser. No return value.
 #' @examples
 #' data('pbmc')
 #' pbmc@@reductions$pca <- NULL

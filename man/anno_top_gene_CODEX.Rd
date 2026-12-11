@@ -13,6 +13,15 @@ anno_top_gene_CODEX(
   assign.noise = F
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+\item{markerlist}{A data.frame of marker genes (e.g. from Seurat::FindAllMarkers).}
+\item{markerdf}{A data.frame of marker genes.}
+\item{group.by}{Character. Column name in meta.data defining groups.}
+\item{cut.off}{Parameter passed to the underlying implementation.}
+\item{assign.noise}{Parameter passed to the underlying implementation.}
+}
+
 \description{
 Annotate raw clusters by max expression, and return an object with annotation Idents
 }

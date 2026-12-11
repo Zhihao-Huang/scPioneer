@@ -2,7 +2,7 @@
 % Please edit documentation in R/pathway_enrichment.R
 \name{changeID}
 \alias{changeID}
-\title{Function for gene ID transform}
+\title{Convert gene ID format using biomaRt.}
 \usage{
 changeID(
   genelist,
@@ -13,6 +13,27 @@ changeID(
   toType = c("SYMBOL", "ENTREZID", "ENSEMBL")[1]
 )
 }
+\arguments{
+\item{genelist}{Character vector. Gene IDs to convert.}
+
+\item{species}{Character. Either \code{"Homosapiens"} or \code{"mm10"}.}
+
+\item{biomart}{Character. BioMart database name. Default is
+\code{"ENSEMBL_MART_ENSEMBL"}.}
+
+\item{host}{Character. BioMart host URL. Default is
+\code{"dec2016.archive.ensembl.org"}.}
+
+\item{keyType}{Character. Input gene ID type. One of \code{"SYMBOL"},
+\code{"ENTREZID"}, or \code{"ENSEMBL"}.}
+
+\item{toType}{Character. Output gene ID type. One of \code{"SYMBOL"},
+\code{"ENTREZID"}, or \code{"ENSEMBL"}.}
+}
+\value{
+A data.frame with two columns: the input gene IDs and the converted IDs.
+}
 \description{
-Function for gene ID transform
+Converts gene identifiers (e.g., SYMBOL, ENTREZID, ENSEMBL) between different
+formats using the biomaRt package.
 }

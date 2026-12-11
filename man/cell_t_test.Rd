@@ -2,7 +2,7 @@
 % Please edit documentation in R/proportion_statistics.R
 \name{cell_t_test}
 \alias{cell_t_test}
-\title{T-test of cell number}
+\title{T-test comparing cell counts across groups.}
 \usage{
 cell_t_test(
   metadf,
@@ -12,6 +12,23 @@ cell_t_test(
   alternative = c("two.sided", "great", "less")
 )
 }
+\arguments{
+\item{metadf}{A data.frame with cell-level metadata.}
+
+\item{Group}{Character. Column name for group labels. Default is \code{"Group"}.}
+
+\item{Annotation}{Character. Column name for cell type annotation.
+Default is \code{"Annotation"}.}
+
+\item{Sample}{Character. Column name for sample IDs. Default is \code{"Sample"}.}
+
+\item{alternative}{Character. Alternative hypothesis: \code{"two.sided"},
+\code{"greater"}, or \code{"less"}.}
+}
+\value{
+A matrix of p-values, with rows = cell types and columns = groups.
+}
 \description{
-T-test of cell number
+For each cell type, performs a t-test comparing the cell count in one group
+versus all other groups combined.
 }

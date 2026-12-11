@@ -2,7 +2,7 @@
 % Please edit documentation in R/db_manager_and_explore.R
 \name{upload_marker}
 \alias{upload_marker}
-\title{Upload markers for AngryCellDB v1.2.0}
+\title{Upload marker genes to the AngryCellDB shared database}
 \usage{
 upload_marker(
   txtfilename,
@@ -11,9 +11,25 @@ upload_marker(
   version = NULL
 )
 }
+\arguments{
+\item{txtfilename}{Path to the input tab-separated marker file.}
+
+\item{author}{Author name for attribution. Default "anonymous".}
+
+\item{outdir}{Output directory for the shared database file. Default
+"/BGFS1/projectdata/jasper/database/marker_collection".}
+
+\item{version}{Version string. If NULL, uses the installed angrycell package version. Default NULL.}
+}
+\value{
+Called for side effect (appends to the database file). No return value.
+}
 \description{
-Upload markers for AngryCellDB v1.2.0
+Reads a tab-separated marker gene file and appends it to the shared database file.
+Supports both human (Homosapiens) and mouse (mm10) species.
 }
 \examples{
-upload_marker('/BGFS1/projectdata/jasper/database/marker_collection/marker_collection_template_v1.2.0.txt', author = "ShaoYu Song")
+\dontrun{
+upload_marker('marker_template.txt', author = "ShaoYu Song")
+}
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/orthologs_mm_hs.R
 \name{Get_orthologs_mouse_human}
 \alias{Get_orthologs_mouse_human}
-\title{Get orthologs between mouse and human.}
+\title{Retrieve ortholog mappings between mouse and human genes.}
 \usage{
 Get_orthologs_mouse_human(
   version = 104,
@@ -14,22 +14,33 @@ Get_orthologs_mouse_human(
 )
 }
 \arguments{
-\item{version}{Version of ensembl.}
+\item{version}{Integer. Ensembl version (e.g., 104).}
 
-\item{using.local.file}{Whether to use annotation file from local directory instead of connecting to internet.}
+\item{using.local.file}{Logical. If TRUE, read ortholog data from a local
+file instead of querying biomaRt online.}
 
-\item{file.dir}{Directory for annotation file.}
+\item{file.dir}{Character. Directory containing the local ortholog data file.}
 
-\item{remove.duplicated}{Whether to remove duplicated gene symbol.}
+\item{using.local.data}{Logical. If TRUE, use pre-loaded ortholog data from
+the package environment instead of querying biomaRt.}
 
-\item{only.one.to.one}{Whether to keep rows in which both gene symbol and ensembl ID are unique.}
+\item{remove.duplicated}{Logical. If TRUE, remove rows with empty symbols
+and duplicated MGI or HGNC symbols. Default is TRUE.}
+
+\item{only.one.to.one}{Logical. If TRUE, keep only rows with unique
+one-to-one ortholog mappings. Default is FALSE.}
+}
+\value{
+A data.frame with columns: HGNC_symbol, HGNC_ensembl_gene_id,
+  MGI_symbol, MGI_ensembl_gene_id.
 }
 \description{
-Get orthologs between mouse and human.
+Uses biomaRt to fetch ortholog gene mappings between human (HGNC) and mouse
+(MGI) gene symbols and Ensembl IDs. Supports local cached files as an
+alternative to online queries.
 }
 \examples{
 df <- Get_orthologs_mouse_human(using.local.file=T)
 filedir <- '/BGFS1/home/huangzh/workspace/database/orthologs/mouse_human/'
 df <- Get_orthologs_mouse_human(version = 104, using.local.file = T,file.dir = filedir, only.one.to.one = T)
-
 }

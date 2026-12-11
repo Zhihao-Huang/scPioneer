@@ -2,7 +2,7 @@
 % Please edit documentation in R/proportion_statistics.R
 \name{MASC_multi}
 \alias{MASC_multi}
-\title{MASC - Mixed effect modeling of Associations of Single Cells}
+\title{MASC (Mixed effect modeling of Associations of Single Cells) for multiple comparisons.}
 \usage{
 MASC_multi(
   dataset,
@@ -18,12 +18,45 @@ MASC_multi(
   ncores = 4
 )
 }
+\arguments{
+\item{dataset}{A data.frame containing the contrast factor, random, and
+fixed effects for the model.}
+
+\item{cluster}{Character. Column name for cluster assignments.}
+
+\item{contrast}{Character. Column name for the variable to test.}
+
+\item{model}{Character. Comparison model: \code{"2x2"} (each group vs rest)
+or \code{"pairs"} (all pairwise comparisons).}
+
+\item{random_effects}{Character vector. Terms to model as random effects.}
+
+\item{fixed_effects}{Character vector. Terms to model as fixed effects.}
+
+\item{adjust.method}{Character. P-value adjustment method. Default is
+\code{"BH"}.}
+
+\item{verbose}{Logical. If TRUE, print progress messages. Default is FALSE.}
+
+\item{save_models}{Logical. If TRUE, save mixed-effects model objects.
+Default is FALSE.}
+
+\item{save_model_dir}{Character. Directory to save model objects.}
+
+\item{ncores}{Integer. Number of cores for parallel processing. Default is 4.}
+}
+\value{
+A data.frame with columns: Celltype, Pvalue, OR (odds ratio),
+  Status (for "2x2") or g1/g2 (for "pairs"), and adjust.P.
+}
 \description{
-MASC - Mixed effect modeling of Associations of Single Cells
+Extends MASC to handle multiple group comparisons, either by testing each
+group against all others (\code{"2x2"}) or by testing all pairwise
+combinations (\code{"pairs"}).
 }
 \examples{
 stat2x2 <- MASC_multi(meta200, cluster = 'maingroups', contrast = 'Group',
-random_effects = 'Sample',model = '2x2')
+  random_effects = 'Sample', model = '2x2')
 stat_pairs <- MASC_multi(meta200, cluster = 'maingroups', contrast = 'Group',
-random_effects = 'Sample',model = 'pairs')
+  random_effects = 'Sample', model = 'pairs')
 }

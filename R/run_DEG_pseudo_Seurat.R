@@ -1,6 +1,11 @@
 #' Check whether there is special symbol in names of cell barcode or annotation to avoid error.
 #'
-#' @param celltype A vector, can be barcode or annotation.
+#' @param celltype A character vector, can be barcode or annotation.
+#' @param pattern Character, regex pattern to search for (default NULL).
+#' @param replacement Character, replacement string for matched patterns (default NULL).
+#' @param fixed Logical, whether pattern is a fixed string (default FALSE).
+#'
+#' @return A character vector with special symbols replaced according to the specified pattern and replacement.
 #'
 #' @export
 check_replace_name <- function(celltype, pattern = NULL, replacement = NULL, fixed = F) {
@@ -16,31 +21,44 @@ check_replace_name <- function(celltype, pattern = NULL, replacement = NULL, fix
   }
   return(celltype)
 }
-#' DEG methods for benchmarking single-cell RNA-seq data.
-#' 
-#' 
+#' DEG methods for benchmarking single-cell RNA-seq data using pseudobulk approach (Seurat aggregation).
+#'
 #' @param object A Seurat object.
-#' @param groupname Column name of meta.data including 2 groups to performing differential expression.
+#' @param groupname Column name in meta.data including 2 groups for performing differential expression.
 #' @param ident.1 One cluster in groupname.
-#' @param ident.2 Another cluster in groupname.
-#' @param covariates Column names in meta.data for confounding effect correction.
-#' @param min.pct Minimum fraction of min.pct cells in either of the two populations in groupname.
-#' @param logfc.threshold Minimum log2 Fold-change value
-#' @param test.method test method to use.
-#' @param pseudobulk Whether to perform pseudobulk anlaysis by Seurat::AggregateExpression.
-#' @param pseudobulk_covar covariates for pseudobulk generation.
-#' @param pseudo_count pseudo count for log normalization in some method (DESeq2).
-#' @param adjust.method Adjusted method for P-value.
-#' @param n.cores Number of cores for parallel processes.
-#' @param workdir Output directory for temporary result.
-#' @param ... Arguments passed to other methods and to specific DE methods. 
-#' @examples 
+#' @param ident.2 Another cluster in groupname (default NULL).
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0).
+#' @param logfc.threshold Minimum absolute log2 fold-change value (default 0).
+#' @param min.cell Minimum number of cells required per group (default 50).
+#' @param test.method Character vector of test methods to run. See details for available options.
+#' @param pseudobulk_covar Character vector of column names in meta.data to use for pseudobulk aggregation.
+#' @param pseudo_count Pseudo count for log normalization in some methods (e.g. DESeq2) (default 1).
+#' @param adjust.method Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none".
+#' @param n.cores Integer, number of cores for parallel processes (default 1).
+#' @param workdir Character, output directory for temporary results (default NULL, uses tempdir).
+#' @param ... Additional arguments passed to specific DE method functions.
+#'
+#' @return A list of differential expression results, one element per test.method.
+#'
+#' @details Available test methods include:
+#' \itemize{
+#'   \item Seurat-based: Seurat_wilcox, Seurat_t, Seurat_negbinom, Seurat_poisson, Seurat_MAST, Seurat_DESeq2
+#'   \item limma: limma_trend, limma_voom
+#'   \item Pseudobulk: DESeq2_LRT, DESeq2_Wald, edgeR_LRT, edgeR_QLF
+#'   \item Monocle3: Monocle3_quasipoisson, Monocle3_negbinomial, Monocle3_poisson, etc.
+#'   \item Other: SCDE, miloDE
+#'   \item DAseq: DAseq_STG, DAseq_wilcox, DAseq_t, DAseq_negbinom, DAseq_poisson, DAseq_MAST, DAseq_DESeq2
+#'   \item Meld: Meld_rank, Meld_t-test, Meld_wald, Meld_lrt, Meld_Seurat_*
+#' }
+#'
+#' @examples
 #' pbmc <- readRDS('../data/pbmc_v4.rds')
 #' pbmc <- subset(pbmc, Annotation %in% c('B','NK'))
 #' pbmc$Annotation <- factor(pbmc$Annotation, levels = unique(pbmc$Annotation))
 #' # includes random effects
 #' pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
-#' resultlistp <- run_DEG(pbmc, 'Annotation', 'B', 'NK', pseudobulk = T, test.method = c('Seurat_wilcox','glmGamPoi'), pseudobulk_covar = 'batch',min.pct = 0.3, logfc.threshold = 1)
+#' resultlistp <- run_DEG_pseudo_Seurat(pbmc, 'Annotation', 'B', 'NK', pseudobulk_covar = 'batch', test.method = c('Seurat_wilcox','glmGamPoi'), min.pct = 0.3, logfc.threshold = 1)
+#'
 #' @export
 run_DEG_pseudo_Seurat <- function(object, groupname, ident.1, ident.2 = NULL, 
                     min.pct = 0, logfc.threshold = 0, 

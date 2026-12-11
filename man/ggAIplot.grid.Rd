@@ -2,8 +2,7 @@
 % Please edit documentation in R/ggAIplot.R
 \name{ggAIplot.grid}
 \alias{ggAIplot.grid}
-\title{Raster points in UMAP in order to make umap pdf easily be loaded by AI. 
-This function is suitable for multi-facet plots.}
+\title{Raster points in multi-facet UMAP for AI-compatible PDF output}
 \usage{
 ggAIplot.grid(
   plot,
@@ -14,9 +13,28 @@ ggAIplot.grid(
   dpi = 300
 )
 }
+\arguments{
+\item{plot}{A ggplot object with facets.}
+
+\item{facet.by}{Character string naming the column in the plot data that
+defines the facets.}
+
+\item{calibration}{Numeric vector of length 4 specifying offsets for the
+raster image placement: c(xmin, xmax, ymin, ymax). Default is c(0,0,0,0).}
+
+\item{width}{Width of each temporary PNG raster in inches. Default is 10.}
+
+\item{height}{Height of each temporary PNG raster in inches. Default is 10.}
+
+\item{dpi}{Resolution of each temporary PNG raster. Default is 300.}
+}
+\value{
+A ggplot object with facet point layers replaced by rasterized
+  images.
+}
 \description{
-Raster points in UMAP in order to make umap pdf easily be loaded by AI. 
-This function is suitable for multi-facet plots.
+Rasterize point layers in a multi-facet ggplot to produce AI-friendly PDFs.
+This function is suitable for plots with faceted coordinates.
 }
 \author{
 Li Ziyi

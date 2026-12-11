@@ -1,4 +1,23 @@
-.Rproj.user
+# RStudio / R session files
+.Rproj.user/
 .Rhistory
 .RData
 .Ruserdata
+
+# macOS / editor clutter
+.DS_Store
+.claude/
+
+# Local working data and results (not part of the package)
+result/
+test/
+data-raw/
+
+# Build artifacts
+*.tar.gz
+*.Rcheck/
+inst/doc/
+
+# Local caches
+.cache/
+renv/library/

@@ -1,20 +1,27 @@
 #' Differential expression using MAST
-#' 
+#'
 #' @param object A Seurat object.
-#' @param groupname Column name of meta.data including 2 groups to performing differential expression.
+#' @param group.colname Column name of meta.data including 2 groups for performing differential expression.
 #' @param ident.1 One cluster in groupname.
 #' @param ident.2 Another cluster in groupname.
-#' @param min.cell The minimum number of cells in each group.
 #' @param covariates Column names in meta.data for confounding effect correction.
-#' @param random_effect.vars Covariates accounted for random effect.
-#' @param method Argument to zlm. Character vector, either 'glm', 'glmer' or 'bayesglm'.
-#' @param ebayes Argument to zlm. If TRUE, regularize variance using empirical bayes method.
-#' @param n.cores How many cores to use.
-#' 
-#' @references Seurat::MASTDETest; Andrew McDavid, Greg Finak and Masanao Yajima (2017). 
-#' MAST: Model-based Analysis of Single Cell Transcriptomics. R package version 1.26.0. 
+#' @param random_effect.vars Covariates accounted for as random effects in mixed model.
+#' @param min.pct Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).
+#' @param logfc.threshold Minimum absolute log2 fold-change value for filtering (default 0).
+#' @param method Character vector, either 'glm', 'glmer' or 'bayesglm'. Passed to \code{zlm}.
+#' @param ebayes Logical. If TRUE, regularize variance using empirical Bayes method.
+#' @param pseudo_count Pseudo count added to expression values before log2 transformation (default 1).
+#' @param parallel Logical, whether to use parallel processing (default TRUE).
+#' @param n.cores Integer, number of cores for parallel processing (default 4).
+#' @param p.adjust.method Method for multiple testing correction (default "fdr").
+#' @param ... Additional parameters passed to \code{zlm}.
+#'
+#' @references Seurat::MASTDETest; Andrew McDavid, Greg Finak and Masanao Yajima (2017).
+#' MAST: Model-based Analysis of Single Cell Transcriptomics. R package version 1.26.0.
 #' https://github.com/RGLab/MAST/. https://github.com/satijalab/seurat/issues/3712
-#' 
+#'
+#' @return A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
+#'
 #' @examples
 #' pbmc <- scPioneer::pbmc
 #' pbmc$batch <- c(rep('sample1',1000), rep('sample2',1000),rep('sample3',638))
@@ -22,7 +29,7 @@
 #' subs4 <- subs4[rowSums(GetAssayData(subs4, slot = 'counts')) > 100, ]
 #' MASTdf <- DEG_MAST(subs4, 'Annotation', ident.1 = 'CD14+ Mono', ident.2 = 'FCGR3A+ Mono', covariates = 'percent.mt')
 #' MASTdf <- DEG_MAST(subs4, 'Annotation', ident.1 = 'CD14+ Mono', ident.2 = 'FCGR3A+ Mono', covariates = 'percent.mt', random_effect.vars = 'batch', method = 'glmer', ebayes = F)
-#' 
+#'
 #' @export
 DEG_MAST <- function(object, group.colname, ident.1, ident.2,  
                      covariates = NULL, random_effect.vars = NULL,

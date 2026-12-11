@@ -1,23 +1,32 @@
-#' Marker data frame to input data for add.db
-#' 
-#' @examples 
+#' Convert a marker data frame to the format required by AngryCellDB
+#'
+#' Takes a data.frame with cell type annotations and marker genes, then groups by
+#' cell type and concatenates gene symbols with commas.
+#'
+#' @param mdf A data.frame with columns \code{cellName} (cell type names) and \code{geneSymbol} (marker genes).
+#' @return A data.frame with columns \code{cellName} and \code{geneSymbol}, where multiple
+#'   markers for the same cell type are collapsed into comma-separated strings.
+#' @examples
 #' mdf <- data.frame(cellName = c('Naive_CD4T','Naive_CD4T','Naive_CD4T','Epithelial','Epithelial'),
 #' geneSymbol = c('CD3D','CD4','CCR7','EPCAM','KRT8'), stringsAsFactors = F)
 #' user_db <- add_db_df(mdf)
-#' 
 #' @export
 add_db_df <- function (mdf = NULL) {
-  df <- mdf %>% group_by(cellName) %>% 
+  df <- mdf %>% group_by(cellName) %>%
     summarise(geneSymbol = paste0(geneSymbol, collapse = ","))
   return(df)
 }
 
-#' Marker list to input data for add.db
-#' 
-#' @examples 
+#' Convert a named marker list to the format required by AngryCellDB
+#'
+#' Takes a named list where names are cell types and values are marker gene vectors,
+#' then converts to a data.frame with comma-separated gene symbols.
+#'
+#' @param mlist A named list of marker genes. Names are cell types, values are character vectors of gene symbols.
+#' @return A data.frame with columns \code{cellName} and \code{geneSymbol}.
+#' @examples
 #' mlist <- list('Naive CD4 T cell' = c('CD3D','CD4','CCR7'),'Epithelial' = c('EPCAM','KRT8'))
 #' user_db <- add_db_list(mlist)
-#' 
 #' @export
 add_db_list <- function (mlist = NULL) {
   mlist_str <- list()
@@ -32,7 +41,18 @@ add_db_list <- function (mlist = NULL) {
   return(addm)
 }
 
-#' Search markers or cell types.
+#' Search for marker genes or cell types in the AngryCell database
+#'
+#' Given a gene name or cell type, searches the built-in AngryCellDB marker database
+#' and returns matching cell types (when searching by gene) or marker genes (when
+#' searching by cell type).
+#'
+#' @param genename Character vector of gene symbols to search.
+#' @param cellname Character vector of cell type names to search.
+#' @param use.specific.marker Logical; if TRUE, uses only specific (high-confidence) markers for gene search.
+#'   Default FALSE.
+#' @return A matrix with matching cell types (when searching by gene) or marker genes
+#'   (when searching by cell type). Includes reference information.
 #' @export
 angrycelldb <- function (genename = NULL, cellname = NULL, use.specific.marker = F) {
   mlist <- c(mlist1,mlist2,mlist3)
@@ -86,8 +106,14 @@ angrycelldb <- function (genename = NULL, cellname = NULL, use.specific.marker =
   }
 }
 
-#' Show all cell types in tree。
+#' Show all cell types in a hierarchical tree structure
 #'
+#' Generates a mindmap (markdown or text) showing the hierarchical structure of
+#' all cell types in the AngryCellDB database.
+#'
+#' @param outfile Output file path. If NULL, displays in console. Default NULL.
+#' @param type Output format: "text" (default) or "mindmap".
+#' @return Called for side effect (writes to file or console). No return value.
 #' @export
 
 List_all_celltypes <- function(outfile = NULL, type = "text"){
@@ -108,21 +134,10 @@ List_all_celltypes <- function(outfile = NULL, type = "text"){
   mindr::mm(from = input, to = outfile, type = type, root = "Cell types")
 }
 
-#' seurat object
+#' Show template for uploading markers to AngryCellDB
 #'
-#' a seurat object for example
-#'
-#' @examples
-#' pbmc <- data('pbmc')
-"pbmc"
-
-#' meta data
-#'
-#' @examples
-#' meta200 <- data('meta200')
-"meta200"
-
-#' Template of uploading markers for AngryCellDB v1.2.0
+#' @param version Character. Version of the template format. Default "v1.2.0".
+#' @return A data.frame showing the first 3 rows of the template.
 #' @examples
 #' Template()
 #' @export
@@ -132,9 +147,21 @@ Template <- function(version = 'v1.2.0') {
   }
   return(h)
 }
-#' Upload markers for AngryCellDB v1.2.0
+#' Upload marker genes to the AngryCellDB shared database
+#'
+#' Reads a tab-separated marker gene file and appends it to the shared database file.
+#' Supports both human (Homosapiens) and mouse (mm10) species.
+#'
+#' @param txtfilename Path to the input tab-separated marker file.
+#' @param author Author name for attribution. Default "anonymous".
+#' @param outdir Output directory for the shared database file. Default
+#'   "/BGFS1/projectdata/jasper/database/marker_collection".
+#' @param version Version string. If NULL, uses the installed angrycell package version. Default NULL.
+#' @return Called for side effect (appends to the database file). No return value.
 #' @examples
-#' upload_marker('/BGFS1/projectdata/jasper/database/marker_collection/marker_collection_template_v1.2.0.txt', author = "ShaoYu Song")
+#' \dontrun{
+#' upload_marker('marker_template.txt', author = "ShaoYu Song")
+#' }
 #' @export
 upload_marker <- function (txtfilename, 
           author = "anonymous", 
@@ -266,11 +293,19 @@ upload_marker <- function (txtfilename,
 #' @param markers general expressing genes.
 #' @param Definite_markers specific markers of this cell type.
 #' @param author user who uploads this data.
-#' 
+#' Upload a new cell type with markers to the AngryCellDB database file
+#'
+#' Appends a custom cell type entry with marker genes to the AngryCellDB text database.
+#' Both regular markers and definite (high-confidence) markers are supported.
+#'
+#' @param cellname Character. Name of the cell type to add.
+#' @param markers Character vector of marker gene symbols for this cell type.
+#' @param Definite_markers Character vector of high-confidence/definitive marker genes.
+#' @param author Character. Name of the contributor. Default "User".
+#' @return Called for side effect (appends to database file). Prints confirmation message.
 #' @examples
 #' uploaddb('CD4+ naive T cell', markers = c('CD4','LEF1','TCF7','CCR7','SELL'),
 #' Definite_markers = c('CD4','CCR7'), author = 'Zhihao Huang')
-#' 
 #' @export
 uploaddb <- function (cellname, markers = "_", Definite_markers = "_", author = "User") 
 {

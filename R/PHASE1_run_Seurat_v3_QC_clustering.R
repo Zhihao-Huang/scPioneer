@@ -1,5 +1,59 @@
 #' Run QC and clustering using Seurat v3.
-#' 
+#'
+#' A comprehensive pipeline that processes scRNA-seq data using Seurat v3.
+#' Steps include: creating Seurat object, QC, doublet detection (scrublet or
+#' scDblFinder), normalization, variable gene selection, scaling, PCA,
+#' batch-effect correction, UMAP, clustering, and optional DEG analysis.
+#'
+#' @param param A named list of parameters, as returned by
+#'   \code{PHASE1_run_Seurat_v3_QC_clustering_param_template()}. Key parameters
+#'   include:
+#'   \describe{
+#'     \item{samplelist}{Path to a tab-separated file with sample metadata
+#'       (columns: datadir, samplename).}
+#'     \item{object}{Path to an existing Seurat object RDS file.}
+#'     \item{subset_colname}{Column name for subsetting the existing object.}
+#'     \item{subset_type}{Values to keep when subsetting.}
+#'     \item{sample_colname}{Column name for sample IDs in meta.data.}
+#'     \item{project}{Project name.}
+#'     \item{outdir}{Output directory.}
+#'     \item{min.cells}{Minimum cells for a gene to be retained.}
+#'     \item{min.features}{Minimum features per cell.}
+#'     \item{max.features}{Maximum features per cell.}
+#'     \item{min.UMIs}{Minimum UMI count per cell.}
+#'     \item{max.UMIs}{Maximum UMI count per cell.}
+#'     \item{max.mt}{Maximum mitochondrial percentage.}
+#'     \item{cal_cellcycle}{Calculate cell-cycle scores.}
+#'     \item{plot.raw}{Generate raw QC plots.}
+#'     \item{normalize_method}{Normalization method: "LogNormalize" or "SCT".}
+#'     \item{scale.factor}{Scale factor for LogNormalize.}
+#'     \item{var.to.regress}{Variables to regress out.}
+#'     \item{scale.all.gene}{Scale all genes (vs. only HVGs).}
+#'     \item{nFeatures}{Number of HVGs to select.}
+#'     \item{vargene.method}{HVG selection method.}
+#'     \item{npcs}{Number of PCs to compute.}
+#'     \item{dims.use}{Number of dimensions to use.}
+#'     \item{select_PCs}{Vector of PC indices for downstream analysis.}
+#'     \item{reduction_name}{Reduction to use for clustering.}
+#'     \item{batch_correct_method}{Batch correction: "SeuratV3", "harmony", or "NULL".}
+#'     \item{batch_correct_colname}{Column name for batch correction variable.}
+#'     \item{k.param}{k parameter for FindNeighbors.}
+#'     \item{resolution}{Clustering resolution.}
+#'     \item{cluster_algorithm}{Clustering algorithm (1 = Louvain, etc.).}
+#'     \item{detect.doublet}{Doublet detection method: "scrublet", "scDblFinder", or "NULL".}
+#'     \item{scdblFinder_dbr}{Expected doublet rate for scDblFinder.}
+#'     \item{scdblFinder_dbr.sd}{Standard deviation of doublet rate.}
+#'     \item{filter.doublet}{Remove detected doublets.}
+#'     \item{python_home}{Python environment path for scrublet.}
+#'     \item{expected.doublet.rate}{Expected doublet rate.}
+#'     \item{max.doublet.rate}{Maximum doublet score threshold.}
+#'     \item{is_multidata}{Whether data contains multiple samples.}
+#'     \item{species}{Species: "Human" or "Mouse".}
+#'     \item{do_DEG_wilcox}{Run Wilcoxon DEG analysis.}
+#'     \item{remove_noise}{Remove noise genes (MT, ribo, HSP).}
+#'   }
+#' @return A Seurat object after QC, normalization, dimensionality reduction,
+#'   batch correction, clustering, and optional DEG analysis.
 #' @export
 PHASE1_run_Seurat_v3_QC_clustering <- function(param) {
   ##########################################
@@ -518,8 +572,14 @@ PHASE1_run_Seurat_v3_QC_clustering <- function(param) {
   return(SeuratS4)
 }
 
-#' Parameter template for PHASE1_run_Seurat_v3_QC_clustering.
-#' 
+#' Generate default parameter template for PHASE1 QC and clustering pipeline.
+#'
+#' Returns a named list of default parameters for
+#' \code{PHASE1_run_Seurat_v3_QC_clustering}. Users can modify entries before
+#' passing the list to the main function.
+#'
+#' @return A named list with default parameter values for the Seurat v3 QC and
+#'   clustering pipeline.
 #' @export
 PHASE1_run_Seurat_v3_QC_clustering_param_template <- function() {
   ##config

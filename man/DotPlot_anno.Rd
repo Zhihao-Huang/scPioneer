@@ -33,6 +33,35 @@ DotPlot_anno(
   order.method = "DEG"
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+\item{features}{Character vector. Genes or features to use.}
+\item{angrydf}{Parameter passed to the underlying implementation.}
+\item{assay}{Character. Name of the Seurat assay to use.}
+\item{auto.order}{Parameter passed to the underlying implementation.}
+\item{sort.name.per.group.byAnnot}{Parameter passed to the underlying implementation.}
+\item{human.to.mouse}{Parameter passed to the underlying implementation.}
+\item{col.min}{Parameter passed to the underlying implementation.}
+\item{col.max}{Parameter passed to the underlying implementation.}
+\item{dot.min}{Parameter passed to the underlying implementation.}
+\item{dot.scale}{Parameter passed to the underlying implementation.}
+\item{color}{Character vector. Colors for plotting.}
+\item{group.by}{Character. Column name in meta.data defining groups.}
+\item{split.by}{Parameter passed to the underlying implementation.}
+\item{scale.by}{Parameter passed to the underlying implementation.}
+\item{scale.min}{Parameter passed to the underlying implementation.}
+\item{scale.max}{Parameter passed to the underlying implementation.}
+\item{y.size}{Parameter passed to the underlying implementation.}
+\item{x.size}{Parameter passed to the underlying implementation.}
+\item{x.vjust}{Parameter passed to the underlying implementation.}
+\item{x.hjust}{Parameter passed to the underlying implementation.}
+\item{x.angle}{Parameter passed to the underlying implementation.}
+\item{coord.flip}{Parameter passed to the underlying implementation.}
+\item{legend.color.name}{Parameter passed to the underlying implementation.}
+\item{cols}{Character vector. Colors for plotting.}
+\item{order.method}{Parameter passed to the underlying implementation.}
+}
+
 \description{
 Dotplot for marker gene from the result of angrycell.
 }

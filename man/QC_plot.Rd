@@ -2,7 +2,7 @@
 % Please edit documentation in R/seurat_process.R
 \name{QC_plot}
 \alias{QC_plot}
-\title{QC. Add percent.ribo or percent.HSP to object；return object or Ridgeplot.}
+\title{QC plotting and annotation of mitochondrial/ribosomal/HSP percentages.}
 \usage{
 QC_plot(
   SeuratS4,
@@ -17,16 +17,44 @@ QC_plot(
   return.obj = F
 )
 }
+\arguments{
+\item{SeuratS4}{A Seurat object.}
+
+\item{species}{Character. Species: \code{"Human"} or \code{"Mouse"}.}
+
+\item{ident}{Character vector. Cell identities to include in the plot.
+If NULL, uses all unique identities.}
+
+\item{add.line}{Logical. If TRUE, add dashed cutoff lines to plots.
+Default is FALSE.}
+
+\item{minF}{Integer. Minimum feature cutoff line. Default is 200.}
+
+\item{maxF}{Integer. Maximum feature cutoff line. Default is 10000.}
+
+\item{percmt}{Numeric. Mitochondrial percentage cutoff line. Default is 10.}
+
+\item{color.use}{Character vector. Colors for identity groups.}
+
+\item{combine}{Logical. If TRUE, combine plots into a single panel.
+Default is TRUE.}
+
+\item{return.obj}{Logical. If TRUE, return the Seurat object with added
+QC metrics instead of plotting. Default is FALSE.}
+}
+\value{
+If \code{return.obj = TRUE}, a Seurat object with percent.mt,
+  percent.ribo, and percent.HSP added. Otherwise, a ggplot or list of
+  ggplots.
+}
 \description{
-QC. Add percent.ribo or percent.HSP to object；return object or Ridgeplot.
+Adds mitochondrial, ribosomal, and HSP percentage metrics to a Seurat
+object and/or generates RidgePlots for QC visualization.
 }
 \examples{
 Idents(pbmc) <- pbmc$orig.ident
-QC_plot(pbmc, species = 'Human', add.line = T,minF = 200, maxF = 10000, percmt = 10)
+QC_plot(pbmc, species = 'Human', add.line = T, minF = 200, maxF = 10000, percmt = 10)
 pbmc <- subset(pbmc, subset = nFeature_RNA > 800)
 QC_plot(pbmc, species = 'Human', add.line = F)
-Idents(pbmc) <- pbmc$Annotation
-QC_plot(pbmc,species = 'Human', add.line = F)
-##return object with percent.ribo or percent.HSP
 pbmc <- QC_plot(pbmc, species = 'Human', return.obj = T)
 }

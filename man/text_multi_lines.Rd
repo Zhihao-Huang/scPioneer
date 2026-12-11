@@ -6,6 +6,11 @@
 \usage{
 text_multi_lines(string, text.max.length = 50)
 }
+\arguments{
+\item{string}{Character string to process.}
+\item{text.max.length}{Integer. Maximum text length before wrapping.}
+}
+
 \description{
 Convert string to multi lines.
 }

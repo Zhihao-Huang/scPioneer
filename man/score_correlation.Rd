@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_gene_score.R
 \name{score_correlation}
 \alias{score_correlation}
-\title{Function for M1M2_score.}
+\title{Scatter plot to show the correlation of two gene-set scores (e.g., M1 and M2 signatures).}
 \usage{
 score_correlation(
   object,
@@ -13,6 +13,22 @@ score_correlation(
   scatter_average = F
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{genesetlist}{A named list of two character vectors, each containing gene names for a signature (e.g., list(M1 = c(...), M2 = c(...))).}
+
+\item{cellpos}{A logical vector indicating which cells to include in the analysis.}
+
+\item{AddModuleScore}{Logical. If TRUE, uses \code{Seurat::AddModuleScore} to calculate scores; otherwise uses mean expression.}
+
+\item{genesetname}{Character. Name passed to \code{AddModuleScore} when \code{AddModuleScore = TRUE}.}
+
+\item{scatter_average}{Logical. If TRUE, overlays the average expression per cell type as filled points on the scatter plot.}
+}
+\value{
+A ggplot object showing a scatter plot of the two gene-set scores with a correlation value and diagonal line.
+}
 \description{
-Scatter plot to show correlation of 2 geneset.
+Scatter plot to show the correlation of two gene-set scores (e.g., M1 and M2 signatures).
 }

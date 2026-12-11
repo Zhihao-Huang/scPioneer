@@ -7,12 +7,17 @@
 color_generator(n, palette = 1, color.ramps = F)
 }
 \arguments{
-\item{n}{number of colors.}
+\item{n}{Integer. Number of colors to generate.}
 
-\item{palette}{palette of colors. 3 palettes are provided in function: 1,2,3. Or input a vector by user.}
+\item{palette}{Integer or character vector. If numeric (1, 2, or 3), selects one of three
+built-in palettes. Alternatively, a user-supplied character vector of colors can be used.}
 
-\item{color.ramps}{To extend color if n is larger than palette.}
+\item{color.ramps}{Logical. If TRUE, uses color ramps (via \code{colorRampPalette}) to extend
+the palette when n exceeds the number of available colors.}
+}
+\value{
+A character vector of hex color codes.
 }
 \description{
-Generate colors vector
+\strong{Deprecated}. Please use \code{scPalette2()} instead.
 }

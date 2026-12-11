@@ -2,7 +2,7 @@
 % Please edit documentation in R/pathway_enrichment.R
 \name{GSEA_all}
 \alias{GSEA_all}
-\title{Pathway analysis of DEGlist from FindMarkers using fGSEA.}
+\title{GSEA analysis for a list of DEG results using fGSEA.}
 \usage{
 GSEA_all(
   DEGdflist,
@@ -18,29 +18,48 @@ GSEA_all(
 )
 }
 \arguments{
-\item{species}{Species of input data.}
+\item{DEGdflist}{List of data.frames. Each element is the result of
+\code{Seurat::FindMarkers} for one cluster, containing at least columns
+\code{gene}, \code{avg_logFC}, and \code{cluster}. Recommend using
+\code{logfc.threshold = 0}.}
 
-\item{category}{Category of MsigDB, such as C2. Use list_all_GSEA_categories() to see all category. See https://www.gsea-msigdb.org/gsea/msigdb/ for details.}
+\item{species}{Character. Species name for msigdbr, e.g. \code{"Homo sapiens"}.}
 
-\item{subcategory}{Sub-class of the category, such as KEGG.}
+\item{category}{Character. MSigDB category (e.g., \code{"C2"}, \code{"H"}).
+Use \code{list_all_GSEA_categories()} to see available options.}
 
-\item{simplify_pathways}{Simplify the pathways names. Lower the alphabets and remove '_'.}
+\item{subcategory}{Character. Sub-category within the MSigDB category
+(e.g., \code{"KEGG"}, \code{"REACTOME"}).}
 
-\item{eps}{Minimum of P-value. See ?fgseaMultilevel.}
+\item{simplify_pathways}{Logical. If TRUE, simplify pathway names by
+removing prefixes, converting to lowercase, and replacing underscores
+with spaces. Default is TRUE.}
 
-\item{nPermSimple}{Number of permutations for estimation of P-values. See ?fgseaMultilevel.}
+\item{return.enrichment.plot}{Logical. If TRUE, return enrichment plots
+instead of results. Default is FALSE.}
 
-\item{DEGdf}{list of data frames from FindMarkers. DEGdf should include 3 columns: avg_logFC(the second celltype is negative), cluster(2 celltypes) and gene. Recommend logfc.threshold = 0.}
+\item{enrichment.plot.pathways}{Character. Pathway name to plot when
+\code{return.enrichment.plot = TRUE}.}
+
+\item{eps}{Numeric. Minimum p-value threshold for fgseaMultilevel.
+See \code{?fgseaMultilevel}. Default is 0.}
+
+\item{nPermSimple}{Integer. Number of permutations for simple p-value
+estimation. See \code{?fgseaMultilevel}. Default is 1000.}
+
+\item{n.cores}{Integer. Number of cores for parallel processing via
+\code{pbapply::pblapply}. Default is 4.}
+}
+\value{
+A list of data.frames, one per cluster, each containing fGSEA results
+  (pathway, pval, padj, log2err, ES, NES, size, leadingEdge) with an added
+  \code{celltype} column. If \code{return.enrichment.plot = TRUE}, returns
+  a list of ggplot objects.
 }
 \description{
-pathway – name of the pathway;
-pval – an enrichment p-value; 
-padj – a BH-adjusted p-value;
-log2err – the expected error for the standard deviation of the P-value logarithm.
-ES – enrichment score, same as in Broad GSEA implementation; 
-NES – enrichment score normalized to mean enrichment of random samples of the same size; 
-size – size of the pathway after removing genes not present in 'names(stats)'. 
-leadingEdge – vector with indexes of leading edge genes that drive the enrichment.
+Runs Gene Set Enrichment Analysis (GSEA) via \code{fgsea::fgseaMultilevel}
+on a list of DEG data.frames (one per cluster). Only positively enriched
+pathways (NES > 0) are returned.
 }
 \examples{
 DEG_GSEA <- parallel::mclapply(levels(Idents(pbmc)), function(x) {
@@ -54,5 +73,4 @@ mmk
 names(DEG_GSEA) <- levels(Idents(pbmc))
 gsealist <- GSEA_all(DEG_GSEA, category = 'C2',subcategory = NULL, n.cores = 10)
 fgsea_df <- do.call(rbind, gsealist)
-
 }

@@ -6,6 +6,10 @@
 \usage{
 PHASE1_run_Seurat_v5_QC_clustering(param)
 }
+\arguments{
+\item{param}{List. Named list of parameters for the pipeline step.}
+}
+
 \description{
 Run QC and clustering using Seurat v5
 }

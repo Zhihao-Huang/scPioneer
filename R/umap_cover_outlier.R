@@ -1,7 +1,22 @@
-#' Adjust layer of point to cover outliers.
-#' 
-#' @return 
-#' Ordered point names.
+#' Adjust layer of points to cover outliers
+#'
+#' Reorder cell names so that non-majority cells (outliers) are drawn last
+#' when plotting, ensuring they are visible on top of the dominant population.
+#'
+#' @param object A Seurat object.
+#' @param annotation Name of the metadata column containing cell annotations
+#'   (e.g. cell types or clusters).
+#' @param seurat_clusters Name of the metadata column containing Seurat
+#'   cluster assignments. Default is 'seurat_clusters'.
+#' @param reduction Name of the dimensional reduction to use for extracting
+#'   cell coordinates. Default is 'umap'.
+#'
+#' @return A character vector of cell names ordered so that the majority
+#'   annotation cells within each Seurat cluster come first, and outlier cells
+#'   (non-majority) are placed at the end.
+#'
+#' @importFrom dplyr group_by summarise
+#'
 #' @export
 cover_outlier <- function(object, annotation, 
                           seurat_clusters = 'seurat_clusters', 

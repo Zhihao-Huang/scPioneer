@@ -19,9 +19,30 @@ DEG_scMAGeCK(
 )
 }
 \arguments{
-\item{module}{RRA: test the association with a known marker using scMAGeCK-RRA; LR module for large-scale association test.}
+\item{object}{A Seurat object with GDO and scripr assays.}
 
-\item{GENE_FRAC}{A paramter for filtering low expressed genes. By default, only genes that have expressions in at least that fractions of cells (in raw count table) are kept. If raw count table is not found, will look into scaled expression, and only keep genes whose expression is greater than zero in at least that fraction of cells. Default: 0.01 description}
+\item{assay_gdo}{Character, name of the assay containing gRNA guide information (default "GDO").}
+
+\item{assay_scripr}{Character, name of the assay containing scripr threshold information (default "scripr_thred").}
+
+\item{covariates}{Character vector of column names in meta.data for confounding effect correction.}
+
+\item{BARCODE}{Character, file path for writing barcode information (default "/media/london_B/huangzh/project/benchmark_perturb/TEMP/BARCODE_10x.txt").}
+
+\item{module}{Character, analysis module: "RRA" for targeted marker association test or "LR" for large-scale association test.}
+
+\item{NEGCTRL}{Character, prefix or name of negative control gRNAs (default "non-targeting").}
+
+\item{target_gene}{Character, target gene name for RRA module (default "CD52").}
+
+\item{label}{Character, label prefix for output files (default "LR_result").}
+
+\item{PERMUTATION}{Integer, number of permutations for LR module (default 100).}
+
+\item{GENE_FRAC}{Numeric, fraction threshold for filtering lowly expressed genes (default 0.4).}
+}
+\value{
+Results from scMAGeCK analysis. For RRA module, returns results from \code{scmageck_rra}; for LR module, returns results from \code{scmageck_lr}.
 }
 \description{
 DEG using scMAGeCK

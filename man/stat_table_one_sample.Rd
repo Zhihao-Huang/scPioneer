@@ -2,7 +2,7 @@
 % Please edit documentation in R/seurat_process.R
 \name{stat_table_one_sample}
 \alias{stat_table_one_sample}
-\title{QC statistic for one sample}
+\title{Compute QC statistics for a single sample.}
 \usage{
 stat_table_one_sample(
   filtered_obj,
@@ -13,15 +13,35 @@ stat_table_one_sample(
   nCount_RNA = "nCount_RNA"
 )
 }
+\arguments{
+\item{filtered_obj}{A Seurat object after QC filtering (single sample).}
+
+\item{raw_cell_num}{Integer. Number of cells before filtering.}
+
+\item{percent.mt}{Character. Column name for mitochondrial percentage.
+Default is \code{"percent.mt"}.}
+
+\item{percent.ribo}{Character. Column name for ribosomal percentage.
+Default is \code{"percent.ribo"}.}
+
+\item{nFeature_RNA}{Character. Column name for feature count.
+Default is \code{"nFeature_RNA"}.}
+
+\item{nCount_RNA}{Character. Column name for UMI count.
+Default is \code{"nCount_RNA"}.}
+}
+\value{
+A single-row data.frame with mean QC metrics, raw cell count,
+  and final cell count.
+}
 \description{
-QC statistic for one sample
+Calculates mean QC metrics and cell counts for a single-sample Seurat object
+after filtering.
 }
 \examples{
 samples <- c(rep(c('sample1','sample2','sample3'),(ncol(pbmc) -1)/3),'sample1')
 pbmc@meta.data$Sample <- samples
 pbmc[["percent.ribo"]] <- PercentageFeatureSet(pbmc, pattern = "^RP[SL]")
-raw_sample <- pbmc$Sample
 pbmc_filtered <- subset(pbmc, subset = nFeature_RNA > 800)
 QC_table_one <- stat_table_one_sample(pbmc_filtered, ncol(pbmc))
-
 }

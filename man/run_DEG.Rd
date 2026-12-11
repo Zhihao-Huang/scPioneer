@@ -49,36 +49,64 @@ run_DEG(
 \arguments{
 \item{object}{A Seurat object.}
 
-\item{groupname}{Column name of meta.data including 2 groups to performing differential expression.}
+\item{groupname}{Column name in meta.data including 2 groups for performing differential expression.}
 
 \item{ident.1}{One cluster in groupname.}
 
-\item{ident.2}{Another cluster in groupname.}
+\item{ident.2}{Another cluster in groupname (default NULL).}
 
-\item{covariates}{Column names in meta.data for confounding effect correction.}
+\item{covariates}{Column names in meta.data for confounding effect correction (default NULL).}
 
-\item{min.pct}{Minimum fraction of min.pct cells in either of the two populations in groupname.}
+\item{min.pct}{Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0).}
 
-\item{logfc.threshold}{Minimum log2 Fold-change value}
+\item{logfc.threshold}{Minimum absolute log2 fold-change value (default 0).}
 
-\item{test.method}{test method to use.}
+\item{min.cell}{Minimum number of cells required per group (default 50).}
 
-\item{pseudo_count}{pseudo count for log normalization in some method (DESeq2).}
+\item{test.method}{Character vector of test methods to run. See details for available options.}
 
-\item{adjust.method}{Adjusted method for P-value.}
+\item{pseudo_count}{Pseudo count for log normalization in some methods (e.g. DESeq2) (default 1).}
 
-\item{n.cores}{Number of cores for parallel processes.}
+\item{adjust.method}{Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none".}
 
-\item{workdir}{Output directory for temporary result.}
+\item{n.cores}{Integer, number of cores for parallel processes (default 1).}
 
-\item{...}{Arguments passed to other methods and to specific DE methods.}
+\item{workdir}{Character, output directory for temporary results (default NULL, uses tempdir).}
 
-\item{pseudobulk}{Whether to perform pseudobulk anlaysis by Seurat::AggregateExpression.}
+\item{python2use_Meld}{Path to the Python binary for Meld analysis.}
 
-\item{pseudobulk_covar}{covariates for pseudobulk generation.}
+\item{python2use_scvi}{Path to the Python binary for scVI analysis.}
+
+\item{meld_script_path}{Path to the Python script for Meld analysis.}
+
+\item{meta_script_path}{Path to the Python script for Meld metadata calculation.}
+
+\item{deg_script_path}{Path to the Python script for Meld DEG calculation.}
+
+\item{classes_script_path}{Path to the Python script for Meld class assignment.}
+
+\item{scvi_script_path}{Path to the Python script for scVI DEG analysis.}
+
+\item{...}{Additional arguments passed to specific DE method functions.}
+}
+\value{
+A list of differential expression results, one element per test.method. The list also includes a "time.mins" element with the total execution time.
 }
 \description{
 DEG methods for benchmarking single-cell RNA-seq data.
+}
+\details{
+Available test methods include:
+\itemize{
+  \item Seurat-based: Seurat_wilcox, Seurat_t, Seurat_negbinom, Seurat_poisson, Seurat_DESeq2
+  \item GLM-based: t_test, poisson_Wald, negbinom_Wald
+  \item Specialized: MAST, scvi, limma_trend, limma_voom
+  \item Pseudobulk: glmGamPoi, DESeq2_LRT, DESeq2_Wald, edgeR_LRT, edgeR_QLF
+  \item Monocle3: Monocle3_quasipoisson, Monocle3_negbinomial, Monocle3_poisson, etc.
+  \item Other: SCDE, miloDE
+  \item DAseq: DAseq_STG, DAseq_wilcox, DAseq_t, DAseq_negbinom, DAseq_poisson, DAseq_MAST, DAseq_DESeq2
+  \item Meld: Meld_rank, Meld_t-test, Meld_wald, Meld_lrt, Meld_Seurat_*
+}
 }
 \examples{
 pbmc <- readRDS('../data/pbmc_v4.rds')
@@ -88,4 +116,5 @@ pbmc$Annotation <- factor(pbmc$Annotation, levels = unique(pbmc$Annotation))
 pbmc$batch <- c(rep('sample1',100), rep('sample2',100),rep('sample3',299))
 resultlist <- run_DEG(pbmc, 'Annotation', 'B', 'NK', covariates = 'batch', test.method = c('Seurat_t','glmGamPoi'), min.pct = 0.3, logfc.threshold = 1)
 resultlistp <- run_DEG(pbmc, 'Annotation', 'B', 'NK', pseudobulk = T, test.method = c('Seurat_wilcox','glmGamPoi'), pseudobulk_covar = 'batch',min.pct = 0.3, logfc.threshold = 1)
+
 }

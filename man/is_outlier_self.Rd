@@ -6,6 +6,13 @@
 \usage{
 is_outlier_self(metadata, metric, nmads = 5, mad.scale.factor = 1)
 }
+\arguments{
+\item{metadata}{A data.frame of cell metadata.}
+\item{metric}{Character. QC metric column in metadata.}
+\item{nmads}{Numeric. Number of MADs used as the outlier threshold.}
+\item{mad.scale.factor}{Numeric. Scaling factor for the MAD threshold.}
+}
+
 \description{
 Define outlier by MAD. Refer to https://www.sc-best-practices.org/preprocessing_visualization/quality_control.html
 }

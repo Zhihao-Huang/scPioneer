@@ -2,14 +2,10 @@
 % Please edit documentation in R/DEG_poisson_Wald.R
 \name{DEG_poisson_Wald}
 \alias{DEG_poisson_Wald}
-\title{Fitting gene expression using Poisson Regression model. 
-To transform the non-linear relationship to linear form, a link function is used which is the log for Poisson Regression. 
+\title{Fitting gene expression using Poisson Regression model.
+To transform the non-linear relationship to linear form, a link function is used which is the log for Poisson Regression.
 For that reason, a Poisson Regression model is also called log-linear model. The general mathematical form of Poisson Regression model is:
-log(y)=α+β1x1+β2x2+....+βnxn
-Where,
-y: Is the response variable
-α and β: are numeric coefficients, α being the intercept, sometimes α also is represented by β0, it's the same
-x is the predictor/explanatory variable.}
+log(y)=alpha+beta1*x1+beta2*x2+....+betan*xn}
 \usage{
 DEG_poisson_Wald(
   object,
@@ -26,28 +22,30 @@ DEG_poisson_Wald(
 \arguments{
 \item{object}{A Seurat object.}
 
-\item{groupname}{Column name of meta.data including 2 groups to performing differential expression.}
+\item{groupname}{Column name in meta.data including 2 groups for performing differential expression.}
 
 \item{ident.1}{One cluster in groupname.}
 
 \item{ident.2}{Another cluster in groupname.}
 
+\item{p.adjust.method}{Method for multiple testing correction (default "fdr").}
+
+\item{min.pct}{Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).}
+
+\item{logfc.threshold}{Minimum absolute log2 fold-change value for filtering (default 0).}
+
 \item{covariates}{Column names in meta.data for confounding effect correction.}
 
-\item{min.cell}{The minimum number of cells in each group.}
+\item{n.cores}{Integer, number of cores for parallel processing (default 4).}
 }
 \value{
-A coefficient data frame. The first column named Estimate is the coefficient values of α (intercept), β1 and so on.
+A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
 }
 \description{
-Fitting gene expression using Poisson Regression model. 
-To transform the non-linear relationship to linear form, a link function is used which is the log for Poisson Regression. 
+Fitting gene expression using Poisson Regression model.
+To transform the non-linear relationship to linear form, a link function is used which is the log for Poisson Regression.
 For that reason, a Poisson Regression model is also called log-linear model. The general mathematical form of Poisson Regression model is:
-log(y)=α+β1x1+β2x2+....+βnxn
-Where,
-y: Is the response variable
-α and β: are numeric coefficients, α being the intercept, sometimes α also is represented by β0, it's the same
-x is the predictor/explanatory variable.
+log(y)=alpha+beta1*x1+beta2*x2+....+betan*xn
 }
 \examples{
 pbmc <- scPioneer::pbmc

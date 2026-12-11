@@ -12,11 +12,24 @@ plotbox(
   outlier.size = 0.1
 )
 }
+\arguments{
+\item{metaf}{A data frame with columns: Sample, Group, and Celltype.}
+
+\item{color}{Character vector. Colors for groups. If NULL, uses scPalette1. Default is NULL.}
+
+\item{axis.line.size}{Numeric. Size of axis lines. Default is 0.1.}
+
+\item{box.line.size}{Numeric. Size of boxplot lines. Default is 0.1.}
+
+\item{outlier.size}{Numeric. Size of outlier points. Default is 0.1.}
+}
+\value{
+A ggplot boxplot object showing fraction of cell types per sample, grouped by group.
+}
 \description{
 Boxplot of fraction of cell number.
 }
 \examples{
 metaf <- meta200[,c('Sample','Group','Annotation')]
 plotbox(metaf)
-
 }

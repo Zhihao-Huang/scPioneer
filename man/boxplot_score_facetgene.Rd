@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_gene_score.R
 \name{boxplot_score_facetgene}
 \alias{boxplot_score_facetgene}
-\title{Box plot of gene score for each gene.}
+\title{Box plot of gene expression for each gene, faceted by feature.}
 \usage{
 boxplot_score_facetgene(
   object,
@@ -25,8 +25,46 @@ boxplot_score_facetgene(
   ...
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{assay}{Character. Assay to pull expression data from (default 'RNA').}
+
+\item{features}{A character vector of feature (gene) names to plot.}
+
+\item{group.by}{Character. Name of the metadata column used for grouping on the x-axis. If NULL, uses active identities.}
+
+\item{select.group}{Character vector. Subset of groups to include in the plot.}
+
+\item{color.use}{Character vector. Custom color palette. If NULL, uses \code{ggsci::scale_color_jco}.}
+
+\item{test.use}{Character. Statistical test for pairwise comparisons. One of 'none', 't', or 'wilcox'.}
+
+\item{adjust.method}{Character. Multiple testing correction method. One of 'holm', 'hochberg', 'hommel', 'bonferroni', 'BH', 'BY', 'fdr', or 'none'.}
+
+\item{plabel}{Character. Label type to display on significance brackets. One of 'p.adj.signif', 'p.adj', or 'p'.}
+
+\item{ref.group}{Character. Reference group for pairwise comparisons. If NULL, all pairwise comparisons are performed.}
+
+\item{remove.bracket}{Logical. If TRUE, removes the bracket lines from significance annotations.}
+
+\item{adjust_p_text_gap}{Numeric. Multiplier for the gap between significance bracket lines.}
+
+\item{adjust_p_text_height}{Numeric. Multiplier for the overall height of significance bracket labels.}
+
+\item{ylim}{Numeric vector of length 2. Custom y-axis limits (e.g., \code{c(0, 1)}). If NULL, calculated automatically.}
+
+\item{ylim.adjust}{Numeric. Multiplier applied to the maximum y-position when auto-calculating y-axis limits.}
+
+\item{return.stat}{Logical. If TRUE, returns the pairwise test results data frame instead of the plot.}
+
+\item{...}{Additional arguments passed to \code{ggpubr::stat_pvalue_manual}.}
+}
+\value{
+A ggplot object with boxplots faceted by each feature. If \code{return.stat = TRUE}, returns a data frame of pairwise test results.
+}
 \description{
-Box plot of gene score for each gene.
+Box plot of gene expression for each gene, faceted by feature.
 }
 \examples{
 cellt <- c('Naive CD4 T', 'Memory CD4 T','CD8 T','NK')

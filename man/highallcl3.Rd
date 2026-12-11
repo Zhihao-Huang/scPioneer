@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_highlight_cluster.R
 \name{highallcl3}
 \alias{highallcl3}
-\title{highlight points of all cluster by separated UMAP in different colors.}
+\title{highlight points of all cluster by separated UMAP in different colors (list-based approach).}
 \usage{
 highallcl3(
   SeuratS4,
@@ -19,15 +19,29 @@ highallcl3(
 \arguments{
 \item{SeuratS4}{A Seurat object.}
 
-\item{reduction}{Celect the reduction method.}
+\item{group.by}{Character. Column name in meta.data for grouping. If NULL, uses active ident. Default is NULL.}
+
+\item{reductions}{Character. Dimensional reduction method. Default is "umap".}
+
+\item{text.size}{Numeric. Title text size for each subplot. Default is 8.}
+
+\item{pt.size}{Numeric. Point size. Default is 0.1.}
+
+\item{AI.friendly}{Logical. If TRUE, apply AI-friendly formatting. Default is FALSE.}
+
+\item{return.list}{Logical. If TRUE, return list of individual ggplot objects instead of combined plot. Default is FALSE.}
+
+\item{ncol}{Integer. Number of columns in the combined plot. Default is NULL.}
+
+\item{color}{Character vector. Colors for each cluster. If NULL, uses "red" for all. Default is NULL.}
 }
 \value{
-A ggplot objects.
+A combined ggplot object from patchwork or a list of individual ggplot objects if return.list is TRUE.
 }
 \description{
-highlight points of all cluster by separated UMAP in different colors.
+highlight points of all cluster by separated UMAP in different colors (list-based approach).
 }
 \examples{
 data('pbmc')
-highallcl(pbmc,reduction = "umap")
+highallcl3(pbmc, reductions = "umap")
 }

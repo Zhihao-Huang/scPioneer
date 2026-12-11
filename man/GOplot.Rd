@@ -7,64 +7,86 @@
 GOplot(
   GOmat,
   show.top.term = 5,
+  same_rank_pick_one = F,
+  simplify.terms = F,
+  simplify.terms.word = F,
+  simplify.cutoff = 0.7,
+  simplify.verbose = F,
   log.adj.P = F,
   cell.order = NULL,
   term.order = NULL,
   coord_flip = F,
   color.use = NULL,
+  max.length = 100,
+  yaxis.lineheight = 0.5,
   text.y.size = 8,
   text.x.size = 10,
   legend.title.size = 10,
-  legend.text.size = 10
-)
-
-GOplot(
-  GOmat,
-  show.top.term = 5,
-  log.adj.P = F,
-  cell.order = NULL,
-  term.order = NULL,
-  coord_flip = F,
-  color.use = NULL,
-  text.y.size = 8,
-  text.x.size = 10,
-  legend.title.size = 10,
-  legend.text.size = 10
+  legend.text.size = 10,
+  plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm")
 )
 }
 \arguments{
-\item{GOmat}{Result of GO enrichment from clusterGO.}
+\item{GOmat}{A data.frame of GO enrichment results from \code{clusterGO},
+containing at least \code{ID}, \code{Description}, \code{celltype},
+\code{p.adjust} and \code{GeneRatio}.}
 
-\item{show.top.term}{Number of top GO terms of each cluster showed in dotplot.}
+\item{show.top.term}{Integer. Number of top GO terms shown per cell type.}
 
-\item{log.adj.P}{Show -log(adjust p value) instead of adjust p value.}
+\item{same_rank_pick_one}{Logical. If \code{TRUE}, keep exactly
+\code{show.top.term} terms per cell type instead of using \code{top_n}
+(which can return ties).}
 
-\item{cell.order}{Cell order showed in dotplot.}
+\item{simplify.terms}{Logical. If \code{TRUE}, remove semantically redundant
+GO terms with \code{clusterProfiler::simplify} (Wang similarity). Requires
+\pkg{clusterProfiler}, \pkg{GOSemSim} and \pkg{GO.db}.}
 
-\item{term.order}{GO terms order showed in dotplot.}
+\item{simplify.terms.word}{Logical. If \code{TRUE}, remove redundant GO terms
+by Jaccard similarity of cleaned \code{Description} words. Base R only;
+direction and dependence markers are protected from merging.}
 
-\item{coord_flip}{Parameter in ggplot.}
+\item{simplify.cutoff}{Numeric. Similarity cutoff shared by both simplifiers:
+default 0.7 for semantic similarity and 0.8 for word overlap.}
 
-\item{color.use}{Color patterns used for showing p value.}
+\item{simplify.verbose}{Logical. If \code{TRUE}, report how many GO terms
+were removed by simplification.}
 
-\item{text.y.size}{Text size of GO terms.}
+\item{log.adj.P}{Logical. If \code{TRUE}, show \code{-log10(p.adjust)}
+instead of the adjusted p-value.}
 
-\item{text.x.size}{Text size of Celltypes.}
+\item{cell.order}{Character vector. Order of cell types on the x-axis.}
 
-\item{legend.title.size}{Text size of legend title.}
+\item{term.order}{Character vector. Order of GO terms on the y-axis.}
 
-\item{legend.text.size}{Text size of legend text.}
+\item{coord_flip}{Logical. If \code{TRUE}, flip the plot coordinates.}
+
+\item{color.use}{Character vector. Colors used for the p-value gradient.}
+
+\item{max.length}{Integer. Maximum width (characters) of wrapped GO term
+labels on the y-axis.}
+
+\item{yaxis.lineheight}{Numeric. Line height of y-axis text.}
+
+\item{text.y.size}{Numeric. Font size of GO term labels.}
+
+\item{text.x.size}{Numeric. Font size of cell type labels.}
+
+\item{legend.title.size}{Numeric. Font size of the legend title.}
+
+\item{legend.text.size}{Numeric. Font size of the legend text.}
+
+\item{plot.margin}{A \code{grid::unit} vector of length 4 giving plot margins.}
+}
+\value{
+A \code{ggplot} dotplot of the selected GO terms.
 }
 \description{
-Dotplot of GO enrichment.
-
-Dotplot of GO enrichment.
+Plots the top enriched GO terms per cell type. Redundant terms can optionally
+be collapsed either by semantic similarity (\code{clusterProfiler::simplify})
+or by overlap of cleaned Description words (base R, Jaccard index).
 }
 \examples{
-markerlist <- FindAllMarkers(pbmc,only.pos = TRUE,logfc.threshold = 0.5)
-GOmat <- clusterGO(markerlist)
-GOplot(GOmat)
-markerlist <- FindAllMarkers(pbmc,only.pos = TRUE,logfc.threshold = 0.5)
+markerlist <- FindAllMarkers(pbmc, only.pos = TRUE, logfc.threshold = 0.5)
 GOmat <- clusterGO(markerlist)
 GOplot(GOmat)
 }

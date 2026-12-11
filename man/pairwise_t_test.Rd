@@ -2,10 +2,23 @@
 % Please edit documentation in R/proportion_statistics.R
 \name{pairwise_t_test}
 \alias{pairwise_t_test}
-\title{T-test}
+\title{Pairwise t-test on diversity indices between groups.}
 \usage{
 pairwise_t_test(df, alternative = "two.sided", adjust.method = "BH")
 }
+\arguments{
+\item{df}{A data.frame with columns \code{div_index} and \code{group}
+(from \code{vegan_diver}).}
+
+\item{alternative}{Character. Alternative hypothesis: \code{"two.sided"},
+\code{"greater"}, or \code{"less"}. Default is \code{"two.sided"}.}
+
+\item{adjust.method}{Character. P-value adjustment method (e.g., \code{"BH"}).}
+}
+\value{
+A data.frame of pairwise t-test results.
+}
 \description{
-T-test
+Wrapper around \code{rstatix::t_test} comparing \code{div_index} across
+groups with p-value adjustment.
 }

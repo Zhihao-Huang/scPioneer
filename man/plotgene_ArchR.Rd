@@ -2,7 +2,7 @@
 % Please edit documentation in R/ArchR_plot_gene.R
 \name{plotgene_ArchR}
 \alias{plotgene_ArchR}
-\title{scatter plot of ArchR processed data}
+\title{Scatter plot of ArchR processed data (gene scores)}
 \usage{
 plotgene_ArchR(
   object,
@@ -16,6 +16,34 @@ plotgene_ArchR(
   size.title = 10
 )
 }
+\arguments{
+\item{object}{An \code{ArchRProject} object.}
+
+\item{markerGenes}{Character vector of gene names to plot.}
+
+\item{pt.size}{Point size in the embedding plot. Default is 1.}
+
+\item{AI.friendly}{Logical; if TRUE, source the AI script and apply
+\code{ggAIplot} to each plot for AI-compatible rasterization.
+Default is FALSE.}
+
+\item{AI.script}{Path to the R script containing the \code{ggAIplot}
+function. Only used when \code{AI.friendly = TRUE}.}
+
+\item{ncol}{Number of columns for the combined grid of plots. Default is
+\code{ceiling(sqrt(length(markerGenes)))}.}
+
+\item{plot.margin}{Margin around each individual plot, specified via
+\code{\link[ggplot2]{unit}}. Default is 0 cm on all sides.}
+
+\item{size.title}{Font size for plot titles. Default is 10.}
+}
+\value{
+A combined plot (via \code{\link[cowplot]{plot_grid}}) of all
+  marker gene embeddings. If only one gene is requested, returns a single
+  ggplot object.
+}
 \description{
-scatter plot of ArchR processed data
+Generate a scatter (UMAP) plot showing gene score matrix values for specified
+marker genes from an ArchR project.
 }

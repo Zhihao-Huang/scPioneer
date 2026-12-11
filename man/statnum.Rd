@@ -2,17 +2,27 @@
 % Please edit documentation in R/seurat_process.R
 \name{statnum}
 \alias{statnum}
-\title{statistic of cell number by table().}
+\title{Create a cross-tabulation of cell counts between two metadata columns.}
 \usage{
 statnum(metadf, rowname, colname, col_annotation = NULL)
 }
+\arguments{
+\item{metadf}{A data.frame containing cell-level metadata.}
+
+\item{rowname}{Character. Column name for table rows.}
+
+\item{colname}{Character. Column name for table columns.}
+
+\item{col_annotation}{Character. Optional column name for additional
+annotation displayed above the column names.}
+}
 \value{
-data frame
+A matrix (contingency table) with row and column totals added.
 }
 \description{
-statistic of cell number by table().
+Generates a contingency table of cell counts with row and column totals,
+optionally adding annotation metadata as a header row.
 }
 \examples{
 df <- statnum(meta200, rowname = 'Annotation', colname = 'Group')
-
 }

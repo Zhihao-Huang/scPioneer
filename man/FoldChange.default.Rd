@@ -2,7 +2,7 @@
 % Please edit documentation in R/others.R
 \name{FoldChange.default}
 \alias{FoldChange.default}
-\title{Unknown function}
+\title{Default method for fold change calculation.}
 \usage{
 FoldChange.default(
   object,
@@ -13,6 +13,22 @@ FoldChange.default(
   features = NULL
 )
 }
+\arguments{
+\item{object}{A matrix of expression data (genes x cells).}
+
+\item{cells.1}{Character vector. Cell names for group 1.}
+
+\item{cells.2}{Character vector. Cell names for group 2.}
+
+\item{mean.fxn}{Function. Function to compute mean expression per gene.}
+
+\item{fc.name}{Character. Name for the fold change column.}
+
+\item{features}{Character vector. Features to calculate. Default is NULL (all features).}
+}
+\value{
+A data frame with columns: fc.name (fold change), pct.1, pct.2.
+}
 \description{
-Unknown function
+Default method for fold change calculation.
 }

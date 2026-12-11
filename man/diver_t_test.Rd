@@ -2,7 +2,7 @@
 % Please edit documentation in R/proportion_statistics.R
 \name{diver_t_test}
 \alias{diver_t_test}
-\title{Calculate diversity of cell types. used Simpson’s index to characterize the composition of cell types.}
+\title{Calculate diversity of cell types and perform t-tests between groups}
 \usage{
 diver_t_test(
   meta,
@@ -11,9 +11,8 @@ diver_t_test(
   group = "Group",
   index = c("simpson", "invsimpson", "shannon"),
   alternative = "two.sided",
-  adjust.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr",
-    "none"),
-  plabel = c("p.adj.signif", "p.ad"),
+  adjust.method = "BH",
+  plabel = "p.adj.signif",
   add = "jitter",
   xlab = NULL,
   ylab = NULL,
@@ -25,14 +24,51 @@ diver_t_test(
   return.plot = F
 )
 }
+\arguments{
+\item{meta}{A data.frame containing cell-level metadata.}
+
+\item{annotation}{Character. Column name for cell type annotation.}
+
+\item{sample}{Character. Column name for sample IDs.}
+
+\item{group}{Character. Column name for group labels.}
+
+\item{index}{Diversity index: \code{"simpson"}, \code{"invsimpson"} or \code{"shannon"}.}
+
+\item{alternative}{Alternative hypothesis for the t-test.}
+
+\item{adjust.method}{P-value adjustment method.}
+
+\item{plabel}{P-value label shown on the plot: \code{"p.adj.signif"} or \code{"p.ad"}.}
+
+\item{add}{Additional plot elements, e.g. \code{"jitter"}.}
+
+\item{xlab}{Character. X-axis label.}
+
+\item{ylab}{Character. Y-axis label.}
+
+\item{x.angle}{Numeric. Angle of x-axis labels.}
+
+\item{x.hjust}{Numeric. Horizontal justification of x-axis labels.}
+
+\item{x.vjust}{Numeric. Vertical justification of x-axis labels.}
+
+\item{melt.data}{Logical. If \code{TRUE}, melt the diversity data.}
+
+\item{return.all}{Logical. If \code{TRUE}, return a list with all components.}
+
+\item{return.plot}{Logical. If \code{TRUE}, return only the plot.}
+}
+\value{
+By default, a data.frame of pairwise t-test results. If \code{return.plot = TRUE},
+a ggplot object. If \code{return.all = TRUE}, a list with \code{df},
+\code{pairwise_t} and \code{p}.
+}
 \description{
-Calculate diversity of cell types. used Simpson’s index to characterize the composition of cell types.
+Uses Simpson/Shannon diversity indices to characterize cell-type composition
+per sample, then performs pairwise t-tests between groups.
 }
 \examples{
-###Calculate diversity for each sample.
-library(rstatix)
-library(ggpubr)
-diver_t_test(meta200, annotation = 'maingroups',sample = 'Sample',
-group = 'Group', index = 'simpson',return.plot = T)
-
+diver_t_test(meta200, annotation = 'maingroups', sample = 'Sample',
+  group = 'Group', index = 'simpson', return.plot = T)
 }

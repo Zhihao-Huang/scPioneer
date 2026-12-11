@@ -22,6 +22,10 @@
 #' plot_fraction(meta, x = 'Group', fill.bar = 'maingroups', coord_flip = FALSE,
 #'  legend.pos = 'right', x.angle = 90)
 #' @export
+#' @param fraction.data Parameter passed to the underlying implementation.
+#' @param order.x.by.size Logical. Order x categories by group size.
+#' @param order.x.reverse Logical. Reverse the order of x categories.
+#' @param fill.bar.order Character vector. Order of the fill categories.
 plot_fraction <- function(meta, x = colnames(meta)[1 : (ncol(meta)-1)],
                           fill.bar = colnames(meta)[ncol(meta)],
                           fraction.data = NULL,
@@ -37,8 +41,8 @@ plot_fraction <- function(meta, x = colnames(meta)[1 : (ncol(meta)-1)],
   }else{
     plotdatalist <- list()
     for(i in x){
-      plotdata <- meta %>% group_by_(i,fill.bar) %>% dplyr::summarise(count = n()) %>%
-        dplyr::mutate(count/sum(count)) %>% dplyr::arrange_(fill.bar)
+      plotdata <- meta %>% group_by(across(all_of(c(i, fill.bar)))) %>% dplyr::summarise(count = n()) %>%
+        dplyr::mutate(frac = count/sum(count)) %>% arrange(.data[[fill.bar]])
       plotdata <- as.data.frame(plotdata)
       plotdata$facet <- i
       colnames(plotdata) <- c('x','fill.bar','count','frac','facet')
@@ -127,6 +131,12 @@ plot_fraction <- function(meta, x = colnames(meta)[1 : (ncol(meta)-1)],
 #' plot_fraction(meta, x = 'Group', fill.bar = 'maingroups', coord_flip = FALSE,
 #'  legend.pos = 'right', x.angle = 90)
 #' @export
+#' @param normailize.factor Parameter passed to the underlying implementation.
+#' @param scale.to.one Parameter passed to the underlying implementation.
+#' @param fraction.data Parameter passed to the underlying implementation.
+#' @param order.x.by.size Logical. Order x categories by group size.
+#' @param order.x.reverse Logical. Reverse the order of x categories.
+#' @param fill.bar.order Character vector. Order of the fill categories.
 plot_fraction2 <- function(meta, x = colnames(meta)[1 : (ncol(meta)-1)],
                           fill.bar = colnames(meta)[ncol(meta)],
                           based.on = NULL,
@@ -148,21 +158,21 @@ plot_fraction2 <- function(meta, x = colnames(meta)[1 : (ncol(meta)-1)],
       if (!is.null(based.on)) {
         if (is.numeric(meta[, based.on])) {
           meta$based.on <- meta[, based.on]
-          plotdata <- meta %>% group_by_(i,'based.on',fill.bar) %>% dplyr::summarise(count = n()) 
+          plotdata <- meta %>% group_by(across(all_of(c(i, 'based.on', fill.bar)))) %>% dplyr::summarise(count = n()) 
           colnames(plotdata) <- c('x','based.on','fill.bar','count')
           plotdata$normalized_count <- plotdata$count/plotdata$based.on * normailize.factor
           plotdata <- plotdata[, c('x','fill.bar','normalized_count')]
           if (scale.to.one) {
             plotdata <- plotdata %>% group_by(x,fill.bar) %>% 
               dplyr::summarise(count = sum(normalized_count)) %>% 
-              dplyr::mutate(count/sum(count)) %>% dplyr::arrange(fill.bar)
+              dplyr::mutate(frac = count/sum(count)) %>% dplyr::arrange(fill.bar)
           }else{
             plotdata$frac <- plotdata$normalized_count
           }
         }else{
           message('Warning: the provided based.on argument is characters. The total number of CD45+ cells or CD45- cells will be measured based on the Seurat object. So the provided Seurat object must include all cells!')
           meta$based.on <- meta[, based.on]
-          plotdata <- meta %>% group_by_(i,'based.on',fill.bar) %>% dplyr::summarise(count = n()) 
+          plotdata <- meta %>% group_by(across(all_of(c(i, 'based.on', fill.bar)))) %>% dplyr::summarise(count = n()) 
           colnames(plotdata) <- c('x','based.on','fill.bar','count')
           plotdata <- plotdata %>% group_by(x, based.on) %>% 
             dplyr::mutate(count_based = sum(count))
@@ -171,8 +181,8 @@ plot_fraction2 <- function(meta, x = colnames(meta)[1 : (ncol(meta)-1)],
           plotdata$count_based <- NULL
         }
       }else{
-        plotdata <- meta %>% group_by_(i,fill.bar) %>% dplyr::summarise(count = n()) %>% 
-          dplyr::mutate(count/sum(count)) %>% dplyr::arrange_(fill.bar)
+        plotdata <- meta %>% group_by(across(all_of(c(i, fill.bar)))) %>% dplyr::summarise(count = n()) %>% 
+          dplyr::mutate(frac = count/sum(count)) %>% arrange(.data[[fill.bar]])
       }
       plotdata <- as.data.frame(plotdata)
       plotdata$facet <- i
@@ -245,8 +255,8 @@ plot_fraction3 <- function(meta, x = colnames(meta)[1 : (ncol(meta)-1)], fill.ba
                            x.label = '', y.label = ''){
   plotdatalist <- list()
   for(i in x){
-    plotdata <- meta %>% group_by_(i,fill.bar) %>% dplyr::summarise(count = n()) %>%
-      dplyr::mutate(count/sum(count)) %>% dplyr::arrange_(fill.bar)
+    plotdata <- meta %>% group_by(across(all_of(c(i, fill.bar)))) %>% dplyr::summarise(count = n()) %>%
+      dplyr::mutate(frac = count/sum(count)) %>% arrange(.data[[fill.bar]])
     plotdata <- as.data.frame(plotdata)
     plotdata$facet <- i
     colnames(plotdata) <- c('x','fill.bar','count','frac','facet')
@@ -292,6 +302,9 @@ plot_fraction3 <- function(meta, x = colnames(meta)[1 : (ncol(meta)-1)], fill.ba
 #' plot_count(meta, x = 'Group', fill.bar = 'maingroups', coord_flip = FALSE,
 #'  legend.pos = 'right', x.angle = 90)
 #' @export
+#' @param order.x.by.size Logical. Order x categories by group size.
+#' @param order.x.reverse Logical. Reverse the order of x categories.
+#' @param fill.bar.order Character vector. Order of the fill categories.
 plot_count <- function(meta, x = colnames(meta)[1 : (ncol(meta)-1)],
                           fill.bar = colnames(meta)[ncol(meta)],
                           color.use = NULL, coord_flip = T, legend.pos = 'top',
@@ -300,8 +313,8 @@ plot_count <- function(meta, x = colnames(meta)[1 : (ncol(meta)-1)],
                           savedata = F, printdata = F,fill.bar.order = NULL){
   plotdatalist <- list()
   for(i in x){
-    plotdata <- meta %>% group_by_(i,fill.bar) %>% dplyr::summarise(count = n()) %>%
-      dplyr::mutate(count/sum(count)) %>% dplyr::arrange_(fill.bar)
+    plotdata <- meta %>% group_by(across(all_of(c(i, fill.bar)))) %>% dplyr::summarise(count = n()) %>%
+      dplyr::mutate(frac = count/sum(count)) %>% arrange(.data[[fill.bar]])
     plotdata <- as.data.frame(plotdata)
     plotdata$facet <- i
     colnames(plotdata) <- c('x','fill.bar','count','frac','facet')
@@ -364,11 +377,14 @@ plot_count <- function(meta, x = colnames(meta)[1 : (ncol(meta)-1)],
 
 
 #' Barplot of fraction of cell number. Only sample and annotation were input, without groups.
-#' 
-#' @examples 
+#'
+#' @param metaf A data frame with at least two columns: Sample and Celltype annotation.
+#' @param color Character vector. Colors for groups. If NULL, automatically generated. Default is NULL.
+#' @param axis.line.size Numeric. Size of axis lines. Default is 0.1.
+#' @return A ggplot bar plot showing fraction of cell types per sample, grouped by sample.
+#' @examples
 #' metaf <- meta200[,c('Sample','Annotation')]
 #' plotbar(metaf)
-#' 
 #' @export
 plotbar <- function (metaf, color = NULL,
                      axis.line.size = 0.1
@@ -414,8 +430,10 @@ plotbar <- function (metaf, color = NULL,
     scale_fill_manual(values = color)
   return(p)
 }
-#' plot bar with connected link
-#' 
+#' plot bar with connected link (alluvial-style)
+#'
+#' @param data A data frame containing columns: x (categories), frac (fractions), fill.bar (fill variable).
+#' @return A ggplot alluvial-style bar plot with connecting flows.
 #' @export
 plot_connect_bar <- function(data) {
   data$x <- factor(data$x, levels = rev(levels(data$x)))
@@ -430,44 +448,4 @@ plot_connect_bar <- function(data) {
     theme(panel.grid.major = element_blank(),
           legend.title = element_blank()) + 
     xlab('')
-}
-
-#' plot boxplot of averaged samples 
-#' 
-#' @export
-plot_box_sample <- function(obj, x = 'Group', facet.by = 'subGroup',
-                            color.use = c("#E41A1C", "#377EB8", "#4DAF4A"),
-                            y.position = c(0.76, 0.84, 0.92),
-                            ncol = 4, ylim = c(0, 1),
-                            label = "p") {
-  obj$Group <- obj@meta.data[,x]
-  obj$facet.by <- obj@meta.data[,facet.by]
-  p <- plot_fraction(obj@meta.data, x = 'Sample', fill.bar = facet.by)
-  df <- p$data
-  df$Group <- gsub('_.*$','', df$x)
-  library(rstatix)
-  library(ggpubr)
-  stat <- df %>% group_by(fill.bar) %>%  t_test(frac ~ Group, p.adjust.method = 'fdr')
-  # one sided
-  stat.test <- df %>% group_by(fill.bar) %>% 
-    t_test(frac ~ Group, paired = F, alternative = 'less')  %>%
-    adjust_pvalue(method = 'fdr') %>%
-    add_significance("p.adj") 
-  stat.test$p.adj <- round(stat.test$p.adj, 4)
-  stat.test2 <- df %>% group_by(fill.bar) %>% 
-    t_test(frac ~ Group,paired = F, alternative = 'greater')  %>%
-    adjust_pvalue(method = 'fdr') %>%
-    add_significance("p.adj") 
-  stat.test2$p.adj <- round(stat.test2$p.adj, 4)
-  stat.test3 <- df %>% group_by(fill.bar) %>% 
-    t_test(frac ~ Group)
-  stat.test <- rbind(stat.test[stat.test3$statistic < 0, ],
-                     stat.test2[stat.test3$statistic >= 0, ])
-  p <- ggboxplot(
-    df, x = "Group", y = "frac", facet.by = 'fill.bar', add = 'jitter',
-    color = "Group",ncol = ncol, ylim = ylim
-  ) + ylab('Fraction') + scale_color_manual(values = color.use)
-  # Add the p-value manually
-  p <- p + stat_pvalue_manual(stat, label = label, y.position = y.position)
-  return(p)
 }

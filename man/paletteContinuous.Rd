@@ -13,6 +13,14 @@ paletteContinuous(set = "solarExtra", n = 256, reverse = FALSE)
 
 \item{reverse}{A boolean variable that indicates whether to return the palette colors in reverse order.}
 }
+\value{
+A character vector of colors.
+}
 \description{
 Continuous Color Palette
+}
+\examples{
+
+paletteContinuous(set = "solarExtra", n = 10)
+
 }

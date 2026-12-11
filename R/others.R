@@ -1,5 +1,10 @@
-#' In order to avoid memory problem, Convert large dgCMatrix to Matrix by separation.
+#' Convert large dgCMatrix to Matrix by separation to avoid memory problems.
 #'
+#' @param bigdata A large matrix (dgCMatrix or Matrix) to convert.
+#' @param min_num Integer. Minimum number of columns per chunk for matrix conversion. Default is 10000.
+#' @param transpose Logical. If TRUE, transpose the matrix before conversion. Default is FALSE.
+#' @param as.type Character. Target matrix type: "matrix", "TsparseMatrix", or "dgCMatrix". Default is "matrix".
+#' @return A matrix of the specified type.
 #' @export
 bigdataTOmat <- function(bigdata, min_num = 10000, transpose = F,
                          as.type = c('matrix', 'TsparseMatrix', 'dgCMatrix')) {
@@ -49,17 +54,26 @@ mark_order_to_gene <- function (namelist) {
                          namelist)
   return(tempgenename)
 }
-#' Order genes for plot.
-#' 
-#' @param method DEG or seriation. DEG: Order genes by DEG; seriation: Order genes by R package seriation. Default is DEG.
-#' @param gene.Annot Data.frame, included 2 columns: annotation and gene. If sort.name.per.group.byAnnot is true, order genes by gene.Annot data frame in each cluster.
-#' @param seriate.method Methods only for seriation. Options: BEA_TSP, BEA, PCA, PCA_angle. Default is BEA_TSP.
-#' 
-#' @examples 
+#' Order genes for heatmap plotting.
+#'
+#' @param object A Seurat object.
+#' @param features Character vector. Genes to order.
+#' @param assay Character. Assay to use. Default is "RNA".
+#' @param slot Character. Data slot: "data" or "scale.data". Default is "data".
+#' @param min.pct Numeric. Minimum expression percentage threshold. Default is 0.
+#' @param method Character. Ordering method: "DEG" (differential expression) or "seriation". Default is "DEG".
+#' @param sort.name.per.group Logical. If TRUE, sort gene names within each group. Default is FALSE.
+#' @param name.decreasing Logical. If TRUE, sort gene names in decreasing order. Default is FALSE.
+#' @param sort.name.per.group.byAnnot Logical. If TRUE, sort by gene.Annot within each group. Default is FALSE.
+#' @param gene.Annot Data.frame with 2 columns: annotation and gene. Used when sort.name.per.group.byAnnot is TRUE.
+#' @param seriate.method Character. Methods for seriation: "BEA_TSP", "BEA", "PCA", "PCA_angle". Default is "BEA_TSP".
+#' @param ident Factor. Cell identities to use. Default is Idents(object).
+#' @param cell.order Character vector. Order of cell groups. Default is NULL.
+#' @return Character vector of ordered gene names.
+#' @examples
 #' marker_to_plot <- c('CD3D','CD4','CD8A','CCR7','IL7R','NCAM1','CD1C','CD68','CD14','CD79A','PPBP','FCGR3A')
 #' ordered_gene <- order_heatmap_gene(pbmc, marker_to_plot, method = 'DEG')
 #' DotPlot(pbmc, features = ordered_gene)
-#' 
 #' @export
 order_heatmap_gene <- function (object, features, assay = "RNA", slot = "data", min.pct = 0, 
     method = "DEG", sort.name.per.group = F, name.decreasing = F, 
@@ -149,8 +163,11 @@ order_heatmap_gene <- function (object, features, assay = "RNA", slot = "data", 
     }
 }
 
-#' adjust length of annotation text in heatmap.
-#' 
+#' Adjust length of annotation text in heatmap by inserting newlines.
+#'
+#' @param x Character vector. Text strings to adjust.
+#' @param num Integer. Maximum number of characters per line before inserting a newline.
+#' @return Character vector with newlines inserted for long strings.
 #' @export
 adj_string_len <- function (x, num) 
 {
@@ -175,7 +192,13 @@ adj_string_len <- function (x, num)
   return(out)
 }
 
-#' Unknown function
+#' Calculate fold change between two expression datasets.
+#'
+#' @param data1 A matrix or data frame of expression values for group 1 (genes x cells).
+#' @param data2 A matrix or data frame of expression values for group 2 (genes x cells).
+#' @param pseudocount.use Numeric. Pseudocount to avoid log(0). Default is 1.
+#' @param base Numeric. Logarithm base. Default is exp(1).
+#' @return A numeric vector of fold change values (log-scale difference of means).
 FoldChange <- function (data1, data2, pseudocount.use = 1, base = exp(1)) {
   log_ave1 <- log(x = rowMeans(x = expm1(x = data1)) + pseudocount.use, 
                   base = base)
@@ -185,11 +208,23 @@ FoldChange <- function (data1, data2, pseudocount.use = 1, base = exp(1)) {
   return(fc)
 }
 
-#' Unknown function
+#' Calculate fold change between two groups from a Seurat assay.
+#'
+#' @param object A Seurat object.
+#' @param annotation Character. Column name in meta.data for cell annotation.
+#' @param ident.1 Character vector. First group of cell identities.
+#' @param ident.2 Character vector. Second group of cell identities.
+#' @param features Character vector. Features to calculate fold change for. Default is NULL (all features).
+#' @param slot Character. Data slot: "data" or "scale.data". Default is "data".
+#' @param pseudocount.use Numeric. Pseudocount to avoid log(0). Default is 1.
+#' @param fc.name Character. Name for the fold change column. Default is NULL (auto-generated).
+#' @param base Numeric. Logarithm base. Default is 2.
+#' @param ... Additional arguments passed to FoldChange.default.
+#' @return A data frame with fold change results, pct.1, and pct.2.
 FoldChange.Assay <- function (object, annotation, ident.1, ident.2,
-                              features = NULL, 
-          slot = "data", pseudocount.use = 1, fc.name = NULL, base = 2, 
-          ...) 
+                              features = NULL,
+          slot = "data", pseudocount.use = 1, fc.name = NULL, base = 2,
+          ...)
 {
   data <- GetAssayData(object = object, slot = slot)
   mean.fxn <- switch(EXPR = slot, data = function(x) {
@@ -211,8 +246,16 @@ FoldChange.Assay <- function (object, annotation, ident.1, ident.2,
                      features = features, mean.fxn = mean.fxn, fc.name = fc.name)
 }
 
-#' Unknown function
-FoldChange.default <- function (object, cells.1, cells.2, mean.fxn, fc.name, features = NULL) 
+#' Default method for fold change calculation.
+#'
+#' @param object A matrix of expression data (genes x cells).
+#' @param cells.1 Character vector. Cell names for group 1.
+#' @param cells.2 Character vector. Cell names for group 2.
+#' @param mean.fxn Function. Function to compute mean expression per gene.
+#' @param fc.name Character. Name for the fold change column.
+#' @param features Character vector. Features to calculate. Default is NULL (all features).
+#' @return A data frame with columns: fc.name (fold change), pct.1, pct.2.
+FoldChange.default <- function (object, cells.1, cells.2, mean.fxn, fc.name, features = NULL)
 {
   if (is.null(features)) {
     features <- rownames(x = object)
@@ -228,14 +271,22 @@ FoldChange.default <- function (object, cells.1, cells.2, mean.fxn, fc.name, fea
   return(fc.results)
 }
 
-#' Unknown function
-PercentAbove <- function (x, threshold) 
+#' Calculate percentage of positive (non-zero) values.
+#'
+#' @param x A numeric vector.
+#' @return Numeric. Proportion of elements greater than 0.
+pos_pct <- function (x)
+{
+  sum(x > 0)/length(x)
+}
+
+#' Calculate percentage of values above a threshold.
+#'
+#' @param x A numeric vector.
+#' @param threshold Numeric. Threshold to compare values against.
+#' @return Numeric. Proportion of elements greater than threshold.
+PercentAbove <- function (x, threshold)
 {
   return(length(x = x[x > threshold])/length(x = x))
 }
 
-#' Unknown function
-pos_pct <- function (x) 
-{
-  sum(x > 0)/length(x)
-}

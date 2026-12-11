@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_gene_scatter.R
 \name{fplot3}
 \alias{fplot3}
-\title{Scater plot of gene expression.}
+\title{Scater plot of gene expression from a Seurat object with custom theme.}
 \usage{
 fplot3(
   object,
@@ -26,8 +26,45 @@ fplot3(
     "/BGFS1/projectdata/jasper/project/ovarian_cancer/shell/functions/ggAIplot.R"
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{features}{Character vector. Genes to plot.}
+
+\item{assay}{Character. Assay to use. Default is "RNA".}
+
+\item{color}{Character vector. Color palette for expression. Default is NULL (YlOrRd with grey).}
+
+\item{pt.size}{Numeric. Point size. Default is 0.1.}
+
+\item{label.cluster}{Character or vector. Cluster labels. Default is NULL.}
+
+\item{label.size}{Numeric. Label size. Default is 3.}
+
+\item{order.expression}{Logical. If TRUE, order points by expression. Default is FALSE.}
+
+\item{reduction}{Character. Dimensional reduction method. Default is "umap".}
+
+\item{legend.title}{Character. Legend title. Default is "".}
+
+\item{legend.position}{Numeric vector. Legend position. Default is c(1, 0.2).}
+
+\item{legend.key.size}{Numeric. Legend key size. Default is 0.3.}
+
+\item{legend.text.size}{Numeric. Legend text size. Default is 6.}
+
+\item{strip.text.size}{Numeric. Facet strip text size. Default is 13.}
+
+\item{plot.margin}{Numeric vector. Plot margins. Default is c(0, 1, 0, 0).}
+
+\item{ncol}{Integer. Number of columns for wrapping. Default is NULL.}
+
+\item{AI.friendly}{Logical. If TRUE, apply AI formatting. Default is FALSE.}
+
+\item{AI.script}{Character. Path to AI script.}
+}
 \value{
-A ggplot object.
+A ggplot object (patchwork of individual plots).
 }
 \description{
 One gene one bar.
@@ -35,5 +72,4 @@ One gene one bar.
 \examples{
 marker_to_plot <- c("MS4A1", "GNLY", "CD3E", "CD14", "FCER1A", "FCGR3A", "LYZ", "PPBP", "CD8A")
 fplot3(pbmc,marker_to_plot)
-
 }

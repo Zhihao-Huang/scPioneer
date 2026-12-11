@@ -2,7 +2,7 @@
 % Please edit documentation in R/tissue_similar.R
 \name{preprocessing_obj}
 \alias{preprocessing_obj}
-\title{Preprocess Seurat object. Running PCA based on tissue specific HVGs.}
+\title{Preprocess a Seurat object by running PCA on tissue-specific highly variable genes.}
 \usage{
 preprocessing_obj(
   object,
@@ -15,6 +15,30 @@ preprocessing_obj(
   vars.to.regress = NULL
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{tissue_colnames}{Character. Column name in meta.data storing tissue labels.}
+
+\item{query_group}{Character. The label of the query tissue of interest.}
+
+\item{assay}{Character. Assay to use. Default is \code{"RNA"}.}
+
+\item{npcs}{Integer. Number of principal components to compute. Default is 50.}
+
+\item{hvg.method}{Character. HVG selection method for
+\code{Seurat::FindVariableFeatures}. Default is \code{"vst"}.}
+
+\item{hvg.nfeatures}{Integer. Number of HVGs to select per tissue.
+Default is 2000.}
+
+\item{vars.to.regress}{Character vector. Variables to regress out in
+\code{Seurat::ScaleData}. Default is NULL.}
+}
+\value{
+A Seurat object with scaled data and PCA results added.
+}
 \description{
-Preprocess Seurat object. Running PCA based on tissue specific HVGs.
+Identifies HVGs from each tissue group, merges them, scales the data, and
+runs PCA.
 }

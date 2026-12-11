@@ -2,7 +2,7 @@
 % Please edit documentation in R/scrublet_scanpy_R.R
 \name{scrublet_scanpy_R}
 \alias{scrublet_scanpy_R}
-\title{Scrublet}
+\title{Scrublet doublet detection using scanpy in Python.}
 \usage{
 scrublet_scanpy_R(
   seurat_obj,
@@ -15,23 +15,22 @@ scrublet_scanpy_R(
 )
 }
 \arguments{
-\item{seurat_obj}{the CellDataSet upon which to perform Scrublet}
+\item{seurat_obj}{A Seurat object upon which to perform Scrublet.}
 
-\item{outdir}{Derectory to save the result and temp result of scrublet}
+\item{outdir}{Character. Directory to save results and temporary files.}
 
-\item{python_home}{The python home directory where Scrublet is installed}
+\item{python_home}{Character. The python home directory where Scrublet is installed. Default is system("which python").}
 
-\item{source_py_script}{scrublet python script. default is script in inst/}
+\item{source_py_script}{Character. Path to the scrublet Python script. Default is the script in inst/.}
 
-\item{expected_doublet_rate, }{float (optional, default=0.05), See scrublet reference - expected_doublet_rate: the 
-fraction of transcriptomes that are doublets, typically 0.05-0.1. Results are not particularly sensitive to this parameter. For this example, the expected doublet rate comes from the Chromium User Guide: https://support.10xgenomics.com/permalink/3vzDu3zQjY0o2AqkkkI4CC}
+\item{expected_doublet_rate}{Numeric. Expected fraction of transcriptomes that are doublets, typically 0.05-0.1. Default is 0.05.}
 
-\item{batch_key}{colname including sample names for batch correlation.}
+\item{batch_key}{Character. Column name including sample names for batch correction. Default is "None".}
 
-\item{return_results_only}{bool (optional, default False)}
+\item{return_results_only}{Logical. If TRUE, return only the result data.frame. Default is TRUE.}
 }
 \value{
-A data.frame including Cellname,doublet_score,predicted_doublet,Sample
+A data.frame containing Cellname, doublet_score, predicted_doublet, and Sample.
 }
 \description{
 See article doi: https://doi.org/10.1016/j.cels.2018.11.005
@@ -39,5 +38,4 @@ See article doi: https://doi.org/10.1016/j.cels.2018.11.005
 \examples{
 pbmc$Sample <- 'single'
 res <- scrublet_scanpy_R(pbmc, outdir = './test/')
-
 }

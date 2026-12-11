@@ -2,7 +2,7 @@
 % Please edit documentation in R/proportion_statistics.R
 \name{plot_diver}
 \alias{plot_diver}
-\title{boxplot}
+\title{Boxplot of diversity indices with significance annotations.}
 \usage{
 plot_diver(
   df,
@@ -13,6 +13,25 @@ plot_diver(
   ylab = NULL
 )
 }
+\arguments{
+\item{df}{A data.frame with columns \code{div_index} and \code{group}.}
+
+\item{pairwise_t}{A data.frame of pairwise t-test results from
+\code{pairwise_t_test}.}
+
+\item{plabel}{Character. P-value label type: \code{"p.adj.signif"} or
+\code{"p.adj"}.}
+
+\item{add}{Character. Additional plot elements (e.g., \code{"jitter"}).}
+
+\item{xlab}{Character. X-axis label.}
+
+\item{ylab}{Character. Y-axis label.}
+}
+\value{
+A ggplot object.
+}
 \description{
-boxplot
+Creates a grouped boxplot of diversity index values with pairwise
+significance brackets from \code{pairwise_t_test}.
 }

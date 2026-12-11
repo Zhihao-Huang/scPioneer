@@ -8,10 +8,21 @@ anno_top_gene(object, markerdf, group.by = "seurat_cluster")
 
 anno_top_gene(object, markerdf, group.by = "seurat_cluster")
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{markerdf}{A data frame with columns 'celltypes' and 'markers' defining
+the marker genes for each cell type.}
+
+\item{group.by}{Meta data column name defining the raw clusters. Default is 'seurat_cluster'.}
+}
+\value{
+A Seurat object with Idents set to the predicted cell type annotations.
+}
 \description{
 Annotate raw clusters by max expression, and return an object with annotation Idents
 
-Annotate raw clusters by max expression, and return an object with annotation Idents
+Annotate raw clusters by max expression, and return an object with annotation Idents.
 }
 \examples{
 markerdf <- data.frame(celltypes = c('T','T','NK','NK','Mono', 'Mono','DC','DC','B','B','Platelet'), 
@@ -21,7 +32,7 @@ colnames(markerdf)
 pbmc_anno <- anno_top_gene(pbmc, markerdf, group.by = 'seurat_clusters')
 DimPlot(pbmc_anno, label = T)
 
-markerdf <- data.frame(celltypes = c('T','T','NK','NK','Mono', 'Mono','DC','DC','B','B','Platelet'), 
+markerdf <- data.frame(celltypes = c('T','T','NK','NK','Mono', 'Mono','DC','DC','B','B','Platelet'),
 markers = c('CD3D','CD3E','NCAM1','NKG7','CD14','FCGR3A','CST3','CD1C','CD79A','MS4A1','PPBP'))
 colnames(markerdf)
 #[1] "celltypes" "markers"

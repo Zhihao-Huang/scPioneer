@@ -6,6 +6,16 @@
 \usage{
 shareTCRdata_order(mat)
 }
+\arguments{
+\item{mat}{A matrix of TCR counts with cell types as columns and clonotypes as rows.}
+}
+\value{
+A list containing:
+  \itemize{
+    \item{data}{Ordered matrix of TCR counts.}
+    \item{legdata}{Data frame with annotations for legend bar.}
+  }
+}
 \description{
 order heatmap data and get share number of TCR for length of annotation bar.
 }

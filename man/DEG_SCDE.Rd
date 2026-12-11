@@ -22,21 +22,34 @@ DEG_SCDE(
 )
 }
 \arguments{
-\item{groupname}{Colname including two groups for DEG analysis, e.g. SNP and WT labels.}
+\item{object}{A Seurat object.}
 
-\item{batchname}{Colname including covariate in meta.data.}
+\item{groupname}{Column name in meta.data containing two groups for DEG analysis.}
 
-\item{length.out}{number of points (resolution) of the expression magnitude grid (default: 400). Note: larger numbers will linearly increase memory/CPU demands.}
+\item{ident.1}{One cluster/group in groupname.}
 
-\item{n.randomizations}{number of bootstrap randomizations to be performed.}
+\item{ident.2}{Another cluster/group in groupname (default NULL).}
 
-\item{...}{Parameter to GetAssayData.}
+\item{batchname}{Character vector of column names in meta.data to include as batch/covariate effects (default NULL).}
 
-\item{min.lib.size}{Minimum number of genes detected in a cell. Cells with fewer genes will be removed (default: 1e3)}
+\item{min.pct}{Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).}
 
-\item{min.reads}{Minimum number of reads per gene. Genes with fewer reads will be removed (default: 1)}
+\item{logfc.threshold}{Minimum absolute log2 fold-change value for filtering (default 0).}
 
-\item{min.detected}{Minimum number of cells a gene must be seen in. Genes not seen in a sufficient number of cells will be removed (default: 1)}
+\item{adjust.method}{Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none".}
+
+\item{length.out}{Integer, number of points (resolution) of the expression magnitude grid (default 400).}
+
+\item{n.randomizations}{Integer, number of bootstrap randomizations to be performed (default 100).}
+
+\item{n.cores}{Integer, number of cores for parallel processing (default 1).}
+
+\item{verbose}{Integer, verbosity level (0 = silent, 1 = verbose). Passed to SCDE functions (default 1).}
+
+\item{...}{Parameters passed to \code{GetAssayData}.}
+}
+\value{
+A data frame of differential expression results with columns: p_val, avg_log2FC, pct.1, pct.2, p_val_adj, gene, and cluster.
 }
 \description{
 Pairwise DEG using SCDE

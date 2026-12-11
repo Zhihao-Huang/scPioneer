@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_dot.R
 \name{dotplot_multicolor}
 \alias{dotplot_multicolor}
-\title{hightlight dotplot}
+\title{Multicolor highlighted dotplot for gene expression}
 \usage{
 dotplot_multicolor(
   exp,
@@ -41,6 +41,129 @@ dotplot_multicolor(
   plot.margin = unit(c(0.1, 0.1, 0.1, 0.1), "cm")
 )
 }
+\arguments{
+\item{exp}{A data frame or matrix of gene expression values, with rows representing cells
+and columns representing genes.}
+
+\item{ident}{A named vector or factor specifying cell type or cluster identities for each
+cell. Names should match the row names of \code{exp}.}
+
+\item{highlight}{A data frame with columns \code{Celltype}, \code{Gene}, and \code{color},
+used to highlight specific cell-gene pairs. Rows indicate which pairs are significant
+and which color to use for the highlight lines and circle borders.}
+
+\item{cell.order}{A character vector specifying the display order of cell types on the
+x-axis. If \code{NULL}, the order present in the data is used.}
+
+\item{gene.order}{A character vector specifying the display order of genes on the y-axis.
+If \code{NULL}, the order present in the data is used.}
+
+\item{circle.size.as}{Character, controls what the circle (point) size represents.
+Either \code{"expression percent"} (default, percentage of cells expressing the gene)
+or \code{"expressed cell number"} (absolute number of expressing cells).}
+
+\item{text.size}{Numeric, base font size for axis tick labels. Default is 8.}
+
+\item{text.x.size}{Numeric, font size for x-axis tick labels. Default is 8.}
+
+\item{text.y.size}{Numeric, font size for y-axis tick labels. Default is 8.}
+
+\item{legend.title.size}{Numeric, font size for legend title text. Default is 8.}
+
+\item{legend.text.size}{Numeric, font size for legend item text. Default is 8.}
+
+\item{do.scale.circle.size}{Logical, whether to automatically scale circle sizes using
+\code{scale_size_continuous}. Default is \code{TRUE}.}
+
+\item{legend.key.size}{Numeric, size of legend key (in lines). Default is 1.}
+
+\item{legend.box}{Character, arrangement of legends. Either \code{"horizontal"} (default)
+or \code{"vertical"}.}
+
+\item{coord_flip}{Logical, whether to flip the x and y coordinates using
+\code{\link[ggplot2]{coord_flip}}. Default is \code{TRUE}.}
+
+\item{color.use}{A character vector of colors for the expression value gradient fill.
+Default is \code{c("grey", "yellow", "red")}.}
+
+\item{noSig.circle.color}{Character, fill color for non-significant circles (those not
+present in the highlight data). Default is \code{"white"}.}
+
+\item{gene_text_color}{A character vector of colors for y-axis (gene) text labels, one
+per gene. If \code{NULL} (default), colors are inferred from highlight data, mapping
+highlighted genes to their highlight color (with white mapped to black for readability).}
+
+\item{scale.min}{Numeric, minimum value for expression scaling. Expression values below
+this are set to \code{scale.min}. If \code{NA} (default), no minimum scaling is applied.}
+
+\item{scale.max}{Numeric, maximum value for expression scaling. Expression values above
+this are set to \code{scale.max}. If \code{NA} (default), no maximum scaling is applied.}
+
+\item{x_position}{Character, position of the x-axis labels. Either \code{"bottom"}
+(default) or \code{"top"}.}
+
+\item{y_position}{Character, position of the y-axis labels. Either \code{"left"}
+(default) or \code{"right"}.}
+
+\item{text.x.angle}{Numeric, rotation angle (in degrees) for x-axis text labels.
+Default is 90.}
+
+\item{x.vjust}{Numeric, vertical justification of x-axis text labels. Default is 1.}
+
+\item{x.hjust}{Numeric, horizontal justification of x-axis text labels. Default is 1.}
+
+\item{text.y.angle}{Numeric, rotation angle (in degrees) for y-axis text labels.
+Default is 0.}
+
+\item{y.vjust}{Numeric, vertical justification of y-axis text labels. Default is 0.5.}
+
+\item{y.hjust}{Numeric, horizontal justification of y-axis text labels. Default is 0.5.}
+
+\item{legend.title.fill}{Character, title for the color gradient legend (expression
+level). Default is \code{"Average\\nExpression"}.}
+
+\item{legend.title.percent}{Character, title for the size legend (percent expression).
+Default is \code{"Percent of\\nExpression"}.}
+
+\item{legend.position}{Character, position of the legend. One of \code{"right"}
+(default), \code{"left"}, \code{"top"}, \code{"bottom"}, or \code{"none"}.}
+
+\item{line.size}{Numeric, width of highlight segments drawn from each cell type to the
+corresponding gene for significant pairs. Default is 0.5.}
+
+\item{circle.border.size}{Numeric, stroke size for the circle border (outer ring)
+drawn around significant points. Default is 1.2.}
+
+\item{plot.margin}{A \code{\link[grid]{unit}} object specifying plot margins.
+Default is \code{unit(c(0.1, 0.1, 0.1, 0.1), "cm")}.}
+}
+\value{
+A \code{ggplot} object representing the multicolor highlighted dotplot.
+}
 \description{
-hightlight dotplot
+Creates a dotplot that visualizes gene expression across cell types, with highlighting
+to mark significant ligand-receptor or gene-gene interactions. The plot uses point color
+to represent average expression level and point size to represent the percentage of cells
+expressing each gene (or the number of expressing cells). Significant pairs can be
+highlighted with colored segments and borders.
+}
+\examples{
+# Prepare expression data and cell identities
+exp_data <- Seurat::GetAssayData(ov_obj, slot = "data")
+cell_idents <- Seurat::Idents(ov_obj)
+# Define highlight data (significant cell-gene pairs)
+highlight_df <- data.frame(
+  Celltype = c("DC", "DC", "Tcells"),
+  Gene = c("CCL5", "CXCL10", "CCL5"),
+  color = c("red", "blue", "red"),
+  stringsAsFactors = FALSE
+)
+# Create dotplot with multicolor highlighting
+dotplot_multicolor(
+  exp = exp_data,
+  ident = cell_idents,
+  highlight = highlight_df,
+  coord_flip = TRUE
+)
+
 }

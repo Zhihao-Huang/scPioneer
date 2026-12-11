@@ -2,12 +2,18 @@
 % Please edit documentation in R/db_manager_and_explore.R
 \name{Template}
 \alias{Template}
-\title{Template of uploading markers for AngryCellDB v1.2.0}
+\title{Show template for uploading markers to AngryCellDB}
 \usage{
 Template(version = "v1.2.0")
 }
+\arguments{
+\item{version}{Character. Version of the template format. Default "v1.2.0".}
+}
+\value{
+A data.frame showing the first 3 rows of the template.
+}
 \description{
-Template of uploading markers for AngryCellDB v1.2.0
+Show template for uploading markers to AngryCellDB
 }
 \examples{
 Template()

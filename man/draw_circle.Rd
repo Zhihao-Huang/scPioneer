@@ -2,7 +2,7 @@
 % Please edit documentation in R/tissue_similar.R
 \name{draw_circle}
 \alias{draw_circle}
-\title{circle plot of network to show tissue origin.}
+\title{Circular plot of tissue-origin network.}
 \usage{
 draw_circle(
   net_pos,
@@ -34,8 +34,72 @@ draw_circle(
 )
 }
 \arguments{
-\item{margin.par}{Margin of plot. Order: bottom, left, top, right.}
+\item{net_pos}{Binary matrix (cells x tissues) from \code{get_neareast_tissue}.}
+
+\item{meta}{Data.frame. Cell metadata containing group and annotation columns.}
+
+\item{group}{Character. Column name in meta for tissue groups.}
+
+\item{query.group.name}{Character. Name of the query tissue group.}
+
+\item{annotation}{Character. Column name in meta for cell type annotation.}
+
+\item{group.order}{Character vector. Order of tissue sectors in the circle.}
+
+\item{cell.order}{Character vector. Order of annotation levels.}
+
+\item{color.sector}{Character vector. Colors for tissue sectors.}
+
+\item{color.link}{Character vector. Colors for annotation links.}
+
+\item{rev_origin}{Logical. Reverse the origin of links. Default is FALSE.}
+
+\item{frac.cutoff}{Numeric. Minimum fraction threshold for displaying a link.
+Default is 0.}
+
+\item{only.max.tissue}{Logical. If TRUE, only show links to the most frequent
+target tissue per annotation. Default is FALSE.}
+
+\item{alpha.link}{Numeric. Transparency alpha for links (0-1). Default is 0.4.}
+
+\item{labels.y}{Numeric. Y-position of sector labels. Default is 1.5.}
+
+\item{legend.title}{Character. Legend title. Default is ''.}
+
+\item{legend.title.position}{Character. Position of legend title.
+Default is \code{"topleft"}.}
+
+\item{legend.direction}{Character. Legend direction: \code{"horizontal"}
+or \code{"vertical"}. Default is \code{"horizontal"}.}
+
+\item{legend.adjust.x}{Unit. X adjustment for legend position.
+Default is \code{unit(4, "mm")}.}
+
+\item{legend.adjust.y}{Unit. Y adjustment for legend position.
+Default is \code{unit(4, "mm")}.}
+
+\item{legend.adjust}{Character vector. Justification of legend.
+Default is \code{c("left", "bottom")}.}
+
+\item{legend.nrow}{Integer. Number of rows in legend. Default is NULL.}
+
+\item{legend.lwd}{Numeric. Line width in legend. Default is 2.}
+
+\item{legend.fontsize}{Numeric. Font size in legend. Default is 10.}
+
+\item{margin.par}{Numeric vector. Plot margins (bottom, left, top, right).
+Default is \code{c(1, 1, 1, 1)}.}
+
+\item{track.height}{Numeric. Height of Circos tracks. Default is 0.1.}
+
+\item{return.df}{Logical. If TRUE, return the processed data.frame instead
+of plotting. Default is FALSE.}
+}
+\value{
+If \code{return.df = TRUE}, a data.frame with link information.
+  Otherwise, a Circos plot is generated (invisible return of NULL).
 }
 \description{
-circle plot of network to show tissue origin.
+Creates a Circos plot showing the inferred tissue origin of each query
+cell, with links colored by cell type annotation.
 }

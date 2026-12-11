@@ -2,7 +2,7 @@
 % Please edit documentation in R/DEG_mixscape.R
 \name{DEG_mixscape}
 \alias{DEG_mixscape}
-\title{DEG using mixscape}
+\title{DEG using mixscape (Seurat's perturbation analysis framework)}
 \usage{
 DEG_mixscape(
   object,
@@ -24,11 +24,49 @@ DEG_mixscape(
   logfc.threshold = 0.01
 )
 }
+\arguments{
+\item{object}{A Seurat object with RNA assay.}
+
+\item{groupname}{Column name in meta.data identifying perturbation groups.}
+
+\item{target_gene}{Character, name of the target gene for perturbation analysis.}
+
+\item{nt.cell.class}{Character, name of the non-targeting cell class in the groupname column (default "NT").}
+
+\item{covariates}{Character vector of column names in meta.data for confounding effect correction.}
+
+\item{ndims}{Integer, number of dimensions to use for PCA (default NULL, auto-detected).}
+
+\item{num.neighbors}{Integer, number of neighbors for perturbation signature calculation (default 20).}
+
+\item{assay}{Character, assay to use for analysis (default "RNA").}
+
+\item{new.assay.name}{Character, name for the perturbation signature assay (default "PRTB").}
+
+\item{split.by}{Character, column name to split the object by before calculating perturbation signature (default NULL).}
+
+\item{nt.class.name}{Character, name of the non-targeting class (default "NT").}
+
+\item{min.de.genes}{Integer, minimum number of DE genes required for mixscape (default 5).}
+
+\item{iter.num}{Integer, number of iterations for mixscape (default 10).}
+
+\item{de.assay}{Character, assay to use for DE analysis (default "RNA").}
+
+\item{test.use}{Character, test to use for FindAllMarkers (e.g. "wilcox", default "wilcox").}
+
+\item{min.pct}{Minimum fraction of cells expressing a gene for DE testing (default 0.1).}
+
+\item{logfc.threshold}{Minimum log2 fold-change threshold for DE testing (default 0.01).}
+}
+\value{
+A data frame of differential expression results from \code{FindAllMarkers}, comparing mixscape classes (NT, NP, KO).
+}
 \description{
-DEG using mixscape
+DEG using mixscape (Seurat's perturbation analysis framework)
 }
 \examples{
 eccite <- LoadData(ds = "thp1.eccite")
-DEG <- DEG_mixscape(eccite, groupname = 'gene', nt.class.name = 'NT',target_gene = 'STAT2' )
+DEG <- DEG_mixscape(eccite, groupname = 'gene', nt.class.name = 'NT', target_gene = 'STAT2')
 
 }

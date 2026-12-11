@@ -2,7 +2,7 @@
 % Please edit documentation in R/orthologs_mm_hs.R
 \name{convert_symbol_mouse_human}
 \alias{convert_symbol_mouse_human}
-\title{Convert symbol gene names between mouse and human.}
+\title{Convert gene symbols between mouse and human using ortholog mappings.}
 \usage{
 convert_symbol_mouse_human(
   geneset,
@@ -16,26 +16,32 @@ convert_symbol_mouse_human(
 )
 }
 \arguments{
-\item{geneset}{Vector of genes.}
+\item{geneset}{Character vector. Gene symbols to convert.}
 
-\item{species}{Only human or mouse.}
+\item{species}{Character. Source species: \code{"mouse"} or \code{"human"}.}
 
-\item{version}{Version of ensembl.}
+\item{version}{Integer. Ensembl version (e.g., 101).}
 
-\item{using.local.file}{Whether to use annotation file from local directory instead of connecting to internet.}
+\item{using.local.file}{Logical. If TRUE, read ortholog data from a local
+file instead of querying biomaRt.}
 
-\item{file.dir}{Directory for annotation file.}
+\item{file.dir}{Character. Directory containing the local ortholog data file.}
 
-\item{remove.duplicated}{Whether to remove duplicated gene symbol.}
+\item{using.local.data}{Logical. If TRUE, use pre-loaded ortholog data.}
 
-\item{only.one.to.one}{Whether to keep rows in which both gene symbol and ensembl ID are unique.}
+\item{remove.duplicated}{Logical. If TRUE, remove duplicated mappings.}
+
+\item{only.one.to.one}{Logical. If TRUE, keep only one-to-one orthologs.}
+}
+\value{
+A data.frame with the original gene symbols and their ortholog
+  mappings (HGNC_symbol, HGNC_ensembl_gene_id, MGI_symbol, MGI_ensembl_gene_id).
 }
 \description{
-Convert symbol gene names between mouse and human.
+Maps a vector of gene symbols from one species to the other using
+pre-computed ortholog tables from biomaRt.
 }
 \examples{
-df <- Get_orthologs_mouse_human(using.local.file=T)
-filedir <- '/BGFS1/home/huangzh/workspace/database/orthologs/mouse_human/'
-df <- Get_orthologs_mouse_human(version = 104, using.local.file = T,file.dir = filedir, only.one.to.one = T)
-
+ortholog_df <- Get_orthologs_mouse_human(using.local.file=T)
+converted <- convert_symbol_mouse_human(c("TP53","CD4"), "human", using.local.file=T)
 }

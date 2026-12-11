@@ -2,18 +2,27 @@
 % Please edit documentation in R/DEG.R
 \name{allde}
 \alias{allde}
-\title{Find different expression genes.}
+\title{Find differentially expressed genes for all clusters}
 \usage{
 allde(seurat, group.by = NULL, BPPARAM = SerialParam(), ...)
 }
+\arguments{
+\item{seurat}{A Seurat object.}
+
+\item{group.by}{Column name in meta.data for grouping. Default NULL (uses Idents).}
+
+\item{BPPARAM}{A BiocParallelParam object for parallel execution. Default SerialParam().}
+
+\item{...}{Additional arguments passed to \code{pairwisede}.}
+}
 \value{
-A dataframe of markers list.
+A named list of data.frames, one per cluster, with columns: gene, pct.1, pct.2, avg_logFC, p_val, p_val_adj.
 }
 \description{
-Find different expression genes.
+Iterates through all identity classes and performs pairwise DE testing for each
+cluster vs all other cells. Wraps \code{pairwisede} with parallel execution.
 }
 \examples{
 data('pbmc')
-pbmc@meta.data$Group <- Idents(pbmc)
 markers <- allde(seurat=pbmc, group.by="Annotation", BPPARAM=MulticoreParam(12))
 }

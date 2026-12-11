@@ -2,10 +2,16 @@
 % Please edit documentation in R/plot_bar.R
 \name{plot_connect_bar}
 \alias{plot_connect_bar}
-\title{plot bar with connected link}
+\title{plot bar with connected link (alluvial-style)}
 \usage{
 plot_connect_bar(data)
 }
+\arguments{
+\item{data}{A data frame containing columns: x (categories), frac (fractions), fill.bar (fill variable).}
+}
+\value{
+A ggplot alluvial-style bar plot with connecting flows.
+}
 \description{
-plot bar with connected link
+plot bar with connected link (alluvial-style)
 }

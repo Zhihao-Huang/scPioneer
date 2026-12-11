@@ -2,7 +2,7 @@
 % Please edit documentation in R/others.R
 \name{FoldChange.Assay}
 \alias{FoldChange.Assay}
-\title{Unknown function}
+\title{Calculate fold change between two groups from a Seurat assay.}
 \usage{
 FoldChange.Assay(
   object,
@@ -17,6 +17,30 @@ FoldChange.Assay(
   ...
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{annotation}{Character. Column name in meta.data for cell annotation.}
+
+\item{ident.1}{Character vector. First group of cell identities.}
+
+\item{ident.2}{Character vector. Second group of cell identities.}
+
+\item{features}{Character vector. Features to calculate fold change for. Default is NULL (all features).}
+
+\item{slot}{Character. Data slot: "data" or "scale.data". Default is "data".}
+
+\item{pseudocount.use}{Numeric. Pseudocount to avoid log(0). Default is 1.}
+
+\item{fc.name}{Character. Name for the fold change column. Default is NULL (auto-generated).}
+
+\item{base}{Numeric. Logarithm base. Default is 2.}
+
+\item{...}{Additional arguments passed to FoldChange.default.}
+}
+\value{
+A data frame with fold change results, pct.1, and pct.2.
+}
 \description{
-Unknown function
+Calculate fold change between two groups from a Seurat assay.
 }

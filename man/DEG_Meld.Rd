@@ -29,15 +29,48 @@ DEG_Meld(
 )
 }
 \arguments{
-\item{test.Seurat}{Employ DE methods built in Seurat.}
+\item{object}{A Seurat object.}
 
-\item{on_disk}{Whether to save temporary results on disk.}
+\item{groupname}{Column name in meta.data containing two groups for DEG analysis.}
 
-\item{test.meld}{Employ DE methods built in Meld.}
+\item{ident.1}{One cluster/group in groupname.}
 
-\item{return.classes}{whether to return clusters of cells.}
+\item{ident.2}{Another cluster/group in groupname.}
 
-\item{...}{Parameter to GetAssayData.}
+\item{covariates}{Column names in meta.data for confounding effect correction.}
+
+\item{test.Seurat}{Character, employ DE method built in Seurat (e.g. "MAST", "wilcox"). If NULL, Meld's own DE is used.}
+
+\item{python2use}{Path to the Python binary to use for Meld.}
+
+\item{meld_script_path}{Path to the Python script for Meld analysis.}
+
+\item{meta_script_path}{Path to the Python script for Meld metadata calculation.}
+
+\item{deg_script_path}{Path to the Python script for Meld DEG calculation.}
+
+\item{classes_script_path}{Path to the Python script for Meld class assignment.}
+
+\item{min.cell}{Minimum number of cells required in each group (default 50).}
+
+\item{min.pct}{Minimum fraction of cells in either of the two populations in which a gene must be detected (default 0.2).}
+
+\item{logfc.threshold}{Minimum absolute log2 fold-change value for filtering (default 0).}
+
+\item{on_disk}{Logical, whether to save temporary results on disk (default TRUE).}
+
+\item{tmpdir}{Character, temporary directory for saving intermediate files (default tempdir()).}
+
+\item{test.meld}{DE method employed by Meld. One of "rank", "t-test", "wald", "lrt".}
+
+\item{p.adjust.method}{Method for multiple testing correction. One of "bonferroni", "holm", "hochberg", "hommel", "BH", "BY", "fdr", "none".}
+
+\item{return.classes}{Logical, whether to return only clusters of cells (default FALSE).}
+}
+\value{
+If \code{return.classes} is TRUE, returns a vector of class assignments. Otherwise, returns a list with components:
+  \item{classes}{Cluster assignments from Gaussian mixture model.}
+  \item{de_results}{Data frame of differential expression results.}
 }
 \description{
 Pairwise DEG using Meld

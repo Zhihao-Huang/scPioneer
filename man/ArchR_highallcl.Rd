@@ -2,7 +2,7 @@
 % Please edit documentation in R/ArchR_plot_highlight.R
 \name{ArchR_highallcl}
 \alias{ArchR_highallcl}
-\title{highlight clusters}
+\title{Highlight clusters in UMAP embedding}
 \usage{
 ArchR_highallcl(
   object,
@@ -14,6 +14,29 @@ ArchR_highallcl(
   ncol = NULL
 )
 }
+\arguments{
+\item{object}{An \code{ArchRProject} object.}
+
+\item{colorBy}{Name of the color data source in the ArchRProject
+(e.g. 'cellColData'). Default is 'cellColData'.}
+
+\item{name}{Name of the column in \code{cellColData} used for cluster
+assignment. Default is 'Clusters'.}
+
+\item{size}{Point size in the embedding plot. Default is 0.1.}
+
+\item{size.title}{Font size for plot titles. Default is 10.}
+
+\item{embedding}{Name of the embedding to use. Default is 'UMAP'.}
+
+\item{ncol}{Number of columns for the combined grid of plots. If NULL,
+\code{plot_grid} determines automatically.}
+}
+\value{
+A combined plot (via \code{\link[cowplot]{plot_grid}}) with one
+  facet per cluster, each highlighting that cluster's cells.
+}
 \description{
-highlight clusters
+For each cluster in the ArchRProject, create a UMAP plot highlighting that
+cluster's cells. Plots are arranged in a grid for comparison.
 }

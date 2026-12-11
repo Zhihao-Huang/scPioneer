@@ -2,10 +2,19 @@
 % Please edit documentation in R/db_manager_and_explore.R
 \name{List_all_celltypes}
 \alias{List_all_celltypes}
-\title{Show all cell types in tree。}
+\title{Show all cell types in a hierarchical tree structure}
 \usage{
 List_all_celltypes(outfile = NULL, type = "text")
 }
+\arguments{
+\item{outfile}{Output file path. If NULL, displays in console. Default NULL.}
+
+\item{type}{Output format: "text" (default) or "mindmap".}
+}
+\value{
+Called for side effect (writes to file or console). No return value.
+}
 \description{
-Show all cell types in tree。
+Generates a mindmap (markdown or text) showing the hierarchical structure of
+all cell types in the AngryCellDB database.
 }

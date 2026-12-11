@@ -2,7 +2,7 @@
 % Please edit documentation in R/annotation.R
 \name{anno_SingleR}
 \alias{anno_SingleR}
-\title{Annotate Celltypes by SingleR}
+\title{Annotate Celltypes by SingleR.}
 \usage{
 anno_SingleR(
   object,
@@ -17,8 +17,35 @@ anno_SingleR(
   ...
 )
 }
+\arguments{
+\item{object}{A Seurat object.}
+
+\item{species}{Species of the data, e.g. 'Human' or 'Mouse'.}
+
+\item{assay}{Assay to use. Default is 'RNA'.}
+
+\item{raw_cluster}{Optional. Meta data column name for raw clusters.
+If provided, annotation is performed at the cluster level.}
+
+\item{ensembl_version}{Ensembl version for ortholog mapping. Default is 98.}
+
+\item{label_colname}{Column name in meta data for cell-level labels.
+Default is 'SingleR_label_cell'.}
+
+\item{label_raw_cluster_colname}{Column name in meta data for cluster-level labels.
+Default is 'SingleR_label_raw_cluster'.}
+
+\item{ref}{Reference dataset for SingleR. If NULL, uses a merged
+HPCA and BlueprintEncode reference.}
+
+\item{ref.label}{Label type to use from reference.
+Options are "label.main", "label.fine", "label.ont".}
+}
+\value{
+A Seurat object with SingleR annotations set as Idents.
+}
 \description{
-Annotate Celltypes by SingleR
+Annotate Celltypes by SingleR.
 }
 \examples{
 pbmc <- anno_SingleR(pbmc, species = 'Human') # based on individual cells

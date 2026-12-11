@@ -2,16 +2,23 @@
 % Please edit documentation in R/db_manager_and_explore.R
 \name{add_db_df}
 \alias{add_db_df}
-\title{Marker data frame to input data for add.db}
+\title{Convert a marker data frame to the format required by AngryCellDB}
 \usage{
 add_db_df(mdf = NULL)
 }
+\arguments{
+\item{mdf}{A data.frame with columns \code{cellName} (cell type names) and \code{geneSymbol} (marker genes).}
+}
+\value{
+A data.frame with columns \code{cellName} and \code{geneSymbol}, where multiple
+  markers for the same cell type are collapsed into comma-separated strings.
+}
 \description{
-Marker data frame to input data for add.db
+Takes a data.frame with cell type annotations and marker genes, then groups by
+cell type and concatenates gene symbols with commas.
 }
 \examples{
 mdf <- data.frame(cellName = c('Naive_CD4T','Naive_CD4T','Naive_CD4T','Epithelial','Epithelial'),
 geneSymbol = c('CD3D','CD4','CCR7','EPCAM','KRT8'), stringsAsFactors = F)
 user_db <- add_db_df(mdf)
-
 }

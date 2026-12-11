@@ -23,6 +23,25 @@ GO_pair_plot(
   legend.title = NULL
 )
 }
+\arguments{
+\item{GOmat}{A data.frame of GO enrichment results.}
+\item{show.num}{Integer. Number of top items to show.}
+\item{pvalue.adj}{Numeric. Adjusted p-value cutoff.}
+\item{text.gap}{Parameter passed to the underlying implementation.}
+\item{top.p.adjust}{Parameter passed to the underlying implementation.}
+\item{text.max.length}{Integer. Maximum text length before wrapping.}
+\item{bar.width}{Parameter passed to the underlying implementation.}
+\item{text.lineheight}{Parameter passed to the underlying implementation.}
+\item{text.size}{Numeric. Text size.}
+\item{show.gene.on.bar}{Parameter passed to the underlying implementation.}
+\item{gene.max.length}{Integer. Maximum gene-list length before truncation.}
+\item{gene.size}{Parameter passed to the underlying implementation.}
+\item{gene.gap}{Parameter passed to the underlying implementation.}
+\item{color}{Character vector. Colors for plotting.}
+\item{plot.title}{Logical. Whether to draw the corresponding plot.}
+\item{legend.title}{Parameter passed to the underlying implementation.}
+}
+
 \description{
 pairs barplot showing the result of GO.
 }

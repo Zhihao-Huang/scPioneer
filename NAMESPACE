@@ -41,6 +41,7 @@ export(DimPlot_split2)
 export(DoHeatmapPlot)
 export(DotPlot2)
 export(DotPlot_anno)
+export(DotPlot_split)
 export(FeaturePlot2)
 export(FindVariableFeatures1)
 export(FindVariableFeatures2)
@@ -65,9 +66,12 @@ export(PCs_contribution)
 export(PHASE1_run_Seurat_v3_QC_clustering)
 export(PHASE1_run_Seurat_v3_QC_clustering_param_template)
 export(PHASE1_run_Seurat_v5_QC_clustering)
+export(PHASE1_run_Seurat_v5_QC_clustering_large)
 export(PHASE1_run_Seurat_v5_QC_clustering_param_template)
+export(PHASE1_run_Seurat_v5_QC_clustering_param_template_large)
 export(Plot_similar)
 export(QC_MAD)
+export(QC_MAD_large)
 export(QC_filtered)
 export(QC_plot)
 export(QC_raw)
@@ -88,6 +92,7 @@ export(anno_llm)
 export(anno_openai)
 export(anno_top_gene)
 export(anno_top_gene_CODEX)
+export(anno_top_gene_large)
 export(annocell)
 export(aveheatmap)
 export(barplot_facetrow)
@@ -113,6 +118,7 @@ export(convert_symbol_mouse_human)
 export(cover_outlier)
 export(data_score)
 export(data_stat)
+export(deepcopy)
 export(diver_t_test)
 export(dotplot_Rscript)
 export(dotplot_g)
@@ -127,6 +133,7 @@ export(fplot3)
 export(fplot_label)
 export(get_HKcutoff)
 export(get_blacklist)
+export(get_blacklist_large)
 export(get_cutoff)
 export(get_cutoff_NB)
 export(get_genelist)
@@ -152,6 +159,7 @@ export(inter_dotplot)
 export(interaction_dotplot)
 export(interaction_dotplot2)
 export(is_outlier_self)
+export(is_outlier_self_large)
 export(listMSigDBnames)
 export(list_all_GSEA_categories)
 export(mergeplot)
@@ -195,10 +203,15 @@ export(run_DEG_pseudo_Seurat)
 export(run_DEG_pseudo_libra)
 export(run_GSEA)
 export(run_batch_effect_correction)
+export(run_batch_effect_correction_large)
+export(run_batch_effect_correction_sketch)
 export(run_doublet_and_filter)
+export(run_doublet_and_filter_large)
 export(run_monocle3)
 export(run_normalization)
+export(run_normalization_large)
 export(run_pca)
+export(run_pca_large)
 export(run_queryknn)
 export(scPalette1)
 export(scPalette2)
@@ -241,8 +254,111 @@ export(vioplot)
 export(vioplot2)
 export(vioplot3)
 export(vioplot_ArchR)
+importFrom(ArchR,
+  getCellNames,
+  getEmbedding,
+  getImputeWeights,
+  paletteDiscrete,
+  plotEmbedding,
+  plotGroups,
+  plotTrajectory,
+  theme_ArchR
+)
+importFrom(ComplexHeatmap,
+  Heatmap,
+  HeatmapAnnotation,
+  anno_block,
+  rowAnnotation
+)
+importFrom(Rtsne,Rtsne)
+importFrom(Seurat,
+  DimPlot,
+  FindMarkers,
+  Idents,
+  LabelClusters
+)
+importFrom(circlize,colorRamp2)
+importFrom(clusterProfiler,
+  bitr,
+  enrichGO,
+  enrichKEGG
+)
+importFrom(cowplot,
+  get_plot_component,
+  ggdraw,
+  plot_grid,
+  theme_nothing
+)
+importFrom(dbscan,kNN)
+importFrom(dplyr,
+  arrange,
+  desc,
+  filter,
+  group_by,
+  inner_join,
+  left_join,
+  select,
+  summarise,
+  top_n
+)
+importFrom(entropy,entropy)
+importFrom(fgsea,fgseaMultilevel)
+importFrom(ggplot2,
+  aes,
+  annotate,
+  annotation_raster,
+  arrow,
+  element_blank,
+  element_text,
+  geom_path,
+  geom_point,
+  geom_violin,
+  ggplot,
+  ggplot_build,
+  ggsave,
+  guide_legend,
+  guides,
+  labs,
+  scale_color_manual,
+  scale_colour_manual,
+  scale_fill_manual,
+  theme,
+  theme_bw,
+  theme_void,
+  unit,
+  xlab,
+  ylab
+)
+importFrom(ggpubr,ggscatter)
+importFrom(ggrepel,geom_text_repel)
+importFrom(grDevices,
+  dev.off,
+  pdf
+)
+importFrom(grid,unit)
+importFrom(gridExtra,grid.arrange)
+importFrom(msigdbr,msigdbr)
+importFrom(parallel,mclapply)
+importFrom(patchwork,wrap_plots)
+importFrom(pbapply,pblapply)
+importFrom(png,readPNG)
+importFrom(reticulate,
+  source_python,
+  use_python
+)
+importFrom(rlang,.data)
+importFrom(stats,
+  cor,
+  kmeans,
+  p.adjust,
+  prcomp,
+  setNames
+)
+importFrom(tibble,deframe)
+importFrom(utils,
+  read.table,
+  write.table
+)
 export(vioplot_one_celltype)
 export(volcanoplot)
 export(volcanoplot2)
-importFrom(reticulate,source_python)
-importFrom(reticulate,use_python)

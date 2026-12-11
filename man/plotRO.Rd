@@ -28,18 +28,55 @@ plotRO(
 )
 }
 \arguments{
-\item{label}{What type of text filled in heatmap when display_numbers is TRUE.
-\itemize{
- \item{Pstar}: display '-/+' to show significance;
- \item{OR}: display values from 'OR' column.
-}}
+\item{rovemat}{A matrix of Ro/e values (rows x columns).}
+
+\item{display_numbers}{Logical. If TRUE, display numbers or symbols in tiles. Default is TRUE.}
+
+\item{label}{Character. Type of text to display when display_numbers is TRUE. Options: "Pstar" (show +/-/++/+++ symbols) or "OR" (show actual values).}
+
+\item{log2.transfer}{Logical. If TRUE, apply log2 transformation to values. Default is FALSE.}
+
+\item{negative.log10.transfer}{Logical. If TRUE, apply -log10 transformation. Default is FALSE.}
+
+\item{paletteLength}{Integer. Number of colors in the palette. Default is 100.}
+
+\item{rowname.order}{Character vector. Custom row order. Default is NULL.}
+
+\item{colname.order}{Character vector. Custom column order. Default is NULL.}
+
+\item{cut.off}{Numeric vector of length 2. Lower and upper bounds to clip values. Default is NULL.}
+
+\item{breaks.hp}{Numeric vector. Custom breaks for the heatmap. Default is NA.}
+
+\item{legend.breaks}{Numeric vector. Custom legend break points. Default is NA.}
+
+\item{legend.breaks.raw}{Logical. If TRUE, use raw legend breaks without formatting. Default is FALSE.}
+
+\item{legend.labels.raw}{Logical. If TRUE, use raw legend labels. Default is FALSE.}
+
+\item{colors}{Character vector. Custom color palette. Default is NULL (uses RdBu-like palette).}
+
+\item{color.ramp}{Character vector. Final color ramp (overrides colors). Default is NULL.}
+
+\item{mid.point.positive}{Numeric. Midpoint for positive values in color scaling. Default is 1.}
+
+\item{mid.point.negative}{Numeric. Midpoint for negative values in color scaling. Default is 0.}
+
+\item{legend.title}{Character. Title for the legend. Default is NULL (auto-determined).}
+
+\item{coord.flip}{Logical. If TRUE, flip coordinates (transpose the matrix). Default is FALSE.}
+
+\item{...}{Additional arguments passed to pheatmap::pheatmap.}
+}
+\value{
+A pheatmap heatmap object.
 }
 \description{
 Heatmap to show result of Ro/e matrix.
 }
 \examples{
 # plot
-plotOR(statdf, OR = 'OR', Status = 'Group', Celltype = 'Annotation', 
+plotRO(statdf, OR = 'OR', Status = 'Group', Celltype = 'Annotation',
 Pvalue = 'adj.Pvalue', display_numbers = F, label = 'Pstar',
-log2.transfer = F, cut.off = c(-Inf,10), mid.point.positive = 1,coord.flip = F)
+log2.transfer = F, cut.off = c(-Inf,10), mid.point.positive = 1, coord.flip = F)
 }
